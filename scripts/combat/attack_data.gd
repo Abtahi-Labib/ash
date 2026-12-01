@@ -32,13 +32,13 @@ enum Kind { LIGHT, HEAVY }
 @export_group("Damage")
 ## Health damage on a clean hit.
 @export_range(0.0, 100.0, 0.5) var damage: float = 10.0
-## Posture damage on a block (used in Milestone 4).
+## Posture damage the defender takes when blocking this attack.
 @export_range(0.0, 100.0, 0.5) var posture_damage: float = 8.0
 ## How long the victim is stunned after being hit.
 @export_range(0.0, 2.0, 0.01, "suffix:s") var hit_stun: float = 0.35
 ## Push-back speed given to the victim.
 @export_range(0.0, 10.0, 0.1, "suffix:m/s") var knockback: float = 1.5
-## Cannot be parried, only dodged. Shown with a red flash during startup.
+## Cannot be parried or blocked, only dodged. The blade glows red during the wind-up.
 @export var unparryable: bool = false
 
 @export_group("Chain")

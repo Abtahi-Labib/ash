@@ -7,6 +7,8 @@ extends FighterController
 
 ## World-space move direction to hold (length 0..1).
 var move_dir: Vector3 = Vector3.ZERO
+## Hold the parry button (block after the parry window).
+var hold_parry: bool = false
 ## Buttons queued to be "just pressed" on the next tick only.
 var _queued: Dictionary = {}
 
@@ -26,5 +28,6 @@ func gather_input(_fighter: Fighter) -> FighterInput:
 	input.dodge_pressed = _queued.has("dodge")
 	input.lock_on_pressed = _queued.has("lock_on")
 	input.finisher_pressed = _queued.has("finisher")
+	input.parry_held = hold_parry
 	_queued.clear()
 	return input

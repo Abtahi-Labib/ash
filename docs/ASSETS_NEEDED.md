@@ -27,7 +27,7 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 ## Audio (Milestone 12)
 | Need | Suggested free source | License | Status |
 |---|---|---|---|
-| Parry clang (3 variations), block, flesh hit, katana swings | Freesound.org (filter CC0) | CC0 | ⬜ |
+| Parry clang (3 variations), block, flesh hit, katana swings, dodge whoosh, posture break | Freesound.org (filter CC0) | CC0 | 🟨 generated placeholders in `assets/audio/placeholders/` (`tools/generate_placeholder_audio.py`) |
 | Wind, temple bell, petal rustle ambience | Freesound.org | CC0 | ⬜ |
 | Taiko / shakuhachi music, calm + tense layers | Pixabay Music / OpenGameArt | Pixabay / CC | ⬜ |
 

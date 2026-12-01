@@ -39,6 +39,10 @@ var _blade_mat: StandardMaterial3D
 var _flash: float = 0.0     # 1 = full white flash, decays to 0
 var _recoil: float = 0.0    # 1 = full lean-back from a hit, decays to 0
 var _fall: float = 0.0      # 0 = standing, 1 = lying on the ground
+var _dodge: float = 0.0     # 1 = start of a dodge, decays to 0
+var _dodge_dir_local: Vector3 = Vector3.ZERO
+var _slump: float = 0.0     # posture broken: hunched over
+var _arms_deg: Vector3 = Vector3.ZERO   # current arm pose when blended
 
 
 ## Preset looks for the two default players (CLAUDE.md section 2).
@@ -73,14 +77,20 @@ func _process(delta: float) -> void:
 	_phase += speed * 2.4 * dt
 	_breath += dt * 1.6
 	var drop: float = _fighter.style.placeholder_stance_drop
-	_torso.position.y = -drop + absf(sin(_phase)) * 0.045 * move_amount + sin(_breath) * 0.008
+	_dodge = move_toward(_dodge, 0.0, dt * 3.0)
+	var broken: bool = _fighter.state == CombatTypes.State.POSTURE_BROKEN
+	_slump = move_toward(_slump, 1.0 if broken else 0.0, dt * 4.0)
+	_torso.position.y = -drop + absf(sin(_phase)) * 0.045 * move_amount + sin(_breath) * 0.008 		- _dodge * 0.22 - _slump * 0.12
 
 	# Lean into the movement, measured in the fighter's own space.
 	var local_vel: Vector3 = _fighter.global_transform.basis.inverse() * vel
 	var target_lean := Vector2(local_vel.z * 0.035, -local_vel.x * 0.035)
 	_lean = _lean.lerp(target_lean, clampf(dt * 10.0, 0.0, 1.0))
 	_recoil = move_toward(_recoil, 0.0, dt * 4.0)
-	_torso.rotation = Vector3(_lean.x + _recoil * 0.35, 0.0, _lean.y)
+	# Dodge: duck and lean hard into the dash direction.
+	var dodge_lean := Vector2(_dodge_dir_local.z, -_dodge_dir_local.x) * _dodge * 0.45
+	_torso.rotation = Vector3(_lean.x + dodge_lean.x + _recoil * 0.35 - _slump * 0.45, 0.0,
+		_lean.y + dodge_lean.y)
 
 	# Hit flash (real time, so it is visible even during hit-stop).
 	if _flash > 0.0:
@@ -97,6 +107,21 @@ func _process(delta: float) -> void:
 ## Rotate the sword arms (radians). Called every physics tick by CombatComponent.
 func set_arms_pose(euler: Vector3) -> void:
 	arms_pivot.rotation = euler
+	_arms_deg = Vector3(rad_to_deg(euler.x), rad_to_deg(euler.y), rad_to_deg(euler.z))
+
+
+## Smoothly move the arms toward a pose (degrees). Used for parry / block /
+## posture-broken stances and returning to rest. Called every physics tick.
+func blend_arms_pose(target_deg: Vector3, sharpness: float, dt: float) -> void:
+	_arms_deg = _arms_deg.lerp(target_deg, 1.0 - exp(-sharpness * dt))
+	arms_pivot.rotation = Vector3(deg_to_rad(_arms_deg.x), deg_to_rad(_arms_deg.y),
+		deg_to_rad(_arms_deg.z))
+
+
+## Duck and lean into a dodge. world_dir = dash direction.
+func play_dodge(world_dir: Vector3) -> void:
+	_dodge = 1.0
+	_dodge_dir_local = _fighter.global_transform.basis.inverse() * world_dir
 
 
 ## Red glowing blade = unparryable attack coming (dodge it!).
@@ -106,10 +131,10 @@ func set_telegraph(on: bool) -> void:
 	_blade_mat.emission = Color(1.0, 0.08, 0.05) * 2.5 if on else Color.BLACK
 
 
-## Brief white flash and lean back when hit.
-func play_hit_reaction() -> void:
-	_flash = 1.0
-	_recoil = 1.0
+## Brief white flash and lean back when hit. strength 0..1 (block = small).
+func play_hit_reaction(strength: float = 1.0) -> void:
+	_flash = maxf(_flash, strength)
+	_recoil = maxf(_recoil, strength)
 
 
 # ------------------------------------------------------------------ building

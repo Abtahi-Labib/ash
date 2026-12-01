@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/character/placeholder_body.gd" id="3_body"]
 [ext_resource type="Script" path="res://scripts/character/combat_component.gd" id="4_combat"]
 [ext_resource type="Script" path="res://scripts/character/stamina_posture_component.gd" id="5_vitals"]
+[ext_resource type="Script" path="res://scripts/character/defense_component.gd" id="6_defense"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
@@ -24,6 +25,9 @@ script = ExtResource("2_lockon")
 
 [node name="Combat" type="Node" parent="."]
 script = ExtResource("4_combat")
+
+[node name="Defense" type="Node" parent="."]
+script = ExtResource("6_defense")
 
 [node name="Vitals" type="Node" parent="."]
 script = ExtResource("5_vitals")

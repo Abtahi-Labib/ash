@@ -1,11 +1,13 @@
 ## fighter.gd
-## A duelist: CharacterBody3D that moves, turns and fights.
+## A duelist: CharacterBody3D that moves, turns, attacks and defends.
 ## It never reads the keyboard itself. Every physics tick it asks its
 ## `controller` (player, AI or network) for a FighterInput and acts on it.
 ##
-## Children: LockOn (target), Combat (attacks), Vitals (health), Body (visuals).
+## Children: LockOn (target), Combat (attacks), Defense (parry/block/dodge),
+## Vitals (health/stamina/posture), Body (visuals).
 ## Time: the fighter has its own local time scale (from the HitStop autoload)
-## so hit-stop and slow-mo affect only fighters, never UI or network.
+## and its own clock (`local_time`), so hit-stop and slow-mo affect only
+## fighters, never UI or network. Parry timing is measured on this clock.
 class_name Fighter
 extends CharacterBody3D
 
@@ -13,8 +15,17 @@ extends CharacterBody3D
 const GROUP: StringName = &"fighters"
 
 signal state_changed(old_state: CombatTypes.State, new_state: CombatTypes.State)
-## We were hit by `attacker` for `damage` health.
+## We were hit cleanly by `attacker` for `damage` health.
 signal took_hit(attacker: Fighter, attack: AttackData, damage: float)
+## We blocked an attack (and still took `damage` chip damage).
+signal blocked(attacker: Fighter, attack: AttackData, point: Vector3, damage: float)
+## We perfectly parried `attacker`. `point` = where the blades met.
+signal parried(attacker: Fighter, point: Vector3)
+## Our attack was perfectly parried by `defender` (we are staggered).
+signal got_parried(defender: Fighter)
+## An attack passed through us during dodge invincibility.
+signal dodged_attack(attacker: Fighter, attack: AttackData)
+signal posture_broken
 signal died
 
 ## Shared combat numbers (speeds, lock-on range, health ...).
@@ -34,29 +45,41 @@ var state: CombatTypes.State = CombatTypes.State.IDLE
 var current_input: FighterInput = FighterInput.empty()
 ## This fighter's time multiplier this tick (1 = normal, 0 = frozen).
 var local_time_scale: float = 1.0
+## Seconds of this fighter's own (time-scaled) life. Parry timing uses it.
+var local_time: float = 0.0
 ## Velocity we want, before the time scale is applied.
 var _move_velocity: Vector3 = Vector3.ZERO
-## Seconds of hit stun left.
+## Seconds left in HIT_STUN or POSTURE_BROKEN.
 var _stun_left: float = 0.0
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 @onready var lock_on: LockOnComponent = $LockOn
 @onready var combat: CombatComponent = $Combat
+@onready var defense: DefenseComponent = $Defense
 @onready var vitals: StaminaPostureComponent = $Vitals
 @onready var body: PlaceholderBody = $Body
+
+# Arm poses (degrees) for the placeholder body while defending.
+const POSE_PARRY := Vector3(70, 35, -35)
+const POSE_BLOCK := Vector3(62, 20, -70)
+const POSE_BROKEN := Vector3(-70, 10, 15)
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	# Children are ready before their parent, so the body's blade exists now.
 	vitals.setup(tuning)
+	vitals.posture_broken.connect(_on_posture_broken)
 	combat.setup(self)
+	defense.setup(self)
+	defense.dodge_started.connect(body.play_dodge)
 
 
 func _physics_process(delta: float) -> void:
 	local_time_scale = HitStop.get_scale(self)
 	var dt: float = delta * local_time_scale
+	local_time += dt
 
 	current_input = controller.gather_input(self) if controller != null else FighterInput.empty()
 	if state == CombatTypes.State.DEAD:
@@ -65,38 +88,130 @@ func _physics_process(delta: float) -> void:
 	if current_input.lock_on_pressed:
 		lock_on.toggle()
 
+	vitals.tick(dt, state == CombatTypes.State.BLOCKING)
+	defense.handle_input(current_input)   # defence first: it has priority
 	combat.handle_input(current_input)
+	defense.tick(dt)
 	combat.tick(dt)
 	_update_stun(dt)
 	_update_movement(current_input, dt)
 	_update_facing(current_input, dt)
+	_update_pose(dt)
 	_apply_velocity(dt)
 
 
-# ------------------------------------------------------------------ being hit
+# ------------------------------------------------------------------ incoming attacks
 
 ## Called by the attacker's CombatComponent when its blade touches us.
-func receive_hit(attacker: Fighter, attack: AttackData, _point: Vector3) -> void:
+## Decides (via Defense) whether it is a hit, block, perfect parry or dodge,
+## applies it, and returns the outcome.
+func receive_attack(attacker: Fighter, attack: AttackData, point: Vector3,
+		damage_mult: float = 1.0) -> DefenseComponent.Outcome:
+	if state == CombatTypes.State.DEAD:
+		return DefenseComponent.Outcome.DODGED
+	var outcome: DefenseComponent.Outcome = defense.resolve_incoming(attacker, attack)
+	var damage: float = attack.damage * damage_mult
+	if attack.is_heavy():
+		damage *= attacker.style.heavy_damage_mult
+	var both: Array[Node] = [self, attacker]
+
+	match outcome:
+		DefenseComponent.Outcome.DODGED:
+			if attack.unparryable and tuning.near_miss_slowmo:
+				HitStop.apply(both, tuning.parry_slowmo_scale, tuning.parry_slowmo_time)
+			dodged_attack.emit(attacker, attack)
+		DefenseComponent.Outcome.PARRIED:
+			_apply_parry(attacker, point)
+		DefenseComponent.Outcome.BLOCKED:
+			HitStop.apply(both, 0.0, tuning.block_hit_stop)
+			_apply_block(attacker, attack, point, damage)
+		DefenseComponent.Outcome.HIT:
+			var stop: float = tuning.hit_stop_heavy if attack.is_heavy() else tuning.hit_stop_light
+			if stop > 0.0:
+				HitStop.apply(both, 0.0, stop) # freeze first, so listeners see it
+			receive_hit(attacker, attack, damage)
+	return outcome
+
+
+## A clean hit: damage, hit stun, knockback.
+func receive_hit(attacker: Fighter, attack: AttackData, damage: float) -> void:
 	if state == CombatTypes.State.DEAD:
 		return
 	combat.interrupt()
-	var push: Vector3 = global_position - attacker.global_position
-	push.y = 0.0
-	push = push.normalized() if push.length_squared() > 0.0001 else -get_forward()
-	_move_velocity = push * attack.knockback
-
-	var damage: float = attack.damage
-	if attack.is_heavy():
-		damage *= attacker.style.heavy_damage_mult
+	_push_away_from(attacker, attack.knockback)
+	defense.record_hit_damage(damage)
 	var killed: bool = vitals.take_damage(damage)
 	if killed:
 		set_state(CombatTypes.State.DEAD)
 		died.emit()
-	else:
+	elif state != CombatTypes.State.POSTURE_BROKEN:
 		_stun_left = attack.hit_stun
 		set_state(CombatTypes.State.HIT_STUN)
-	body.play_hit_reaction()
+	body.play_hit_reaction(1.0)
 	took_hit.emit(attacker, attack, damage)
+
+
+func _apply_block(attacker: Fighter, attack: AttackData, point: Vector3, full_damage: float) -> void:
+	var chip: float = full_damage * (1.0 - tuning.block_damage_reduction)
+	_push_away_from(attacker, attack.knockback * 0.5)
+	var killed: bool = vitals.take_damage(chip)
+	if killed:
+		set_state(CombatTypes.State.DEAD)
+		died.emit()
+	else:
+		vitals.add_posture(attack.posture_damage * attacker.style.posture_damage_mult)
+	body.play_hit_reaction(0.35)
+	blocked.emit(attacker, attack, point, chip)
+
+
+func _apply_parry(attacker: Fighter, point: Vector3) -> void:
+	var both: Array[Node] = [self, attacker]
+	HitStop.apply(both, 0.0, tuning.parry_hit_stop)
+	HitStop.apply(both, tuning.parry_slowmo_scale, tuning.parry_hit_stop + tuning.parry_slowmo_time)
+	defense.on_parry_success()
+	set_state(CombatTypes.State.IDLE)  # window used up; free to counter at once
+	attacker.receive_parried(self)
+	parried.emit(attacker, point)
+
+
+## Our attack was perfectly parried: stagger and posture damage.
+func receive_parried(defender: Fighter) -> void:
+	combat.interrupt()
+	_stun_left = tuning.parry_stagger
+	set_state(CombatTypes.State.HIT_STUN)
+	body.play_hit_reaction(0.6)
+	got_parried.emit(defender)
+	vitals.add_posture(tuning.parry_posture_damage * defender.style.posture_damage_mult)
+
+
+## Late parry, same physics tick as the hit: undo the hit and parry instead.
+func undo_hit_as_parry(hit: Dictionary) -> void:
+	vitals.heal(float(hit["damage"]))
+	_stun_left = 0.0
+	var attacker: Fighter = hit["attacker"]
+	_apply_parry(attacker, global_position + Vector3.UP * 1.3)
+
+
+## Late parry within the grace time: the hit becomes a block after all.
+func undo_hit_as_block(hit: Dictionary) -> void:
+	var dealt: float = float(hit["damage"])
+	vitals.heal(dealt * tuning.block_damage_reduction)
+	var attacker: Fighter = hit["attacker"]
+	var attack: AttackData = hit["attack"]
+	vitals.add_posture(attack.posture_damage * attacker.style.posture_damage_mult)
+	_stun_left = 0.0
+	if state == CombatTypes.State.HIT_STUN:
+		set_state(CombatTypes.State.BLOCKING)
+	blocked.emit(attacker, attack, global_position + Vector3.UP * 1.3, dealt * (1.0 - tuning.block_damage_reduction))
+
+
+func _on_posture_broken() -> void:
+	if state == CombatTypes.State.DEAD:
+		return
+	combat.interrupt()
+	_stun_left = tuning.posture_broken_time
+	set_state(CombatTypes.State.POSTURE_BROKEN)
+	posture_broken.emit()
 
 
 ## Back to full health and idle (round start / training reset).
@@ -108,11 +223,27 @@ func revive() -> void:
 	set_state(CombatTypes.State.IDLE)
 
 
+## Kill sideways speed (end of a dodge dash).
+func stop_horizontal_motion() -> void:
+	_move_velocity.x = 0.0
+	_move_velocity.z = 0.0
+
+
+func _push_away_from(attacker: Fighter, speed: float) -> void:
+	var push: Vector3 = global_position - attacker.global_position
+	push.y = 0.0
+	push = push.normalized() if push.length_squared() > 0.0001 else -get_forward()
+	_move_velocity.x = push.x * speed
+	_move_velocity.z = push.z * speed
+
+
 func _update_stun(dt: float) -> void:
-	if state != CombatTypes.State.HIT_STUN:
+	if state != CombatTypes.State.HIT_STUN and state != CombatTypes.State.POSTURE_BROKEN:
 		return
 	_stun_left -= dt
 	if _stun_left <= 0.0:
+		if state == CombatTypes.State.POSTURE_BROKEN:
+			vitals.reset_posture()
 		set_state(CombatTypes.State.IDLE)
 
 
@@ -125,18 +256,25 @@ func _update_movement(input: FighterInput, dt: float) -> void:
 		_move_velocity.x = lunge.x
 		_move_velocity.z = lunge.z
 		return
+	if state == CombatTypes.State.DODGING:
+		var dash: Vector3 = defense.get_dodge_velocity()
+		_move_velocity.x = dash.x
+		_move_velocity.z = dash.z
+		return
 
 	var desired: Vector3 = Vector3.ZERO
 	var accel: float = tuning.acceleration
 	if CombatTypes.can_move(state):
 		desired = input.move_dir * get_current_max_speed(input.move_dir)
-	elif state == CombatTypes.State.HIT_STUN or state == CombatTypes.State.DEAD:
+		if state == CombatTypes.State.BLOCKING:
+			desired *= tuning.block_move_mult
+	elif state in [CombatTypes.State.HIT_STUN, CombatTypes.State.DEAD, CombatTypes.State.POSTURE_BROKEN]:
 		accel = tuning.knockback_deceleration   # slide back from the hit
 	var flat := Vector3(_move_velocity.x, 0.0, _move_velocity.z).move_toward(desired, accel * dt)
 	_move_velocity.x = flat.x
 	_move_velocity.z = flat.z
 
-	if CombatTypes.can_move(state):
+	if state == CombatTypes.State.IDLE or state == CombatTypes.State.MOVING:
 		var moving: bool = flat.length() > 0.15
 		set_state(CombatTypes.State.MOVING if moving else CombatTypes.State.IDLE)
 
@@ -160,16 +298,36 @@ func _update_facing(input: FighterInput, dt: float) -> void:
 		if aim != null:
 			_turn_toward(_flat_dir_to(aim.global_position), tuning.attack_tracking_turn_speed * dt)
 		return
-	if not CombatTypes.can_turn(state):
+	var defending: bool = state == CombatTypes.State.PARRY_WINDOW
+	if not CombatTypes.can_turn(state) and not defending:
 		return
 	if lock_on.is_locked():
 		_turn_toward(_flat_dir_to(lock_on.target.global_position), tuning.turn_speed * dt)
-	elif input.move_dir.length() > 0.1:
+	elif input.move_dir.length() > 0.1 and not defending and state != CombatTypes.State.BLOCKING:
 		_turn_toward(input.move_dir, tuning.turn_speed * dt)
 
 
 func _turn_toward(dir: Vector3, max_step: float) -> void:
 	rotation.y = rotate_toward(rotation.y, yaw_from_direction(dir), max_step)
+
+
+## Arm pose when not attacking (the swing sets its own pose).
+func _update_pose(dt: float) -> void:
+	if combat.is_busy():
+		return
+	var target_deg: Vector3 = Vector3.ZERO
+	var sharpness: float = 14.0
+	match state:
+		CombatTypes.State.PARRY_WINDOW:
+			target_deg = POSE_PARRY
+			sharpness = 45.0
+		CombatTypes.State.BLOCKING:
+			target_deg = POSE_BLOCK
+			sharpness = 25.0
+		CombatTypes.State.POSTURE_BROKEN:
+			target_deg = POSE_BROKEN
+			sharpness = 8.0
+	body.blend_arms_pose(target_deg, sharpness, dt)
 
 
 func _apply_velocity(dt: float) -> void:

@@ -50,3 +50,22 @@
 - `TrainingDummyController`: stand still / attack slowly (every 1.5 s) / attack randomly.
   Press **T** (new `training_cycle_dummy` action) in the sandbox to switch.
 - 23 new tests (49 total).
+
+## 2026-12-02 — Milestone 4: Parry, block, dodge, stamina, posture
+- `ParryJudge` (pure function): EARLY / PERFECT / LATE_BLOCK / MISS + offset in ms; network latency allowance parameter ready for Milestone 10.
+- `DefenseComponent`: parry window (weapon `parry_window`, 0.20 s katana), hold-to-block, late parry (0.08 s grace),
+  0.35 s anti-spam cooldown after every window, failed-parry stamina cost, dodge with 0.15 s invincibility and
+  eased dash, buffered dodge, counter window after a perfect parry, guard angle (no blocking from behind).
+- `Fighter.receive_attack()` resolves hit / block / parry / dodge. Perfect parry: hit-stop 0.06 s + 0.35x slow-mo
+  on both fighters only, attacker staggered 0.8 s and +30 posture, defender gets a 1 s counter (x1.5 damage, faster).
+- Stamina (attack/dodge/block/failed-parry costs, regen with delay, exhaustion until 30) and posture (block / parry
+  damage, decay, posture break → 2.5 s helpless) in `StaminaPostureComponent`.
+- Katana Whirlwind (L-L-H) is now unparryable (red blade glow) — the answer is to dodge.
+- Parry feel package: `SparkFx` (spark burst + ring + light flash), `CameraEffects` (shake + FOV punch),
+  `CombatFeedback` (wires sparks, sounds, shake, haptics, petal-burst call), phone vibration / gamepad rumble.
+- Audio: generated placeholder WAVs (3 layered parry clangs, block, hit, swings, dodge, posture break),
+  `AudioCue` / `AudioCatalog` resources, `data/audio/audio_catalog.tres` with AudioStreamRandomizers,
+  working `AudioDirector` with pooled 3D/2D players.
+- Training readout in the sandbox: PERFECT / EARLY / LATE / MISSED with milliseconds; stamina and posture shown.
+- Placeholder body: parry / block / posture-broken arm poses, dodge duck-and-lean, slump when broken.
+- 39 new tests including the parry feel test (88 total).

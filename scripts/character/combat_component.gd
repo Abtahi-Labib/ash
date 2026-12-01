@@ -3,7 +3,10 @@
 ##  - reads light/heavy presses (with a short input buffer)
 ##  - plays the attack timeline: startup → active (hit window) → recovery
 ##  - chains combos (L-L-L, L-H, L-L-H) through the combo window
-##  - sweeps the blade for hits (HitDetector) and applies them to the victim
+##  - sweeps the blade for hits (HitDetector); the victim decides the outcome
+##    (hit / block / parry / dodge) in Fighter.receive_attack()
+##  - pays stamina per attack; no attacks while exhausted
+##  - after a perfect parry, the next light attack is a fast counter (x1.5 damage)
 ##
 ## The window functions (open_hit_window, close_hit_window, open_combo_window,
 ## close_combo_window) are public so that real animations can call them from
@@ -13,8 +16,12 @@ class_name CombatComponent
 extends Node
 
 signal attack_started(attack: AttackData)
-## Our blade hit someone.
+## The blade became dangerous (hit window opened) — used for swing sounds.
+signal swing_active(attack: AttackData)
+## Our blade hit someone cleanly.
 signal hit_landed(target: Fighter, attack: AttackData, point: Vector3)
+## Our blade reached someone; outcome is a DefenseComponent.Outcome.
+signal attack_resolved(target: Fighter, attack: AttackData, outcome: int)
 
 enum Buffered { NONE, LIGHT, HEAVY }
 
@@ -37,6 +44,8 @@ var _combo_closed: bool = false
 
 var _buffer: Buffered = Buffered.NONE
 var _buffer_age: float = 0.0
+## The current attack is a counter (after a perfect parry): faster, more damage.
+var _is_counter: bool = false
 
 
 func setup(fighter: Fighter) -> void:
@@ -71,6 +80,18 @@ func is_combo_window_open() -> bool:
 ## Index of the current attack in the weapon's list (-1 = none). For tests/debug.
 func current_attack_index() -> int:
 	return _attack_index
+
+
+func is_counter_attack() -> bool:
+	return _attack != null and _is_counter
+
+
+## Seconds (local time) until the blade becomes dangerous; 0 if already
+## active or not attacking. The AI and the demo use this to time parries.
+func time_until_active() -> float:
+	if _attack == null or _t >= _attack.startup:
+		return 0.0
+	return (_attack.startup - _t) / _speed_mult()
 
 
 ## World velocity the swing wants (forward lunge). Zero when not attacking.
@@ -147,6 +168,8 @@ func open_hit_window() -> void:
 	_hit_opened = true
 	_fighter.body.set_telegraph(false)
 	_hit_detector.open_window()
+	if _attack != null:
+		swing_active.emit(_attack)
 
 
 func close_hit_window() -> void:
@@ -195,6 +218,8 @@ func _try_consume_buffer(input: FighterInput) -> void:
 	var heavy: bool = _buffer == Buffered.HEAVY
 	var action: CombatTypes.Action = CombatTypes.Action.HEAVY if heavy else CombatTypes.Action.LIGHT
 	var next: int = -1
+	if not _fighter.vitals.can_use_stamina():
+		return # exhausted: keep the press buffered in case stamina comes back
 	if _attack == null:
 		if CombatTypes.can_do(_fighter.state, action):
 			next = next_attack_index(_fighter.weapon, -1, heavy, false)
@@ -223,6 +248,9 @@ func _start_attack(index: int, input: FighterInput) -> void:
 	_combo_open = false
 	_combo_opened = false
 	_combo_closed = false
+	_is_counter = _chain_step == 0 and not attack.is_heavy() and _fighter.defense.consume_counter()
+	var cost: float = _fighter.weapon.heavy_stamina_cost if attack.is_heavy() else _fighter.weapon.light_stamina_cost
+	_fighter.vitals.spend_stamina(cost)
 
 	var state: CombatTypes.State = CombatTypes.State.COMBO
 	if _chain_step == 0:
@@ -260,10 +288,14 @@ func _end_attack() -> void:
 
 
 ## Light attacks are sped up by the weapon and the style; heavies are not.
+## Counter attacks are faster still.
 func _speed_mult() -> float:
 	if _attack == null or _attack.is_heavy():
 		return 1.0
-	return _fighter.weapon.light_speed_mult * _fighter.style.light_attack_speed_mult
+	var mult: float = _fighter.weapon.light_speed_mult * _fighter.style.light_attack_speed_mult
+	if _is_counter:
+		mult *= _fighter.tuning.counter_speed_mult
+	return mult
 
 
 ## Placeholder procedural swing: rest → swing_from (wind-up) → swing_to (slash) → rest.
@@ -290,10 +322,9 @@ func _on_blade_hit(target: Fighter, point: Vector3) -> void:
 	if _attack == null or target.state == CombatTypes.State.DEAD:
 		return
 	var attack: AttackData = _attack
-	# Freeze first, so anything reacting to the hit already sees the hit-stop.
-	var stop: float = _fighter.tuning.hit_stop_heavy if attack.is_heavy() else _fighter.tuning.hit_stop_light
-	if stop > 0.0:
-		var both: Array[Node] = [_fighter, target]
-		HitStop.apply(both, 0.0, stop)
-	target.receive_hit(_fighter, attack, point)
-	hit_landed.emit(target, attack, point)
+	var mult: float = _fighter.tuning.counter_damage_mult if _is_counter else 1.0
+	# The victim decides: hit, block, perfect parry (we get staggered) or dodge.
+	var outcome: DefenseComponent.Outcome = target.receive_attack(_fighter, attack, point, mult)
+	if outcome == DefenseComponent.Outcome.HIT:
+		hit_landed.emit(target, attack, point)
+	attack_resolved.emit(target, attack, outcome)

@@ -14,8 +14,12 @@ extends Resource
 @export_range(0.5, 1.5, 0.01) var light_speed_mult: float = 1.0
 ## Multiplies blade length (reach).
 @export_range(0.5, 2.0, 0.01) var reach_mult: float = 1.0
-## Perfect-parry window for this weapon (used in Milestone 4).
+## Perfect-parry window when defending with this weapon. Same for every style.
 @export_range(0.05, 0.5, 0.01, "suffix:s") var parry_window: float = 0.2
+## Stamina cost of each light attack with this weapon.
+@export_range(0.0, 50.0, 0.5) var light_stamina_cost: float = 8.0
+## Stamina cost of each heavy attack with this weapon.
+@export_range(0.0, 80.0, 0.5) var heavy_stamina_cost: float = 18.0
 ## Placeholder blade length in metres before reach_mult.
 @export_range(0.3, 2.0, 0.01, "suffix:m") var blade_length: float = 0.9
 

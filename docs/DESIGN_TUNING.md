@@ -42,6 +42,54 @@ they are added.
 | `knockback_deceleration` | 8 m/s² | How fast a hit fighter stops sliding back. |
 | `hit_stop_light` / `hit_stop_heavy` | 0.04 / 0.07 s | Tiny freeze of both fighters on a hit, for impact. 0 = off. |
 
+## Parry, block, dodge, stamina, posture — `combat_tuning.tres` (Milestone 4)
+The **perfect-parry window** itself is on the weapon: `katana.tres` → `parry_window` = **0.20 s**
+(sword 0.18, spear 0.22 later). It never changes with the fighting style.
+
+| Value | Default | What changing it does |
+|---|---|---|
+| `parry_recovery` | 0.35 s | After a parry window closes you can't open another for this long; if you released the button you are also stuck (punish for guessing early). Lower = spammier parries. |
+| `late_parry_grace` | 0.08 s | Pressing parry this long *after* being hit still converts the hit into a block. |
+| `failed_parry_stamina` | 10 | Stamina lost when a parry window catches nothing (and you didn't hold into a block). |
+| `parry_stagger` | 0.8 s | How long a parried attacker is helpless. Must be longer than a counter's wind-up. |
+| `parry_posture_damage` | 30 | Posture the parried attacker takes (x defender style `posture_damage_mult`). 3–4 parries = posture break. |
+| `counter_window` | 1.0 s | After a perfect parry, a light attack within this time is a counter. |
+| `counter_damage_mult` | 1.5 | Counter damage (light 10 → 15). |
+| `counter_speed_mult` | 1.6 | Counters swing this much faster, so they land during the stagger. |
+| `block_damage_reduction` | 0.6 | Block takes 40% of the damage. 1.0 = blocks take no damage. |
+| `block_stamina_per_second` | 12 | Stamina drain while holding block. |
+| `block_move_mult` | 0.5 | You walk at half speed while blocking. |
+| `guard_half_angle_deg` | 100° | Parry/block only work against attacks from the front ±100°. |
+| `dodge_duration` / `dodge_distance` | 0.25 s / 3 m | The dash. It starts fast and slows to a stop (no sliding). Kage x1.2 distance. |
+| `dodge_invincible_time` | 0.15 s | Invincible from the start of the dodge. |
+| `dodge_recovery` | 0.2 s | Can't act after the dash. |
+| `dodge_stamina` | 15 | Dodge cost (Kage x1.1). |
+| `near_miss_slowmo` | on | Brief slow-mo when you dodge through an unparryable (red) attack. |
+| `max_stamina` / `stamina_regen_per_second` / `stamina_regen_delay` | 100 / 20 / 0.6 s | Stamina pool and refill. |
+| `exhausted_recover_at` | 30 | At 0 stamina you can't attack or dodge until it's back to 30. |
+| `max_posture` / `posture_decay_per_second` / `posture_decay_delay` | 100 / 10 / 2 s | Posture bar and how it drains when not under pressure. |
+| `posture_broken_time` | 2.5 s | How long a broken fighter is helpless (finisher opening). |
+
+Stamina costs of attacks are on the weapon: `light_stamina_cost` 8, `heavy_stamina_cost` 18.
+Posture damage of a **blocked** attack is each AttackData's `posture_damage` (light 8, heavy 20),
+times the attacker's style `posture_damage_mult` (Ronin 1.1, Kage 0.95).
+
+### Parry feel (the "juice")
+| Value | Default | What it does |
+|---|---|---|
+| `parry_hit_stop` | 0.06 s | Both fighters freeze for a moment on a perfect parry. |
+| `parry_slowmo_scale` / `parry_slowmo_time` | 0.35x / 0.25 s | Then they move in slow motion. Only the fighters slow down — UI, camera and network do not. |
+| `block_hit_stop` | 0.03 s | Small freeze on a block. |
+| `parry_shake_strength` / `parry_shake_time` | 0.06 / 0.15 s | Camera shake on a perfect parry. Off when Settings → camera shake is off. |
+| `parry_fov_punch` / `parry_fov_punch_time` | -4° / 0.3 s | Quick zoom-in and back. |
+| `hit_shake_strength`, `block_shake_strength`, `posture_break_shake_strength` | 0.035 / 0.02 / 0.08 | Other shakes. |
+| `parry_haptic_ms` / `hit_haptic_ms` | 45 / 110 ms | Phone vibration and gamepad rumble (short on parry, medium when hit). |
+
+## Sounds — `data/audio/audio_catalog.tres` (Milestone 4)
+Each entry is one sound category. Expand **Cues**, click one, and drag a real `.wav`/`.ogg` into
+its **Stream** (or into the AudioStreamRandomizer's list for several variations). `volume_db`
+changes loudness. The parry clang has 3 variations that never repeat twice in a row.
+
 ## Katana moveset — `data/weapons/katana.tres` (Milestone 3)
 Open the file, expand **Attacks** in the Inspector, then click an attack to edit it.
 | # | Attack | Startup | Active | Recovery | Damage | Light → | Heavy → |
@@ -59,7 +107,8 @@ Open the file, expand **Attacks** in the Inspector, then click an attack to edit
   (Light 1: 0.32–0.62, Light 2: 0.28–0.58). Narrower = harder combos.
 - **Light → / Heavy →** (`next_on_light`, `next_on_heavy`) = which attack number comes next; -1 = chain ends.
 - **Hit stun** (0.35 light, 0.45 Light 3, 0.6 heavies) and **knockback** control how long/far the victim reels.
-- **Unparryable** makes the blade glow red during the wind-up (all off for now; Milestone 4 decides).
+- **Unparryable** makes the blade glow red during the wind-up; it can't be parried or blocked, only dodged.
+  On the katana only **Whirlwind (L-L-H)** is unparryable — the mix-up at the end of a chain.
 - **Swing from / to** = placeholder arm angles for the procedural swing (only until real animations exist).
 - Heavy damage is multiplied by the attacker's style (`heavy_damage_mult`: Ronin 1.1 → 27.5, Kage 0.9 → 22.5).
 - Katana `blade_length` is 0.9 m (placeholder reach).

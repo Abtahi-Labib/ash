@@ -3,7 +3,7 @@
 ## Change values in the Inspector, not in code.
 ## Movement, lock-on, health and attacks. Per-attack damage and timing live
 ## in each weapon's AttackData (data/weapons/*.tres).
-## Stamina, parry, posture and slow-mo fields are added in Milestone 4.
+## The perfect-parry window itself lives on the weapon (WeaponData.parry_window).
 class_name CombatTuning
 extends Resource
 
@@ -55,3 +55,95 @@ extends Resource
 @export_range(0.0, 0.3, 0.005, "suffix:s") var hit_stop_light: float = 0.04
 ## Freeze when a heavy hit lands.
 @export_range(0.0, 0.3, 0.005, "suffix:s") var hit_stop_heavy: float = 0.07
+
+@export_group("Parry")
+## After a parry window ends without being held into a block, the fighter is
+## stuck in recovery this long and cannot parry again (anti-spam).
+@export_range(0.0, 1.5, 0.01, "suffix:s") var parry_recovery: float = 0.35
+## Pressing parry up to this long AFTER being hit still turns the hit into a block.
+@export_range(0.0, 0.3, 0.005, "suffix:s") var late_parry_grace: float = 0.08
+## Stamina lost when a parry window ends and nothing was parried.
+@export_range(0.0, 50.0, 0.5) var failed_parry_stamina: float = 10.0
+## How long the attacker is staggered after being perfectly parried.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var parry_stagger: float = 0.8
+## Posture damage the attacker takes when perfectly parried.
+@export_range(0.0, 100.0, 1.0) var parry_posture_damage: float = 30.0
+## After a perfect parry, the next light attack within this time is a counter.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var counter_window: float = 1.0
+## Counter attack damage multiplier.
+@export_range(1.0, 3.0, 0.05) var counter_damage_mult: float = 1.5
+## Counter attacks play this much faster (so they are guaranteed to land).
+@export_range(1.0, 3.0, 0.05) var counter_speed_mult: float = 1.6
+
+@export_group("Block")
+## Fraction of damage removed by a block (0.6 = you take 40%).
+@export_range(0.0, 1.0, 0.05) var block_damage_reduction: float = 0.6
+## Stamina drained per second while holding block.
+@export_range(0.0, 60.0, 0.5) var block_stamina_per_second: float = 12.0
+## Walk speed while blocking (multiplier).
+@export_range(0.1, 1.0, 0.05) var block_move_mult: float = 0.5
+## Parry and block only work against attacks from the front, within this
+## angle either side of where you face.
+@export_range(10.0, 180.0, 1.0, "suffix:°") var guard_half_angle_deg: float = 100.0
+
+@export_group("Dodge")
+## Length of the dash.
+@export_range(0.05, 1.0, 0.01, "suffix:s") var dodge_duration: float = 0.25
+## Distance of the dash (before the style multiplier).
+@export_range(0.5, 8.0, 0.1, "suffix:m") var dodge_distance: float = 3.0
+## Invincible for this long from the start of the dodge.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var dodge_invincible_time: float = 0.15
+## Recovery after the dash.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var dodge_recovery: float = 0.2
+## Stamina cost (before the style multiplier).
+@export_range(0.0, 60.0, 0.5) var dodge_stamina: float = 15.0
+## Slow-motion accent when an unparryable attack is dodged at the last moment.
+@export var near_miss_slowmo: bool = true
+
+@export_group("Stamina")
+@export_range(1.0, 500.0, 1.0) var max_stamina: float = 100.0
+## Stamina regained per second when not acting.
+@export_range(0.0, 200.0, 1.0) var stamina_regen_per_second: float = 20.0
+## Regen starts this long after the last stamina use.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var stamina_regen_delay: float = 0.6
+## At 0 stamina you cannot attack or dodge until stamina is back to this.
+@export_range(0.0, 100.0, 1.0) var exhausted_recover_at: float = 30.0
+
+@export_group("Posture")
+@export_range(1.0, 500.0, 1.0) var max_posture: float = 100.0
+## Posture lost per second once decay starts.
+@export_range(0.0, 100.0, 0.5) var posture_decay_per_second: float = 10.0
+## Posture starts to decay this long after the last posture damage.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var posture_decay_delay: float = 2.0
+## How long a fighter is helpless after posture breaks (the finisher opening).
+@export_range(0.0, 6.0, 0.1, "suffix:s") var posture_broken_time: float = 2.5
+
+@export_group("Parry feel")
+## Freeze of both fighters on a perfect parry.
+@export_range(0.0, 0.3, 0.005, "suffix:s") var parry_hit_stop: float = 0.06
+## Slow-motion speed after a perfect parry (only the two fighters slow down).
+@export_range(0.05, 1.0, 0.05) var parry_slowmo_scale: float = 0.35
+## Slow-motion duration (real seconds, after the freeze).
+@export_range(0.0, 1.5, 0.01, "suffix:s") var parry_slowmo_time: float = 0.25
+## Freeze on a block.
+@export_range(0.0, 0.3, 0.005, "suffix:s") var block_hit_stop: float = 0.03
+
+@export_group("Camera and haptics")
+## Camera shake strength on a perfect parry (metres of image offset).
+@export_range(0.0, 0.5, 0.005) var parry_shake_strength: float = 0.06
+## Camera shake duration on a perfect parry.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var parry_shake_time: float = 0.15
+## FOV punch on a perfect parry (negative = quick zoom in).
+@export_range(-20.0, 20.0, 0.5, "suffix:°") var parry_fov_punch: float = -4.0
+## FOV punch duration (in and back out).
+@export_range(0.0, 1.0, 0.01, "suffix:s") var parry_fov_punch_time: float = 0.3
+## Camera shake when you get hit.
+@export_range(0.0, 0.5, 0.005) var hit_shake_strength: float = 0.035
+## Camera shake on a block.
+@export_range(0.0, 0.5, 0.005) var block_shake_strength: float = 0.02
+## Camera shake when anyone's posture breaks.
+@export_range(0.0, 0.5, 0.005) var posture_break_shake_strength: float = 0.08
+## Phone vibration / gamepad rumble length on a perfect parry ("short pulse").
+@export_range(0, 500, 5, "suffix:ms") var parry_haptic_ms: int = 45
+## Vibration when you are hit ("medium").
+@export_range(0, 500, 5, "suffix:ms") var hit_haptic_ms: int = 110

@@ -85,11 +85,40 @@ godot --path . -- --demo
    here (health refills when it would reach 0).
 7. Gamepad: **X / Square** light, **Y / Triangle** heavy, **View / Select** changes the dummy mode.
 
+## E3. Try parry, block and dodge (Milestone 4)
+
+1. Press **F5**, walk to the dummy, press **Q** to lock on.
+2. Press **T** once → dummy mode **Attack slowly** (one light attack every 1.5 s).
+3. **Right mouse button** = parry. Press it just before the dummy's sword reaches you
+   (up to 0.2 s before). The big text in the middle tells you how you did:
+   - **PERFECT  85 ms before impact** (gold) — sparks, clang, slow motion. Now press
+     **left mouse** quickly: that is a **counter** (x1.5 damage).
+   - **EARLY by 40 ms** (orange) — you pressed too soon and got hit.
+   - **LATE … (blocked)** (blue) — you pressed just after the hit; it became a block.
+   - **MISSED** (grey) — nothing to parry; costs 10 stamina and you are briefly stuck.
+4. **Hold** right mouse = **block**: takes 40% damage, drains stamina, fills posture.
+5. **Space** = **dodge** (backwards if you don't hold a direction). You are invincible at
+   the start of the dodge. The katana's **Light → Light → Heavy** (Whirlwind) has a
+   **red glowing blade**: it cannot be parried or blocked — dodge it.
+6. Parry the dummy several times: its posture fills (30+ per parry) and at 100 it is
+   **posture broken** (hunched over for 2.5 s). The finisher for that comes in Milestone 5.
+7. Gamepad: **LB** parry / hold to block, **B / Circle** dodge.
+8. **Sound:** you should hear a metal clang on a perfect parry. Make sure your PC volume is on.
+   These are generated placeholder sounds (see `ASSETS_NEEDED.md`).
+
+**Regenerate the placeholder sounds** (only if you deleted them):
+```powershell
+cd D:\ash
+python tools/generate_placeholder_audio.py
+godot --headless --path . --import
+godot --headless --path . -s tools/build_audio_catalog.gd -- --force
+```
+
 ## F. Change how movement or the camera feels (Milestone 2)
 
 1. In the **FileSystem** panel (bottom left), open `data` → `combat`.
 2. Double-click `combat_tuning.tres` (movement, lock-on, health, attack feel), or
-   `data/weapons/katana.tres` (each attack's timing, damage, combo links), or
+   `data/weapons/katana.tres` (each attack's timing, damage, combo links, parry window), or
    `camera_tuning.tres` (camera distance, height, angle, lock-on framing).
 3. Change numbers in the **Inspector** (right side). Hover a value to read what it does.
 4. Press **Ctrl+S** to save, then **F5** to try it.

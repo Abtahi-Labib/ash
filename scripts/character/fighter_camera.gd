@@ -22,6 +22,8 @@ var _snap_next_frame: bool = true
 @onready var _pitch_node: Node3D = $Pitch
 @onready var _arm: SpringArm3D = $Pitch/SpringArm3D
 @onready var camera: Camera3D = $Pitch/SpringArm3D/Camera3D
+## Shake and FOV punch (parry feel).
+var effects: CameraEffects
 
 
 func _ready() -> void:
@@ -31,6 +33,11 @@ func _ready() -> void:
 	_pitch = deg_to_rad(tuning.default_pitch_deg)
 	camera.fov = tuning.fov
 	camera.make_current()
+	effects = CameraEffects.new()
+	effects.name = "Effects"
+	effects.camera = camera
+	effects.base_fov = tuning.fov
+	add_child(effects)
 
 
 ## Start behind the fighter, looking where it looks.
