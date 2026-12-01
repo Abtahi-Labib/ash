@@ -1,0 +1,55 @@
+## Settings (autoload)
+## Player options: graphics preset, FPS cap, petal density, volumes,
+## camera shake and haptics. Saved to user://settings.cfg with ConfigFile.
+## Milestone 1: stores values and saves/loads them. Applying them to the
+## renderer and audio buses happens in Milestones 9 and 11.
+extends Node
+
+enum Quality { LOW, MEDIUM, HIGH, AUTO }
+
+const SAVE_PATH: String = "user://settings.cfg"
+
+signal changed
+
+var quality: Quality = Quality.AUTO
+var fps_cap: int = 60
+## 0.0 .. 1.0, multiplies the petal budget of the active quality preset.
+var petal_density: float = 1.0
+var master_volume: float = 1.0
+var music_volume: float = 0.8
+var sfx_volume: float = 1.0
+var camera_shake: bool = true
+var haptics: bool = true
+
+
+func _ready() -> void:
+	load_settings()
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("graphics", "quality", quality)
+	cfg.set_value("graphics", "fps_cap", fps_cap)
+	cfg.set_value("graphics", "petal_density", petal_density)
+	cfg.set_value("audio", "master", master_volume)
+	cfg.set_value("audio", "music", music_volume)
+	cfg.set_value("audio", "sfx", sfx_volume)
+	cfg.set_value("feel", "camera_shake", camera_shake)
+	cfg.set_value("feel", "haptics", haptics)
+	cfg.save(SAVE_PATH)
+	changed.emit()
+
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return # First launch: keep the defaults above.
+	quality = cfg.get_value("graphics", "quality", quality) as Quality
+	fps_cap = cfg.get_value("graphics", "fps_cap", fps_cap)
+	petal_density = cfg.get_value("graphics", "petal_density", petal_density)
+	master_volume = cfg.get_value("audio", "master", master_volume)
+	music_volume = cfg.get_value("audio", "music", music_volume)
+	sfx_volume = cfg.get_value("audio", "sfx", sfx_volume)
+	camera_shake = cfg.get_value("feel", "camera_shake", camera_shake)
+	haptics = cfg.get_value("feel", "haptics", haptics)
+	changed.emit()
