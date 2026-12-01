@@ -31,6 +31,10 @@ extends Resource
 ## Index of the stand-alone heavy attack.
 @export var heavy_start: int = 3
 
+@export_group("Finishers")
+## Finishers this weapon can perform on a posture-broken opponent (min 2).
+@export var finishers: Array[FinisherData] = []
+
 
 func get_attack(index: int) -> AttackData:
 	if index < 0 or index >= attacks.size():

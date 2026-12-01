@@ -45,5 +45,10 @@ func tick(real_delta: float) -> void:
 			_effects.erase(id)
 
 
+## Removes every effect (used when changing screens).
+func clear_all() -> void:
+	_effects.clear()
+
+
 func _process(delta: float) -> void:
 	tick(delta)

@@ -43,6 +43,8 @@ var _dodge: float = 0.0     # 1 = start of a dodge, decays to 0
 var _dodge_dir_local: Vector3 = Vector3.ZERO
 var _slump: float = 0.0     # posture broken: hunched over
 var _arms_deg: Vector3 = Vector3.ZERO   # current arm pose when blended
+var _bow_left: float = 0.0  # seconds of bowing left
+var _bow_total: float = 0.0
 
 
 ## Preset looks for the two default players (CLAUDE.md section 2).
@@ -78,7 +80,8 @@ func _process(delta: float) -> void:
 	_breath += dt * 1.6
 	var drop: float = _fighter.style.placeholder_stance_drop
 	_dodge = move_toward(_dodge, 0.0, dt * 3.0)
-	var broken: bool = _fighter.state == CombatTypes.State.POSTURE_BROKEN
+	var broken: bool = _fighter.state == CombatTypes.State.POSTURE_BROKEN \
+		or _fighter.state == CombatTypes.State.FINISHER_VICTIM
 	_slump = move_toward(_slump, 1.0 if broken else 0.0, dt * 4.0)
 	_torso.position.y = -drop + absf(sin(_phase)) * 0.045 * move_amount + sin(_breath) * 0.008 		- _dodge * 0.22 - _slump * 0.12
 
@@ -89,7 +92,13 @@ func _process(delta: float) -> void:
 	_recoil = move_toward(_recoil, 0.0, dt * 4.0)
 	# Dodge: duck and lean hard into the dash direction.
 	var dodge_lean := Vector2(_dodge_dir_local.z, -_dodge_dir_local.x) * _dodge * 0.45
-	_torso.rotation = Vector3(_lean.x + dodge_lean.x + _recoil * 0.35 - _slump * 0.45, 0.0,
+	# Bow (round start): lean forward and back up, in real time.
+	var bow: float = 0.0
+	if _bow_left > 0.0:
+		_bow_left = maxf(_bow_left - delta, 0.0)
+		var u: float = 1.0 - _bow_left / _bow_total
+		bow = sin(clampf(u * 1.25, 0.0, 1.0) * PI) * 0.75
+	_torso.rotation = Vector3(_lean.x + dodge_lean.x + _recoil * 0.35 - _slump * 0.45 - bow, 0.0,
 		_lean.y + dodge_lean.y)
 
 	# Hit flash (real time, so it is visible even during hit-stop).
@@ -116,6 +125,12 @@ func blend_arms_pose(target_deg: Vector3, sharpness: float, dt: float) -> void:
 	_arms_deg = _arms_deg.lerp(target_deg, 1.0 - exp(-sharpness * dt))
 	arms_pivot.rotation = Vector3(deg_to_rad(_arms_deg.x), deg_to_rad(_arms_deg.y),
 		deg_to_rad(_arms_deg.z))
+
+
+## Bow toward the opponent for `duration` seconds (round start).
+func play_bow(duration: float) -> void:
+	_bow_total = maxf(duration, 0.01)
+	_bow_left = _bow_total
 
 
 ## Duck and lean into a dodge. world_dir = dash direction.

@@ -27,6 +27,9 @@ signal got_parried(defender: Fighter)
 signal dodged_attack(attacker: Fighter, attack: AttackData)
 signal posture_broken
 signal died
+## Finisher pressed next to a posture-broken opponent. A FinisherDirector in
+## the scene listens and plays the cinematic (the fighter can't do it alone).
+signal finisher_requested(target: Fighter)
 
 ## Shared combat numbers (speeds, lock-on range, health ...).
 @export var tuning: CombatTuning = preload("res://data/combat/combat_tuning.tres")
@@ -51,6 +54,12 @@ var local_time: float = 0.0
 var _move_velocity: Vector3 = Vector3.ZERO
 ## Seconds left in HIT_STUN or POSTURE_BROKEN.
 var _stun_left: float = 0.0
+## Round intro / menus: input is ignored while true.
+var input_locked: bool = false
+## Forced arm pose in degrees (finisher, bow, victory), or null for normal.
+var pose_override: Variant = null
+## How fast the arms blend to pose_override.
+var pose_override_sharpness: float = 40.0
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -82,8 +91,14 @@ func _physics_process(delta: float) -> void:
 	local_time += dt
 
 	current_input = controller.gather_input(self) if controller != null else FighterInput.empty()
-	if state == CombatTypes.State.DEAD:
+	if input_locked or state in [CombatTypes.State.DEAD, CombatTypes.State.FINISHER_ATTACKER,
+			CombatTypes.State.FINISHER_VICTIM]:
 		current_input = FighterInput.empty()
+
+	if current_input.finisher_pressed and can_start_finisher():
+		var target: Fighter = find_finish_target()
+		if target != null:
+			finisher_requested.emit(target)
 
 	if current_input.lock_on_pressed:
 		lock_on.toggle()
@@ -142,6 +157,9 @@ func receive_hit(attacker: Fighter, attack: AttackData, damage: float) -> void:
 	defense.record_hit_damage(damage)
 	var killed: bool = vitals.take_damage(damage)
 	if killed:
+		# Round-ending clean slash: slow motion on both fighters.
+		var both: Array[Node] = [self, attacker]
+		HitStop.apply(both, tuning.kill_slowmo_scale, tuning.kill_slowmo_time)
 		set_state(CombatTypes.State.DEAD)
 		died.emit()
 	elif state != CombatTypes.State.POSTURE_BROKEN:
@@ -149,6 +167,41 @@ func receive_hit(attacker: Fighter, attack: AttackData, damage: float) -> void:
 		set_state(CombatTypes.State.HIT_STUN)
 	body.play_hit_reaction(1.0)
 	took_hit.emit(attacker, attack, damage)
+
+
+# ------------------------------------------------------------------ finisher
+
+## True if we may start a finisher right now (not busy, not locked).
+func can_start_finisher() -> bool:
+	if input_locked or not is_alive():
+		return false
+	return state in [CombatTypes.State.IDLE, CombatTypes.State.MOVING, CombatTypes.State.BLOCKING]
+
+
+## The nearest living, posture-broken opponent within finisher_range, or null.
+func find_finish_target() -> Fighter:
+	var best: Fighter = null
+	var best_dist: float = tuning.finisher_range
+	for n: Node in get_tree().get_nodes_in_group(GROUP):
+		var f: Fighter = n as Fighter
+		if f == null or f == self or f.state != CombatTypes.State.POSTURE_BROKEN:
+			continue
+		var d: float = flat_distance_to(f)
+		if d <= best_dist:
+			best = f
+			best_dist = d
+	return best
+
+
+## Finisher damage (fixed, unblockable). Returns true if it killed us.
+func receive_finisher(attacker: Fighter, damage: float) -> bool:
+	var killed: bool = vitals.take_damage(damage)
+	body.play_hit_reaction(1.0)
+	if killed:
+		set_state(CombatTypes.State.DEAD)
+		died.emit()
+	took_hit.emit(attacker, null, damage)
+	return killed
 
 
 func _apply_block(attacker: Fighter, attack: AttackData, point: Vector3, full_damage: float) -> void:
@@ -313,6 +366,9 @@ func _turn_toward(dir: Vector3, max_step: float) -> void:
 
 ## Arm pose when not attacking (the swing sets its own pose).
 func _update_pose(dt: float) -> void:
+	if pose_override is Vector3:
+		body.blend_arms_pose(pose_override, pose_override_sharpness, dt)
+		return
 	if combat.is_busy():
 		return
 	var target_deg: Vector3 = Vector3.ZERO

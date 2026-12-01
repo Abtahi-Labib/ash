@@ -69,3 +69,18 @@
 - Training readout in the sandbox: PERFECT / EARLY / LATE / MISSED with milliseconds; stamina and posture shown.
 - Placeholder body: parry / block / posture-broken arm poses, dodge duck-and-lean, slump when broken.
 - 39 new tests including the parry feel test (88 total).
+
+## 2026-12-02 — Milestone 5: Finisher, posture break, match flow
+- `FinisherData` resource; katana gets 2 finishers (Iaido Cut, Heaven's Judgement) with timing,
+  staging distance, placeholder poses, camera shot and slow-mo.
+- `FinisherDirector`: not-skippable cinematic — fighters slide into place, dramatic camera, wind-up,
+  fixed 50 damage (fair-play cap), slow-mo, deep blade sound, sparks, petal-burst call, camera returns.
+- Fighter: finisher request (F / RB) next to a posture-broken opponent within 3 m, input lock,
+  pose override, kill slow-mo on the round-ending hit.
+- `GameMode` (`scenes/duel.tscn`): best of 3 — bow intro with camera pull-in, FIGHT, K.O. + score,
+  draw handling, match end with victory pose, rematch.
+- HUD (`scenes/ui/hud.tscn`): health, posture (glows when high), stamina, round pips, center text,
+  FINISH prompt; fades during finishers. Victory screen with Rematch / Back to Menu.
+- Temporary launcher menu (Duel / Training / Quit) is now the start screen; `Main.instance` switches screens.
+- Placeholder sounds: finisher slash, round-start taiko. Body: bow, slump as finisher victim.
+- 16 new tests (104 total).

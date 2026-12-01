@@ -114,6 +114,23 @@ godot --headless --path . --import
 godot --headless --path . -s tools/build_audio_catalog.gd -- --force
 ```
 
+## E4. Play a best-of-3 duel and do a finisher (Milestone 5)
+
+1. Press **F5**. The game now opens on a simple menu (the real menu comes in Milestone 9).
+2. Click **Duel (best of 3)**.
+   - Both fighters bow (2 s, you can't move), "ROUND 1", then **FIGHT**.
+   - You start locked on. The opponent is still the training dummy attacking randomly
+     (the real AI arrives in Milestone 6).
+   - Top corners: health (red) and posture (thin yellow, glows when nearly full).
+     Small squares under them = rounds won. Bottom: your stamina.
+3. Break the opponent's posture (perfect parries, or make them block a lot). When it breaks,
+   **FINISH! [F]** appears. Walk within 3 m and press **F** (gamepad: **RB**).
+   - A cinematic plays (about 2.5 s). It always does **50 damage**: it only wins the round
+     if their health is 50 or less. Otherwise they get up and the fight goes on.
+4. First to win **2 rounds** wins. The **VICTORY / DEFEAT** screen has **Rematch** and **Back to Menu**.
+5. **Training** in the menu opens the old practice scene (dummy, T to change mode, parry readout).
+   You can also do finishers there. To leave Training for now, close the window.
+
 ## F. Change how movement or the camera feels (Milestone 2)
 
 1. In the **FileSystem** panel (bottom left), open `data` → `combat`.

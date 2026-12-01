@@ -31,7 +31,11 @@ func watch(f: Fighter) -> void:
 
 
 func _parent() -> Node:
-	return fx_parent if fx_parent != null else get_tree().current_scene
+	if fx_parent != null:
+		return fx_parent
+	if get_tree().current_scene != null:
+		return get_tree().current_scene
+	return get_parent()
 
 
 func _tuning(f: Fighter) -> CombatTuning:
@@ -65,7 +69,9 @@ func _on_blocked(attacker: Fighter, _attack: AttackData, point: Vector3, _damage
 		camera.effects.shake(_tuning(defender).block_shake_strength, 0.1)
 
 
-func _on_took_hit(attacker: Fighter, _attack: AttackData, _damage: float, victim: Fighter) -> void:
+func _on_took_hit(attacker: Fighter, attack: AttackData, _damage: float, victim: Fighter) -> void:
+	if attack == null:
+		return # finisher: the FinisherDirector presents it
 	var where: Vector3 = victim.global_position + Vector3.UP * 1.2 \
 		+ (attacker.global_position - victim.global_position).normalized() * 0.25
 	SparkFx.spawn(_parent(), where, SparkFx.Kind.HIT)

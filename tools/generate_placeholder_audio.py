@@ -177,6 +177,24 @@ def posture_break(seed):
     return mix(gain(clang, 0.8), gain(crack, 0.5), thud(90, 35, 0.5, 0.9))
 
 
+def finisher_slash(seed):
+    """Deep, long blade sound: slow low swish + heavy thud + dark metallic ring."""
+    rng = random.Random(seed)
+    sw = swish(seed, 0.55, 250, 1600)
+    ring = mix(sine_partial(330, 0.25, 0.6, 1.4), sine_partial(330 * 2.76, 0.12, 0.35, 1.4))
+    hit = thud(95, 30, 0.6, 1.0)
+    tail = envelope(lowpass(noise(0.9, rng), 500), 0.01, 2.0)
+    return mix(sw, silence(0.0), [0.0] * int(0.18 * RATE) + mix(ring, hit, gain(tail, 0.4)))
+
+
+def taiko(seed):
+    """Round start: a big low drum hit."""
+    rng = random.Random(seed)
+    body = thud(110, 52, 0.9, 1.0)
+    skin = envelope(lowpass(noise(0.08, rng), 1200), 0.001, 3.0)
+    return mix(body, gain(skin, 0.5))
+
+
 def main():
     write_wav("parry_clang_1.wav", parry_clang(11, 1180))
     write_wav("parry_clang_2.wav", parry_clang(22, 1290))
@@ -187,6 +205,8 @@ def main():
     write_wav("swing_heavy.wav", swish(77, 0.42, 500, 2600))
     write_wav("dodge_whoosh.wav", swish(88, 0.26, 400, 1800))
     write_wav("posture_break.wav", posture_break(99))
+    write_wav("finisher_slash.wav", finisher_slash(111))
+    write_wav("round_start_taiko.wav", taiko(122))
 
 
 if __name__ == "__main__":

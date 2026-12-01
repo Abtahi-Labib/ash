@@ -1,0 +1,26 @@
+## main_menu.gd
+## Temporary launcher menu: Duel, Training, Quit.
+## The real main menu (arena background, difficulty, LAN, customize, settings)
+## replaces this in Milestone 9.
+class_name MainMenu
+extends Control
+
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	$Center/Box/Duel.pressed.connect(_on_duel)
+	$Center/Box/Training.pressed.connect(_on_training)
+	$Center/Box/Quit.pressed.connect(func() -> void: get_tree().quit())
+	$Center/Box/Duel.grab_focus()   # gamepad / keyboard ready
+
+
+func _on_duel() -> void:
+	GameState.set_mode(GameState.Mode.OFFLINE_AI)
+	if Main.instance != null:
+		Main.instance.goto_duel()
+
+
+func _on_training() -> void:
+	GameState.set_mode(GameState.Mode.TRAINING)
+	if Main.instance != null:
+		Main.instance.goto_training()

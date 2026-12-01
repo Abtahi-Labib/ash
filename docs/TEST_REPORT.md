@@ -115,3 +115,34 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
 - Phone vibration (no Android device) and gamepad rumble (no gamepad here).
 - Petal burst on parry: the call is in place but the petal system arrives in Milestone 7.
 - The red glow on unparryable attacks and the white hit flash are short; not caught in a frame.
+
+---
+
+## Milestone 5 — Finisher, posture break, match flow (2026-12-02)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| Headless start (now opens the launcher menu), zero errors | `godot --headless --path . --quit-after 120` | ✅ |
+| All tests | GUT, `res://tests` | ✅ 104/104 tests, 439 asserts |
+| Katana has 2 finishers with valid timing (2–3 s, wind-up < strike < end, animation name set) | unit test | ✅ |
+| Finisher prompt only for a posture-broken opponent within 3 m; gone when the break ends | physics tests | ✅ |
+| Pressing finisher starts the cinematic; both fighters locked in FINISHER states | physics test | ✅ |
+| Staged at the preset distance, facing each other; the victim's dodge/parry/move inputs do nothing | physics test | ✅ |
+| Fixed 50 damage; survivor gets up with empty posture; ≤ 50 health → dies | physics tests | ✅ |
+| Dramatic camera during the finisher, gameplay camera back afterwards; no double start | physics tests | ✅ |
+| Round intro locks input, then FIGHT unlocks and auto-locks on | physics test | ✅ |
+| Best of 3: 1-0, round 2 revives at spawns, 1-1, 2-1 → match_ended(0); draw scores nobody; rematch resets | physics tests | ✅ |
+| Round-ending hit triggers slow-mo | physics test | ✅ |
+| Full duel with HUD + victory screen runs; victory screen appears at match end | physics test | ✅ |
+| Visual: ROUND 1 intro (camera pulled out), FIGHT, both finisher shots, K.O. + round pip | recorded frames inspected (`docs/screenshots/m5_*.png`) | ✅ after re-framing both finisher cameras (first version cut off heads) |
+
+### Bugs found and fixed
+- Finisher camera could not be created when there was no current scene (crash-safe fallback added).
+- Fighters could keep drifting after a finisher's staging slide (motion now zeroed at the end).
+
+### Not tested
+- Playing a full match by hand; pressing F / RB for the finisher; clicking the victory-screen buttons
+  (the buttons are wired and the screen appears, but nobody clicked them).
+- The opponent is still the random training dummy — the real AI is Milestone 6.
+- Finisher and round-start sounds not listened to.

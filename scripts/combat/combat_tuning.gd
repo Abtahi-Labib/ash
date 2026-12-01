@@ -128,6 +128,26 @@ extends Resource
 ## Freeze on a block.
 @export_range(0.0, 0.3, 0.005, "suffix:s") var block_hit_stop: float = 0.03
 
+@export_group("Finisher")
+## Finishers deal this fixed damage (fair-play cap): they only win the round
+## if the victim's health reaches 0, so comebacks stay possible.
+@export_range(0.0, 100.0, 1.0) var finisher_damage: float = 50.0
+## The finisher prompt appears only within this distance of a broken opponent.
+@export_range(0.5, 10.0, 0.1, "suffix:m") var finisher_range: float = 3.0
+## Slow-mo when a normal hit ends a round (the "clean slash" kill).
+@export_range(0.05, 1.0, 0.05) var kill_slowmo_scale: float = 0.25
+@export_range(0.0, 3.0, 0.05, "suffix:s") var kill_slowmo_time: float = 0.9
+
+@export_group("Match flow")
+## Rounds needed to win the match (2 = best of 3).
+@export_range(1, 5) var rounds_to_win: int = 2
+## Round start: fighters bow, input locked.
+@export_range(0.0, 6.0, 0.1, "suffix:s") var bow_time: float = 2.0
+## How long "FIGHT" stays on screen.
+@export_range(0.0, 3.0, 0.1, "suffix:s") var fight_text_time: float = 0.9
+## Pause after a round is won before the next round starts.
+@export_range(0.5, 8.0, 0.1, "suffix:s") var round_end_delay: float = 3.0
+
 @export_group("Camera and haptics")
 ## Camera shake strength on a perfect parry (metres of image offset).
 @export_range(0.0, 0.5, 0.005) var parry_shake_strength: float = 0.06

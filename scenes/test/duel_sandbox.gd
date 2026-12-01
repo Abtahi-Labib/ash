@@ -23,6 +23,7 @@ var dummy: Fighter
 var camera: FighterCamera
 var dummy_controller: TrainingDummyController
 var feedback: CombatFeedback
+var finisher_director: FinisherDirector
 
 var _last_event: String = ""
 var _readout_time: float = 0.0
@@ -79,15 +80,22 @@ func _ready() -> void:
 	feedback.fx_parent = self
 	add_child(feedback)
 
+	finisher_director = FinisherDirector.new()
+	finisher_director.name = "FinisherDirector"
+	finisher_director.camera = camera
+	finisher_director.fx_parent = self
+	add_child(finisher_director)
+
 	for f: Fighter in [player, dummy]:
 		f.vitals.infinite_health = true
 		f.took_hit.connect(_on_took_hit.bind(f))
 		feedback.watch(f)
+		finisher_director.watch(f)
 	player.defense.parry_judged.connect(_on_parry_judged)
 	player.defense.parry_whiffed.connect(_on_parry_whiffed)
 	player.parried.connect(func(_a: Fighter, _p: Vector3) -> void: _last_event = "PARRY! Counter now (light attack)")
 	player.posture_broken.connect(func() -> void: _last_event = "YOUR POSTURE BROKE")
-	dummy.posture_broken.connect(func() -> void: _last_event = "Dummy posture broken!")
+	dummy.posture_broken.connect(func() -> void: _last_event = "Dummy posture broken! Press F to FINISH")
 	_readout.text = ""
 
 
@@ -109,7 +117,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_took_hit(attacker: Fighter, attack: AttackData, damage: float, victim: Fighter) -> void:
-	_last_event = "%s hit %s with %s for %d" % [attacker.name, victim.name, attack.display_name, damage]
+	var what: String = attack.display_name if attack != null else "a FINISHER"
+	_last_event = "%s hit %s with %s for %d" % [attacker.name, victim.name, what, damage]
 
 
 func _on_parry_judged(result: ParryJudge.Result, lead_ms: float) -> void:

@@ -85,6 +85,28 @@ times the attacker's style `posture_damage_mult` (Ronin 1.1, Kage 0.95).
 | `hit_shake_strength`, `block_shake_strength`, `posture_break_shake_strength` | 0.035 / 0.02 / 0.08 | Other shakes. |
 | `parry_haptic_ms` / `hit_haptic_ms` | 45 / 110 ms | Phone vibration and gamepad rumble (short on parry, medium when hit). |
 
+## Finisher and match flow — `combat_tuning.tres` (Milestone 5)
+| Value | Default | What changing it does |
+|---|---|---|
+| `finisher_damage` | 50 | Fixed finisher damage (fair-play cap). It only wins if health reaches 0, so comebacks stay possible. |
+| `finisher_range` | 3 m | How close you must be to a posture-broken opponent for the FINISH prompt. |
+| `kill_slowmo_scale` / `kill_slowmo_time` | 0.25x / 0.9 s | Slow motion on the hit that ends a round. |
+| `rounds_to_win` | 2 | Rounds needed to win (2 = best of 3, 3 = best of 5). |
+| `bow_time` | 2 s | Round intro: bow, input locked, camera pulls in. |
+| `fight_text_time` | 0.9 s | How long "FIGHT" is shown. |
+| `round_end_delay` | 3 s | Pause after a K.O. before the next round (or the victory screen). |
+
+## Finishers — `data/weapons/katana.tres` → **Finishers** (Milestone 5)
+Each weapon has a list of finishers (the katana has 2: *Iaido Cut* and *Heaven's Judgement*); one is
+picked at random. Per finisher:
+- `duration` (2–3 s), `windup_time`, `strike_time` (the moment of the cut: damage, sound, slow-mo).
+- `attacker_distance` — how far apart the two fighters stand.
+- `windup_pose` / `strike_pose` — placeholder arm angles until real paired animations exist
+  (`animation_name` holds the future animation's name).
+- `camera_offset` (x = side, y = up, z = + behind the attacker / − behind the victim), `camera_look_height`,
+  `camera_fov` — the dramatic shot.
+- `slowmo_scale` / `slowmo_time` — slow motion right after the cut.
+
 ## Sounds — `data/audio/audio_catalog.tres` (Milestone 4)
 Each entry is one sound category. Expand **Cues**, click one, and drag a real `.wav`/`.ogg` into
 its **Stream** (or into the AudioStreamRandomizer's list for several variations). `volume_db`
