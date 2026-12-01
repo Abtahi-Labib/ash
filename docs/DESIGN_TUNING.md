@@ -112,21 +112,46 @@ Each entry is one sound category. Expand **Cues**, click one, and drag a real `.
 its **Stream** (or into the AudioStreamRandomizer's list for several variations). `volume_db`
 changes loudness. The parry clang has 3 variations that never repeat twice in a row.
 
+## AI — `data/ai/ai_difficulty_easy / normal / hard.tres` (Milestone 6)
+| Value | Easy | Normal | Hard | What it does |
+|---|---|---|---|---|
+| `reaction_time` | 0.45 s | 0.30 s | 0.18 s | How late the AI *sees* your combat state. It never reads your buttons. A light attack lands ~0.35 s after it starts, so Easy can't react to lights at all. |
+| `perfect_parry_chance` | 5% | 20% | 40% | Chance to perfectly parry an attack it saw in time. |
+| `parry_cooldown` | 1.5 s | 1.1 s | 0.9 s | No new parry attempt this soon after the last (so it can't parry everything). |
+| `block_chance` | 0.10 | 0.35 | 0.60 | How often it raises its guard in advance when you're close (and blocks slow attacks it sees coming). Note: raising guard *just* before your hit lands also gives it a lucky perfect parry — same rule as for you. |
+| `dodge_vs_heavy_chance` | 20% | 45% | 70% | Dodges your heavy / unparryable attacks. |
+| `mistake_chance` | 25% | 15% | 8% | Sometimes parries far too early (EARLY) and gets hit — a human mistake. |
+| `aggression` | 0.25 | 0.5 | 0.8 | How often it chooses to attack instead of waiting. |
+| `chain_min` / `chain_max` | 1–2 | 2–3 | 2–4 | Length of its attack strings. |
+| `mixups` | off | off | on | Ends strings with a heavy: Rising Cut (L-H) or the unparryable Whirlwind (L-L-H). |
+| `heavy_chance` | 10% | 20% | 30% | Chance to open with a single heavy. |
+| `punish_chance` | 15% | 60% | 92% | Hits back after your missed attack or after its own perfect parry (counter). |
+| `finisher_chance` | 50% | 85% | 100% | Uses the finisher when your posture breaks. |
+| `preferred_distance` | 2.9 m | 2.6 m | 2.4 m | Distance it circles at. |
+| `think_min` / `think_max` | 1.6–3.0 s | 1.0–2.2 s | 0.6–1.5 s | Wait between its decisions (shorter with aggression / when you're tired). |
+
+The AI's moods: CIRCLE, APPROACH, PROBE, ATTACK, DEFEND, RECOVER, PUNISH, PRESSURE (more aggressive when your
+stamina is below 30 or your posture is above 60%).
+
 ## Katana moveset — `data/weapons/katana.tres` (Milestone 3)
 Open the file, expand **Attacks** in the Inspector, then click an attack to edit it.
 | # | Attack | Startup | Active | Recovery | Damage | Light → | Heavy → |
 |---|---|---|---|---|---|---|---|
-| 0 | Light 1 | 0.22 | 0.10 | 0.30 | 10 | 1 | 4 |
-| 1 | Light 2 | 0.18 | 0.10 | 0.30 | 10 | 2 | 5 |
-| 2 | Light 3 | 0.24 | 0.12 | 0.42 | 10 | – | – |
+| 0 | Light 1 | 0.30 | 0.10 | 0.30 | 10 | 1 | 4 |
+| 1 | Light 2 | 0.26 | 0.10 | 0.30 | 10 | 2 | 5 |
+| 2 | Light 3 | 0.32 | 0.12 | 0.42 | 10 | – | – |
 | 3 | Heavy | 0.50 | 0.14 | 0.55 | 25 | – | – |
-| 4 | Rising Cut (L-H) | 0.38 | 0.14 | 0.50 | 25 | – | – |
-| 5 | Whirlwind (L-L-H) | 0.42 | 0.16 | 0.55 | 25 | – | – |
+| 4 | Rising Cut (L-H) | 0.42 | 0.14 | 0.50 | 25 | – | – |
+| 5 | Whirlwind (L-L-H) | 0.46 | 0.16 | 0.55 | 25 | – | – |
+
+**Decision (Milestone 6):** light wind-ups were made longer (0.22 → 0.30 s). At 0.22 s a light landed ~0.27 s
+after it started — faster than human reaction (~0.25 s) — so parrying lights could only be a guess, for players
+and for the AI. A parry game needs readable attacks. Make them shorter again here if fights feel too slow.
 
 - **Startup** = wind-up the opponent must read. Longer = easier to parry/dodge.
 - **Active** = time the blade can hit. **Recovery** = you are open to punishment.
 - **Combo window open/close** = seconds after the attack starts when the next press continues the chain
-  (Light 1: 0.32–0.62, Light 2: 0.28–0.58). Narrower = harder combos.
+  (Light 1: 0.40–0.70, Light 2: 0.36–0.66). Narrower = harder combos.
 - **Light → / Heavy →** (`next_on_light`, `next_on_heavy`) = which attack number comes next; -1 = chain ends.
 - **Hit stun** (0.35 light, 0.45 Light 3, 0.6 heavies) and **knockback** control how long/far the victim reels.
 - **Unparryable** makes the blade glow red during the wind-up; it can't be parried or blocked, only dodged.

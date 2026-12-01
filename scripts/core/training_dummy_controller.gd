@@ -106,4 +106,4 @@ func _pick_random_string() -> void:
 	var at: float = 0.0
 	for button: String in chosen:
 		_queue.append({"button": button, "at": at})
-		at += 0.32   # pressed during the previous attack's combo window
+		at += 0.38   # pressed during the previous attack's combo window

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AIDifficulty" format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/ai_difficulty.gd" id="1_ai"]
+
+[resource]
+script = ExtResource("1_ai")
+display_name = "Hard"
+reaction_time = 0.18
+perfect_parry_chance = 0.4
+parry_cooldown = 0.9
+block_chance = 0.6
+dodge_vs_heavy_chance = 0.7
+mistake_chance = 0.08
+aggression = 0.8
+chain_min = 2
+chain_max = 4
+mixups = true
+heavy_chance = 0.3
+punish_chance = 0.92
+finisher_chance = 1.0
+preferred_distance = 2.4
+think_min = 0.6
+think_max = 1.5

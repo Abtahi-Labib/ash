@@ -146,3 +146,34 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
   (the buttons are wired and the screen appears, but nobody clicked them).
 - The opponent is still the random training dummy — the real AI is Milestone 6.
 - Finisher and round-start sounds not listened to.
+
+---
+
+## Milestone 6 — AI opponent (2026-12-02)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| Headless start, zero errors | `godot --headless --path . --quit-after 120` | ✅ |
+| All tests | GUT, `res://tests` | ✅ 113/113 tests, 470 asserts |
+| Difficulty files match the CLAUDE.md table (reaction 0.45/0.30/0.18, parry 5/20/40%, dodge 20/45/70%, chains 1–2 / 2–3 / 2–4 + mixups) | unit test | ✅ |
+| AI code never reads `Input` or the opponent's FighterInput | source check test | ✅ |
+| Perception is delayed by exactly the reaction time; Easy can't see a light attack that just started | physics tests | ✅ |
+| AI locks on, approaches, attacks; Hard parries some but never all; Easy can't reaction-parry lights; AI finishes a broken player; AI drops plans when hit | physics tests | ✅ |
+| **AI defence vs a scripted attacker** (15 min of game time per level, fixed seed, `tools/ai_defence_probe.gd`) | headless probe | Easy: lights hit 84% / blocked 16% / parried 0%. Normal: 58 / 13 / 27%. Hard: 39 / 20 / 39%. Dodges of heavies 31 / 52 / 77. Punishes 75 / 249 / 371. |
+| **AI vs AI** (4 matches each, `tools/ai_sim.gd`) | headless sim | Parry share Easy 1%, Normal 18%, Hard 39% (table: 5 / 20 / 40%). Hard beat Easy 4–0. Avg round: Easy 41 s, Normal 20 s, Hard 16 s. No stalemates. |
+| Visual: AI duel with HUD (health, posture filling, stamina, guard stance) | recorded frames (`docs/screenshots/m6_ai_duel.png`) | ✅ |
+
+### Problems found and fixed while building this
+- AI never defended at first: light attacks landed faster than its reaction time → light wind-ups made longer
+  (design decision, see DESIGN_TUNING.md).
+- AI couldn't block fast attacks (a block pressed just before impact is a parry) → added a guard stance raised in advance.
+- AIs traded hits and Easy-vs-Easy kited forever (240 s stalemate) → no attacking into a seen attack; gentle spacing.
+- Easy got many lucky parries from raising guard at the right moment → Easy guards much less.
+- My measuring tool first ignored the chosen difficulty (all numbers were Normal) → fixed before recording results.
+
+### Not tested / honest limits
+- **Is it fun?** Only a human can tell. AI-vs-AI rounds are on the short side (16–20 s at Normal/Hard); a human who
+  defends will make rounds longer, but round length may need tuning after your playtest (CLAUDE.md target: whole
+  fights of 2–3 minutes).
+- Normal parries a bit more than 20% in the probe (27%) because guard raises sometimes become lucky parries.

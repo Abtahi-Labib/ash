@@ -117,10 +117,10 @@ godot --headless --path . -s tools/build_audio_catalog.gd -- --force
 ## E4. Play a best-of-3 duel and do a finisher (Milestone 5)
 
 1. Press **F5**. The game now opens on a simple menu (the real menu comes in Milestone 9).
-2. Click **Duel (best of 3)**.
+2. Click **Duel vs AI - Easy / Normal / Hard**.
    - Both fighters bow (2 s, you can't move), "ROUND 1", then **FIGHT**.
-   - You start locked on. The opponent is still the training dummy attacking randomly
-     (the real AI arrives in Milestone 6).
+   - You start locked on. The opponent is the AI (Milestone 6). It circles, probes, attacks in
+     chains, guards, parries, dodges heavies, punishes your missed attacks and uses finishers.
    - Top corners: health (red) and posture (thin yellow, glows when nearly full).
      Small squares under them = rounds won. Bottom: your stamina.
 3. Break the opponent's posture (perfect parries, or make them block a lot). When it breaks,
@@ -130,6 +130,23 @@ godot --headless --path . -s tools/build_audio_catalog.gd -- --force
 4. First to win **2 rounds** wins. The **VICTORY / DEFEAT** screen has **Rematch** and **Back to Menu**.
 5. **Training** in the menu opens the old practice scene (dummy, T to change mode, parry readout).
    You can also do finishers there. To leave Training for now, close the window.
+
+## E5. Check or tune the AI (Milestone 6)
+
+Each difficulty is a file: `data/ai/ai_difficulty_easy.tres`, `_normal.tres`, `_hard.tres`.
+Open one and change values in the Inspector (hover for explanations; see `DESIGN_TUNING.md`).
+
+To measure a difficulty without playing (runs fast, no window), in PowerShell:
+```powershell
+cd D:\ash
+godot --headless --path . --fixed-fps 60 -s tools/ai_defence_probe.gd -- level=1
+```
+(`level=0` Easy, `1` Normal, `2` Hard.) It prints how the AI defended against 15 minutes of scripted attacks.
+
+To watch the AI fight itself and print round times and outcomes:
+```powershell
+godot --headless --path . --fixed-fps 60 -s tools/ai_sim.gd -- p1=hard p2=normal matches=3 seed=1
+```
 
 ## F. Change how movement or the camera feels (Milestone 2)
 

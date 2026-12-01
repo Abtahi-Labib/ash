@@ -151,9 +151,9 @@ func test_mashing_light_gives_three_hit_chain() -> void:
 	var c: ScriptedController = _drive(pair[0])
 	var ids: Array[StringName] = _record_attacks(pair[0])
 	await wait_physics_frames(2)
-	for i: int in 9: # press light every 10 ticks (~6 presses per second)
+	for i: int in 9: # press light every 12 ticks (~5 presses per second)
 		c.press("light")
-		await wait_physics_frames(10)
+		await wait_physics_frames(12)
 	await wait_physics_frames(40)
 	assert_gte(ids.size(), 3)
 	assert_eq(ids.slice(0, 3), [&"katana_l1", &"katana_l2", &"katana_l3"] as Array[StringName])
@@ -166,7 +166,7 @@ func test_light_then_heavy_in_window_gives_rising_cut() -> void:
 	var ids: Array[StringName] = _record_attacks(pair[0])
 	await wait_physics_frames(2)
 	c.press("light")
-	await wait_physics_frames(20) # 0.33 s: inside L1's combo window (0.32-0.62)
+	await wait_physics_frames(26) # ~0.43 s: inside L1's combo window (0.40-0.70)
 	c.press("heavy")
 	await wait_physics_frames(90)
 	assert_eq(ids, [&"katana_l1", &"katana_lh"] as Array[StringName])
@@ -178,9 +178,9 @@ func test_light_light_heavy_gives_whirlwind() -> void:
 	var ids: Array[StringName] = _record_attacks(pair[0])
 	await wait_physics_frames(2)
 	c.press("light")
-	await wait_physics_frames(20)
+	await wait_physics_frames(26)
 	c.press("light")
-	await wait_physics_frames(18) # L2's window opens 0.28 s after it starts
+	await wait_physics_frames(24) # L2's window opens 0.36 s after it starts
 	c.press("heavy")
 	await wait_physics_frames(90)
 	assert_eq(ids, [&"katana_l1", &"katana_l2", &"katana_llh"] as Array[StringName])
@@ -204,7 +204,7 @@ func test_early_press_is_buffered() -> void:
 	var ids: Array[StringName] = _record_attacks(pair[0])
 	await wait_physics_frames(2)
 	c.press("light")
-	await wait_physics_frames(12) # 0.2 s: too early for the window (opens at 0.32)...
+	await wait_physics_frames(17) # ~0.28 s: too early for the window (opens at 0.40)...
 	c.press("light")              # ...but within 0.15 s of it, so it is remembered
 	await wait_physics_frames(30)
 	assert_eq(ids, [&"katana_l1", &"katana_l2"] as Array[StringName])
@@ -216,8 +216,8 @@ func test_hit_interrupts_the_victims_attack() -> void:
 	var victim_input: ScriptedController = _drive(pair[1])
 	await wait_physics_frames(2)
 	victim_input.press("heavy")      # slow wind-up (0.5 s)...
-	attacker_input.press("light")    # ...beaten by a fast light (0.22 s)
-	await wait_physics_frames(18)
+	attacker_input.press("light")    # ...beaten by a faster light (0.30 s)
+	await wait_physics_frames(25)
 	assert_eq(pair[1].state, CombatTypes.State.HIT_STUN)
 	assert_false(pair[1].combat.is_busy(), "victim's heavy was cancelled")
 	assert_eq(pair[0].vitals.health, 100.0, "the interrupted heavy never landed")

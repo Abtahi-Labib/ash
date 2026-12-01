@@ -310,7 +310,7 @@ func test_parry_stagger_and_counter_damage() -> void:
 	var defender: Fighter = d[1]
 	await wait_physics_frames(2)
 	d[2].press("light")
-	await wait_physics_frames(8)  # ~0.13 s into a 0.22 s wind-up
+	await wait_physics_frames(13)  # ~0.22 s into a 0.30 s wind-up
 	d[3].press("parry")
 	await wait_physics_frames(10)
 	assert_eq(attacker.state, CombatTypes.State.HIT_STUN, "attacker staggered")
@@ -325,7 +325,7 @@ func test_counter_window_expires() -> void:
 	var d: Array = _duel()
 	await wait_physics_frames(2)
 	d[2].press("light")
-	await wait_physics_frames(8)
+	await wait_physics_frames(13)
 	d[3].press("parry")
 	await wait_physics_frames(10)
 	assert_true(d[1].defense.has_counter())
@@ -415,9 +415,9 @@ func test_unparryable_attack_ignores_parry_and_block() -> void:
 	await wait_physics_frames(2)
 	# L-L-H whirlwind is the katana's unparryable attack.
 	d[2].press("light")
-	await wait_physics_frames(20)
+	await wait_physics_frames(26)
 	d[2].press("light")
-	await wait_physics_frames(18)
+	await wait_physics_frames(24)
 	d[2].press("heavy")
 	await wait_physics_frames(2)
 	assert_true(attacker.combat.current_attack().unparryable, "whirlwind started")
@@ -460,7 +460,7 @@ func test_dodge_invincibility_avoids_the_swing() -> void:
 	watch_signals(defender)
 	await wait_physics_frames(2)
 	d[2].press("light")
-	await wait_physics_frames(11) # dodge just before the blade arrives
+	await wait_physics_frames(16) # dodge just before the blade arrives
 	d[3].move_dir = Vector3(1, 0, 0)
 	d[3].press("dodge")
 	await wait_physics_frames(40)
@@ -472,7 +472,7 @@ func test_dodge_cancels_light_recovery_but_not_heavy_windup() -> void:
 	var f: Fighter = d[0]
 	await wait_physics_frames(2)
 	d[2].press("light")
-	await wait_physics_frames(22) # in recovery
+	await wait_physics_frames(30) # in recovery (starts 0.40 s after the press)
 	assert_eq(f.state, CombatTypes.State.RECOVERY)
 	d[2].press("dodge")
 	await wait_physics_frames(2)
@@ -561,7 +561,7 @@ func test_parry_slows_both_fighters() -> void:
 		scales.append(HitStop.get_scale(d[1])))
 	await wait_physics_frames(2)
 	d[2].press("light")
-	await wait_physics_frames(8)
+	await wait_physics_frames(13)
 	d[3].press("parry")
 	await wait_physics_frames(6)
 	assert_eq(scales, [0.0, 0.0] as Array[float], "hit-stop freeze on parry")
@@ -606,7 +606,7 @@ func test_feedback_spawns_sparks_on_parry() -> void:
 	fb.watch(d[1])
 	await wait_physics_frames(2)
 	d[2].press("light")
-	await wait_physics_frames(8)
+	await wait_physics_frames(13)
 	d[3].press("parry")
 	await wait_physics_frames(8)
 	var sparks: int = 0

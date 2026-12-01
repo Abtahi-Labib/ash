@@ -98,8 +98,8 @@ func _spawn_fighter(index: int, look: StringName) -> Fighter:
 	return f
 
 
-## Player 1 = this device's player. Player 2 = opponent chosen by the mode.
-## (The AI opponent replaces the random training dummy in Milestone 6.)
+## Player 1 = this device's player. Player 2 = the AI at GameState.ai_difficulty
+## (Easy / Normal / Hard), unless a test or LAN code sets an override.
 func _setup_controllers() -> void:
 	if p1_controller_override != null:
 		add_child(p1_controller_override)
@@ -114,12 +114,11 @@ func _setup_controllers() -> void:
 		add_child(p2_controller_override)
 		fighters[1].controller = p2_controller_override
 	else:
-		var dummy := TrainingDummyController.new()
-		dummy.name = "OpponentController"
-		dummy.target = fighters[0]
-		dummy.set_mode(TrainingDummyController.Mode.ATTACK_RANDOM)
-		add_child(dummy)
-		fighters[1].controller = dummy
+		var ai := AIController.new()
+		ai.name = "AIController"
+		ai.setup(fighters[0], load_difficulty(GameState.ai_difficulty))
+		add_child(ai)
+		fighters[1].controller = ai
 
 
 # ------------------------------------------------------------------ flow
@@ -202,6 +201,12 @@ func _after_round() -> void:
 		match_ended.emit(w)
 	else:
 		_start_round()
+
+
+## data/ai/ai_difficulty_*.tres for 0 = Easy, 1 = Normal, 2 = Hard.
+static func load_difficulty(level: int) -> AIDifficulty:
+	var names: Array[String] = ["easy", "normal", "hard"]
+	return load("res://data/ai/ai_difficulty_%s.tres" % names[clampi(level, 0, 2)])
 
 
 ## Index of the fighter who has won the match, or -1 if nobody yet.

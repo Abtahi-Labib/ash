@@ -45,11 +45,23 @@ theme_override_colors/font_color = Color(0.85, 0.7, 0.6, 1)
 text = "temporary launcher - the real menu comes in Milestone 9"
 horizontal_alignment = 1
 
+[node name="DuelEasy" type="Button" parent="Center/Box"]
+custom_minimum_size = Vector2(380, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Duel vs AI - Easy"
+
 [node name="Duel" type="Button" parent="Center/Box"]
 custom_minimum_size = Vector2(380, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Duel  (best of 3)"
+text = "Duel vs AI - Normal"
+
+[node name="DuelHard" type="Button" parent="Center/Box"]
+custom_minimum_size = Vector2(380, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Duel vs AI - Hard"
 
 [node name="Training" type="Button" parent="Center/Box"]
 custom_minimum_size = Vector2(380, 56)

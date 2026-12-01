@@ -84,3 +84,16 @@
 - Temporary launcher menu (Duel / Training / Quit) is now the start screen; `Main.instance` switches screens.
 - Placeholder sounds: finisher slash, round-start taiko. Body: bow, slump as finisher victim.
 - 16 new tests (104 total).
+
+## 2026-12-02 — Milestone 6: AI opponent
+- `AIDifficulty` resource + `data/ai/ai_difficulty_easy/normal/hard.tres` (values from the CLAUDE.md table plus
+  block, mistake, punish, finisher, spacing and rhythm settings).
+- `AIController` (eyes + hands): records the opponent's combat state every tick and only lets the brain see it
+  `reaction_time` late; turns decisions into ordinary FighterInput (never reads Input).
+- `AIBrain` state machine: CIRCLE / APPROACH / PROBE / ATTACK / DEFEND / RECOVER / PUNISH / PRESSURE, plus guard
+  stance, one defence decision per seen attack (parry with cooldown / early block / dodge / mistake), punishes,
+  finishers, chains with mixups, random variation.
+- Duel uses the AI as player 2; launcher menu has Duel vs AI Easy / Normal / Hard.
+- Katana light wind-ups lengthened (0.22 → 0.30 s etc.) so attacks are readable; combo windows shifted.
+- Tools: `tools/ai_sim.gd` (AI vs AI statistics), `tools/ai_defence_probe.gd` (AI defence per level).
+- 9 new tests (113 total); older timing tests updated for the new wind-ups.
