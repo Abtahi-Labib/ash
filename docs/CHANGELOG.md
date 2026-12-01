@@ -32,3 +32,21 @@
 - `scenes/test/duel_sandbox.tscn` is the start screen for now (player + standing dummy).
 - Physics interpolation on; physics layers named (1 world, 2 fighters).
 - 17 new tests (26 total).
+
+## 2026-12-02 — Milestone 3: Basic combat
+- `AttackData` and `WeaponData` Resources; `data/weapons/katana.tres` with 6 attacks:
+  Light 1-2-3 chain, Heavy, Rising Cut (L-H), Whirlwind (L-L-H).
+- `CombatComponent`: attack timeline (startup / active / recovery), combo windows, 0.15 s input
+  buffer, chain reset when the window is missed, forward lunge with attack magnetism, soft
+  targeting without lock-on. Window functions are public for future animation call tracks.
+- `HitDetector`: swept-sphere blade detection (4 points guard → tip, previous → current position
+  every physics tick), one hit per target per swing.
+- Cancel table in `combat_types.gd`.
+- Health in `StaminaPostureComponent` (`Vitals` node); hit stun, knockback, death, revive,
+  infinite-health option for training.
+- Hit-stop on every hit (both fighters, per-fighter time scale).
+- Placeholder body: procedural swings, white hit flash + recoil, red blade glow for unparryable
+  wind-ups, falls over when dead. Longer reach (0.9 m blade).
+- `TrainingDummyController`: stand still / attack slowly (every 1.5 s) / attack randomly.
+  Press **T** (new `training_cycle_dummy` action) in the sandbox to switch.
+- 23 new tests (49 total).

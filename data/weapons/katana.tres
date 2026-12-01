@@ -1,0 +1,142 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="Attack_0"]
+script = ExtResource("2_attack")
+id = &"katana_l1"
+display_name = "Light 1"
+kind = 0
+startup = 0.22
+active = 0.1
+recovery = 0.3
+combo_window_open = 0.32
+combo_window_close = 0.62
+damage = 10.0
+posture_damage = 8.0
+hit_stun = 0.35
+knockback = 1.5
+unparryable = false
+next_on_light = 1
+next_on_heavy = 4
+lunge_distance = 0.35
+swing_from = Vector3(30, -75, -20)
+swing_to = Vector3(-25, 75, 20)
+
+[sub_resource type="Resource" id="Attack_1"]
+script = ExtResource("2_attack")
+id = &"katana_l2"
+display_name = "Light 2"
+kind = 0
+startup = 0.18
+active = 0.1
+recovery = 0.3
+combo_window_open = 0.28
+combo_window_close = 0.58
+damage = 10.0
+posture_damage = 8.0
+hit_stun = 0.35
+knockback = 1.5
+unparryable = false
+next_on_light = 2
+next_on_heavy = 5
+lunge_distance = 0.3
+swing_from = Vector3(25, 80, 20)
+swing_to = Vector3(-20, -75, -20)
+
+[sub_resource type="Resource" id="Attack_2"]
+script = ExtResource("2_attack")
+id = &"katana_l3"
+display_name = "Light 3"
+kind = 0
+startup = 0.24
+active = 0.12
+recovery = 0.42
+combo_window_open = 0
+combo_window_close = 0
+damage = 10.0
+posture_damage = 8.0
+hit_stun = 0.45
+knockback = 2.5
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.5
+swing_from = Vector3(75, 0, 0)
+swing_to = Vector3(-45, 0, 0)
+
+[sub_resource type="Resource" id="Attack_3"]
+script = ExtResource("2_attack")
+id = &"katana_heavy"
+display_name = "Heavy"
+kind = 1
+startup = 0.5
+active = 0.14
+recovery = 0.55
+combo_window_open = 0
+combo_window_close = 0
+damage = 25.0
+posture_damage = 20.0
+hit_stun = 0.6
+knockback = 3.5
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.5
+swing_from = Vector3(100, -10, 0)
+swing_to = Vector3(-55, 5, 0)
+
+[sub_resource type="Resource" id="Attack_4"]
+script = ExtResource("2_attack")
+id = &"katana_lh"
+display_name = "Rising Cut (L-H)"
+kind = 1
+startup = 0.38
+active = 0.14
+recovery = 0.5
+combo_window_open = 0
+combo_window_close = 0
+damage = 25.0
+posture_damage = 20.0
+hit_stun = 0.6
+knockback = 3.0
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.4
+swing_from = Vector3(-40, 70, 30)
+swing_to = Vector3(80, -60, -30)
+
+[sub_resource type="Resource" id="Attack_5"]
+script = ExtResource("2_attack")
+id = &"katana_llh"
+display_name = "Whirlwind (L-L-H)"
+kind = 1
+startup = 0.42
+active = 0.16
+recovery = 0.55
+combo_window_open = 0
+combo_window_close = 0
+damage = 25.0
+posture_damage = 20.0
+hit_stun = 0.6
+knockback = 3.5
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.6
+swing_from = Vector3(10, -115, 0)
+swing_to = Vector3(5, 115, 0)
+
+[resource]
+script = ExtResource("1_weapon")
+weapon_id = &"katana"
+display_name = "Katana"
+light_speed_mult = 1.0
+reach_mult = 1.0
+parry_window = 0.2
+blade_length = 0.9
+attacks = Array[ExtResource("2_attack")]([SubResource("Attack_0"), SubResource("Attack_1"), SubResource("Attack_2"), SubResource("Attack_3"), SubResource("Attack_4"), SubResource("Attack_5")])
+light_start = 0
+heavy_start = 3

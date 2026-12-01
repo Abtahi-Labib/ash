@@ -72,10 +72,24 @@ cd D:\ash
 godot --path . -- --demo
 ```
 
+## E2. Try attacking (Milestone 3)
+
+1. Press **F5**. Walk up to the red dummy and press **Q** to lock on.
+2. **Left mouse button** = light attack. Click 3 times in a rhythm for the 3-hit chain.
+3. **E** (or **Shift + left mouse**) = heavy attack (slow wind-up, big damage).
+4. Combos: **light → heavy** = Rising Cut, **light → light → heavy** = Whirlwind.
+   Press the next button just as the previous swing finishes.
+5. Press **T** to change the dummy: *Stand still* → *Attack slowly* (one light attack every 1.5 s)
+   → *Attack randomly* (lights, heavies, combos). Press T again to cycle back.
+6. The text at the top shows both health values and the last hit. Both of you have infinite health
+   here (health refills when it would reach 0).
+7. Gamepad: **X / Square** light, **Y / Triangle** heavy, **View / Select** changes the dummy mode.
+
 ## F. Change how movement or the camera feels (Milestone 2)
 
 1. In the **FileSystem** panel (bottom left), open `data` → `combat`.
-2. Double-click `combat_tuning.tres` (movement speed, turning, lock-on range) or
+2. Double-click `combat_tuning.tres` (movement, lock-on, health, attack feel), or
+   `data/weapons/katana.tres` (each attack's timing, damage, combo links), or
    `camera_tuning.tres` (camera distance, height, angle, lock-on framing).
 3. Change numbers in the **Inspector** (right side). Hover a value to read what it does.
 4. Press **Ctrl+S** to save, then **F5** to try it.

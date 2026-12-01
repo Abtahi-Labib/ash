@@ -47,3 +47,31 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
 - Mouse capture / Esc / click-to-recapture behaviour (needs a person at the window).
 - How it *feels* (speeds, camera smoothness) — numbers are first guesses, tune in `camera_tuning.tres`.
 - Real frame rate in normal play (the Movie Maker FPS readout is not meaningful). Earlier GPU timing: ~1.3 ms/frame.
+
+---
+
+## Milestone 3 — Basic combat (2026-12-02)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| Headless start, zero script errors | `godot --headless --path . --quit-after 120` | ✅ |
+| All tests | GUT, `res://tests` | ✅ 49/49 tests, 174 asserts |
+| Katana data matches design (6 attacks, 10 / 25 damage, 0.20 s parry window) | unit test | ✅ |
+| Cancel table (light recovery dodge-cancelable, heavy wind-up not, no actions in hit stun / dead) | unit test | ✅ |
+| Chain logic L→L→L, L→H, L→L→H, chain ends after L3, nothing outside the window | unit test | ✅ |
+| One swing hits a target only once (10 dmg, not 10 per tick) | physics test | ✅ |
+| Out-of-range swing misses; normal spacing (2.3 m) connects for light and heavy | physics tests | ✅ |
+| Heavy damage includes style multiplier (Ronin 27.5) | physics test | ✅ |
+| Mashing light gives L1-L2-L3 and 30 damage; L-H and L-L-H produce the right attacks | physics tests | ✅ |
+| Missing the window restarts at L1; an early press is buffered | physics tests | ✅ |
+| A fast light interrupts a slower heavy (victim goes to HIT_STUN, heavy never lands) | physics test | ✅ |
+| Hit-stop freezes both fighters on hit | physics test | ✅ |
+| Lethal hit → DEAD, `died` signal, dead fighter ignores input; infinite health refills; revive | physics tests | ✅ |
+| Training dummy: slow mode attacks ~every 1.5 s and hits; random mode uses heavies and combos | physics tests (fixed random seed) | ✅ |
+| Swings look like swings, hits register in the scene | `--demo` recording, frames + hit log inspected (`docs/screenshots/m3_*.png`) | ✅ after a fix: first version missed most swings at normal spacing (reach too short). Fixed with longer reach + attack magnetism. Now 6/7 demo swings hit; the miss was started from 3.0 m, which should miss. |
+
+### Not tested
+- **Pressing the buttons by hand** (mouse, E, Shift+LMB, gamepad X/Y, T). Input Map is checked; the feel is not.
+- Whether combo timing *feels* right for a human (windows are 0.30 s wide, buffer 0.15 s).
+- The hit flash and red unparryable glow were not visible in the frames I checked (they last ~0.15 s).

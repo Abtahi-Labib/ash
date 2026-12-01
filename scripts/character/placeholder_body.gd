@@ -4,9 +4,11 @@
 ## later (docs/ASSETS_NEEDED.md). Also plays a tiny procedural "animation":
 ## walk bob, lean into movement, idle breathing.
 ##
-## Parts that later milestones animate:
-##   ArmsPivot  - rotate it to swing the sword (Milestone 3)
-##   BladeBase / BladeTip markers - used by swept hit detection (Milestone 3)
+## Parts used by combat:
+##   ArmsPivot  - rotated by CombatComponent to swing the sword (set_arms_pose)
+##   BladeBase / BladeTip markers - used by swept hit detection
+## Feedback: hit flash + recoil, red blade glow for unparryable wind-ups,
+## falls over when dead.
 class_name PlaceholderBody
 extends Node3D
 
@@ -32,6 +34,11 @@ var _torso: Node3D        # everything above the hips; leans and bobs
 var _phase: float = 0.0   # walk cycle
 var _breath: float = 0.0
 var _lean: Vector2 = Vector2.ZERO
+var _materials: Array[StandardMaterial3D] = []   # every body material (for the hit flash)
+var _blade_mat: StandardMaterial3D
+var _flash: float = 0.0     # 1 = full white flash, decays to 0
+var _recoil: float = 0.0    # 1 = full lean-back from a hit, decays to 0
+var _fall: float = 0.0      # 0 = standing, 1 = lying on the ground
 
 
 ## Preset looks for the two default players (CLAUDE.md section 2).
@@ -72,7 +79,37 @@ func _process(delta: float) -> void:
 	var local_vel: Vector3 = _fighter.global_transform.basis.inverse() * vel
 	var target_lean := Vector2(local_vel.z * 0.035, -local_vel.x * 0.035)
 	_lean = _lean.lerp(target_lean, clampf(dt * 10.0, 0.0, 1.0))
-	_torso.rotation = Vector3(_lean.x, 0.0, _lean.y)
+	_recoil = move_toward(_recoil, 0.0, dt * 4.0)
+	_torso.rotation = Vector3(_lean.x + _recoil * 0.35, 0.0, _lean.y)
+
+	# Hit flash (real time, so it is visible even during hit-stop).
+	if _flash > 0.0:
+		_flash = move_toward(_flash, 0.0, delta * 6.0)
+		for m: StandardMaterial3D in _materials:
+			m.emission = Color(1, 1, 1) * _flash * 0.6
+
+	# Fall over backwards when dead, stand back up when revived.
+	var dead: bool = _fighter.state == CombatTypes.State.DEAD
+	_fall = move_toward(_fall, 1.0 if dead else 0.0, delta * (2.5 if dead else 4.0))
+	rotation.x = smoothstep(0.0, 1.0, _fall) * 1.45
+
+
+## Rotate the sword arms (radians). Called every physics tick by CombatComponent.
+func set_arms_pose(euler: Vector3) -> void:
+	arms_pivot.rotation = euler
+
+
+## Red glowing blade = unparryable attack coming (dodge it!).
+func set_telegraph(on: bool) -> void:
+	if _blade_mat == null:
+		return
+	_blade_mat.emission = Color(1.0, 0.08, 0.05) * 2.5 if on else Color.BLACK
+
+
+## Brief white flash and lean back when hit.
+func play_hit_reaction() -> void:
+	_flash = 1.0
+	_recoil = 1.0
 
 
 # ------------------------------------------------------------------ building
@@ -155,7 +192,7 @@ func _build_arms_and_sword(skin: StandardMaterial3D, sleeve: StandardMaterial3D)
 	_torso.add_child(arms_pivot)
 
 	# Positions below are relative to the pivot (chest).
-	var hands := Vector3(0.07, -0.36, -0.4)     # both hands on the hilt, guard stance
+	var hands := Vector3(0.07, -0.34, -0.5)     # both hands on the hilt, guard stance
 	_limb(arms_pivot, Vector3(0.27, 0.02, 0), hands, 0.065, sleeve)
 	_limb(arms_pivot, Vector3(-0.27, 0.02, 0), hands + Vector3(-0.02, 0.0, 0.08), 0.065, sleeve)
 	var fist := SphereMesh.new()
@@ -179,9 +216,14 @@ func _build_arms_and_sword(skin: StandardMaterial3D, sleeve: StandardMaterial3D)
 	guard.height = 0.015
 	var g := _add_mesh(sword, guard, _mat(Color(0.15, 0.13, 0.1)), Vector3(0, 0, -0.085))
 	g.rotation.x = PI / 2.0
+	var blade_len: float = 0.78
+	if _fighter != null and _fighter.weapon != null:
+		blade_len = _fighter.weapon.blade_length * _fighter.weapon.reach_mult
 	var blade := BoxMesh.new()
-	blade.size = Vector3(0.012, 0.035, 0.78)
-	_add_mesh(sword, blade, _mat(blade_color, false, 0.8), Vector3(0, 0, -0.48))
+	blade.size = Vector3(0.012, 0.035, blade_len)
+	_blade_mat = _mat(blade_color, false, 0.8)
+	_materials.erase(_blade_mat)   # the blade glow is for the telegraph only
+	_add_mesh(sword, blade, _blade_mat, Vector3(0, 0, -0.09 - blade_len * 0.5))
 
 	blade_base = Marker3D.new()
 	blade_base.name = "BladeBase"
@@ -189,7 +231,7 @@ func _build_arms_and_sword(skin: StandardMaterial3D, sleeve: StandardMaterial3D)
 	sword.add_child(blade_base)
 	blade_tip = Marker3D.new()
 	blade_tip.name = "BladeTip"
-	blade_tip.position = Vector3(0, 0, -0.87)
+	blade_tip.position = Vector3(0, 0, -0.09 - blade_len)
 	sword.add_child(blade_tip)
 
 
@@ -225,4 +267,8 @@ func _mat(color: Color, unshaded: bool = false, metallic: float = 0.0) -> Standa
 	m.metallic = metallic
 	if unshaded:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	else:
+		m.emission_enabled = true     # used for the hit flash / telegraph glow
+		m.emission = Color.BLACK
+		_materials.append(m)
 	return m

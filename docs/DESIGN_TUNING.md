@@ -28,6 +28,42 @@ they are added.
 | `lock_on_range` | 20 m | Lock-on only works if the opponent is closer than this. |
 | `lock_on_break_range` | 26 m | Lock releases if the opponent goes further than this. |
 
+## Health and attack feel — `data/combat/combat_tuning.tres` (Milestone 3)
+| Value | Default | What changing it does |
+|---|---|---|
+| `max_health` | 100 | Health of every fighter. Same for every style. |
+| `input_buffer_time` | 0.15 s | An attack pressed this early is remembered and done as soon as possible. Higher = more forgiving mashing. |
+| `attack_tracking_turn_speed` | 7 rad/s | How much you can still turn toward the opponent during a wind-up. Higher = attacks "home in" more. |
+| `soft_target_range` | 3.5 m | Without lock-on, attacks still aim at an opponent this close. |
+| `attack_ideal_distance` | 1.6 m | Swings from further than this get a longer lunge (magnetism). |
+| `attack_magnet_max` | 0.6 m | Most extra lunge. 0 = no magnetism (you must be exactly in range). From ~2.1 m+ attacks whiff. |
+| `lunge_min_distance` | 1.2 m | No lunge when this close (you don't push through the opponent). |
+| `blade_hit_radius` | 0.09 m | Thickness of the invisible hit area along the blade. Bigger = easier to hit. |
+| `knockback_deceleration` | 8 m/s² | How fast a hit fighter stops sliding back. |
+| `hit_stop_light` / `hit_stop_heavy` | 0.04 / 0.07 s | Tiny freeze of both fighters on a hit, for impact. 0 = off. |
+
+## Katana moveset — `data/weapons/katana.tres` (Milestone 3)
+Open the file, expand **Attacks** in the Inspector, then click an attack to edit it.
+| # | Attack | Startup | Active | Recovery | Damage | Light → | Heavy → |
+|---|---|---|---|---|---|---|---|
+| 0 | Light 1 | 0.22 | 0.10 | 0.30 | 10 | 1 | 4 |
+| 1 | Light 2 | 0.18 | 0.10 | 0.30 | 10 | 2 | 5 |
+| 2 | Light 3 | 0.24 | 0.12 | 0.42 | 10 | – | – |
+| 3 | Heavy | 0.50 | 0.14 | 0.55 | 25 | – | – |
+| 4 | Rising Cut (L-H) | 0.38 | 0.14 | 0.50 | 25 | – | – |
+| 5 | Whirlwind (L-L-H) | 0.42 | 0.16 | 0.55 | 25 | – | – |
+
+- **Startup** = wind-up the opponent must read. Longer = easier to parry/dodge.
+- **Active** = time the blade can hit. **Recovery** = you are open to punishment.
+- **Combo window open/close** = seconds after the attack starts when the next press continues the chain
+  (Light 1: 0.32–0.62, Light 2: 0.28–0.58). Narrower = harder combos.
+- **Light → / Heavy →** (`next_on_light`, `next_on_heavy`) = which attack number comes next; -1 = chain ends.
+- **Hit stun** (0.35 light, 0.45 Light 3, 0.6 heavies) and **knockback** control how long/far the victim reels.
+- **Unparryable** makes the blade glow red during the wind-up (all off for now; Milestone 4 decides).
+- **Swing from / to** = placeholder arm angles for the procedural swing (only until real animations exist).
+- Heavy damage is multiplied by the attacker's style (`heavy_damage_mult`: Ronin 1.1 → 27.5, Kage 0.9 → 22.5).
+- Katana `blade_length` is 0.9 m (placeholder reach).
+
 ## Fighting styles — `data/styles/ronin.tres`, `kage.tres` (Milestone 2)
 Values from CLAUDE.md 4.9. Only `move_speed_mult` and the placeholder animation feel are used so far;
 attack/dodge/posture multipliers start working in Milestones 3–4.

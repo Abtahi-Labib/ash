@@ -1,7 +1,9 @@
 ## duel_sandbox.gd
-## Test scene for Milestone 2: the flat arena, player 1 (you) and a
-## standing dummy as player 2, so movement, camera and lock-on can be tried.
-## Later milestones replace this with the real GameMode (rounds, AI, ...).
+## Test / training scene: the flat arena, player 1 (you) and a training dummy
+## as player 2. Both have infinite health. Press T to change what the dummy
+## does (stand / attack slowly / attack randomly).
+## The real Training mode (with menu and parry readout) grows out of this in
+## Milestones 4 and 9.
 extends Node3D
 
 const ARENA_SCENE: PackedScene = preload("res://scenes/arena/arena_test_flat.tscn")
@@ -11,8 +13,21 @@ const CAMERA_SCENE: PackedScene = preload("res://scenes/fighters/fighter_camera.
 var player: Fighter
 var dummy: Fighter
 var camera: FighterCamera
+var dummy_controller: TrainingDummyController
+
+var _last_event: String = ""
+var _demo: ScriptedController = null
+var _demo_time: float = 0.0
+## Hands-free demo script: [time in seconds, action]. Used to record footage.
+var _demo_steps: Array = [
+	[0.3, "lock_on"],
+	[1.0, "light"], [1.32, "light"], [1.62, "light"],
+	[2.9, "light"], [3.22, "light"], [3.52, "heavy"],
+	[5.0, "heavy"],
+]
 
 @onready var _debug_label: Label = $UI/Debug
+@onready var _status_label: Label = $UI/Status
 
 
 func _ready() -> void:
@@ -27,7 +42,6 @@ func _ready() -> void:
 	camera.snap_behind(player)
 
 	if "--demo" in OS.get_cmdline_user_args():
-		# Hands-free demo (used to record test footage): walk, lock on, strafe.
 		_demo = ScriptedController.new()
 		add_child(_demo)
 		player.controller = _demo
@@ -37,29 +51,16 @@ func _ready() -> void:
 		pc.camera = camera
 		add_child(pc)
 		player.controller = pc
-	# The dummy has no controller: it just stands there.
 
+	dummy_controller = TrainingDummyController.new()
+	dummy_controller.name = "DummyController"
+	dummy_controller.target = player
+	add_child(dummy_controller)
+	dummy.controller = dummy_controller
 
-var _demo: ScriptedController = null
-var _demo_time: float = 0.0
-
-
-func _physics_process(delta: float) -> void:
-	if _demo == null:
-		return
-	_demo_time += delta
-	# 0-0.5 s: walk forward (toward the dummy) without lock-on.
-	# 0.5 s:   lock on.  0.5-4 s: strafe right around the dummy.
-	var t: float = _demo_time
-	var stick := Vector2.ZERO
-	if t < 0.5:
-		stick = Vector2(0, -1)
-	elif t < 0.5 + delta:
-		_demo.press("lock_on")
-	else:
-		stick = Vector2(1, 0)
-	_demo.move_dir = PlayerController.camera_relative_move(stick,
-		PlayerController.movement_yaw(player, camera))
+	for f: Fighter in [player, dummy]:
+		f.vitals.infinite_health = true
+		f.took_hit.connect(_on_took_hit.bind(f))
 
 
 func _spawn_fighter(index: int, look: StringName, spawn: Node3D) -> Fighter:
@@ -73,10 +74,35 @@ func _spawn_fighter(index: int, look: StringName, spawn: Node3D) -> Fighter:
 	return f
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("training_cycle_dummy"):
+		dummy_controller.cycle_mode()
+		_last_event = "Dummy: " + TrainingDummyController.MODE_NAMES[dummy_controller.mode]
+
+
+func _on_took_hit(attacker: Fighter, attack: AttackData, damage: float, victim: Fighter) -> void:
+	_last_event = "%s hit %s with %s for %d" % [attacker.name, victim.name, attack.display_name, damage]
+
+
+func _physics_process(delta: float) -> void:
+	if _demo == null:
+		return
+	_demo_time += delta
+	# Walk toward the dummy for the first 0.9 s, then follow the step list.
+	var stick := Vector2(0, -1) if _demo_time < 0.9 else Vector2.ZERO
+	_demo.move_dir = PlayerController.camera_relative_move(stick,
+		PlayerController.movement_yaw(player, camera))
+	while not _demo_steps.is_empty() and _demo_time >= float(_demo_steps[0][0]):
+		_demo.press(String(_demo_steps.pop_front()[1]))
+
+
 func _process(_delta: float) -> void:
-	var target_name: String = "-"
-	if player.lock_on.is_locked():
-		target_name = player.lock_on.target.name
-	_debug_label.text = "State: %s   Lock-on: %s   Speed: %.1f m/s   FPS: %d" % [
-		CombatTypes.State.keys()[player.state], target_name,
-		player.get_move_velocity().length(), Engine.get_frames_per_second()]
+	var attack: AttackData = player.combat.current_attack()
+	_debug_label.text = "State: %s   Attack: %s   Lock-on: %s   FPS: %d" % [
+		CombatTypes.State.keys()[player.state],
+		attack.display_name if attack != null else "-",
+		player.lock_on.target.name if player.lock_on.is_locked() else "-",
+		Engine.get_frames_per_second()]
+	_status_label.text = "You: %d HP     Dummy: %d HP  (%s)\n%s" % [
+		player.vitals.health, dummy.vitals.health,
+		TrainingDummyController.MODE_NAMES[dummy_controller.mode], _last_event]
