@@ -20,6 +20,12 @@ var music_volume: float = 0.8
 var sfx_volume: float = 1.0
 var camera_shake: bool = true
 var haptics: bool = true
+## Mouse look: radians of camera turn per pixel of mouse movement.
+var mouse_sensitivity: float = 0.0025
+## Gamepad right stick look speed (radians per second at full tilt).
+var stick_look_speed: float = 2.8
+## Flip up/down for camera look.
+var invert_y: bool = false
 
 
 func _ready() -> void:
@@ -36,6 +42,9 @@ func save_settings() -> void:
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("feel", "camera_shake", camera_shake)
 	cfg.set_value("feel", "haptics", haptics)
+	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("controls", "stick_look_speed", stick_look_speed)
+	cfg.set_value("controls", "invert_y", invert_y)
 	cfg.save(SAVE_PATH)
 	changed.emit()
 
@@ -52,4 +61,7 @@ func load_settings() -> void:
 	sfx_volume = cfg.get_value("audio", "sfx", sfx_volume)
 	camera_shake = cfg.get_value("feel", "camera_shake", camera_shake)
 	haptics = cfg.get_value("feel", "haptics", haptics)
+	mouse_sensitivity = cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	stick_look_speed = cfg.get_value("controls", "stick_look_speed", stick_look_speed)
+	invert_y = cfg.get_value("controls", "invert_y", invert_y)
 	changed.emit()

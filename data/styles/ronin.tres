@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FightingStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/fighting_style.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+style_id = &"ronin"
+display_name = "Ronin"
+move_speed_mult = 1.0
+light_attack_speed_mult = 1.0
+heavy_damage_mult = 1.1
+dodge_distance_mult = 1.0
+dodge_stamina_mult = 1.0
+posture_damage_mult = 1.1
+placeholder_anim_speed = 1.0
+placeholder_stance_drop = 0.08

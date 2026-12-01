@@ -100,6 +100,12 @@ func _setup_platform() -> void:
 	# (either landscape side, never portrait).
 	ProjectSettings.set_setting("display/window/handheld/orientation",
 		DisplayServer.SCREEN_SENSOR_LANDSCAPE)
+	# Smooth rendering of physics-driven fighters at any frame rate
+	# (cameras read get_global_transform_interpolated()).
+	ProjectSettings.set_setting("physics/common/physics_interpolation", true)
+	# Physics layer names (shown in the Inspector instead of plain numbers).
+	ProjectSettings.set_setting("layer_names/3d_physics/layer_1", "world")
+	ProjectSettings.set_setting("layer_names/3d_physics/layer_2", "fighters")
 	# ETC2/ASTC texture compression for Android (CLAUDE.md section 11).
 	ProjectSettings.set_setting("rendering/textures/vram_compression/import_etc2_astc", true)
 	# Enable the GUT editor plugin (test runner panel in the editor).

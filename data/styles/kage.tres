@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FightingStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/fighting_style.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+style_id = &"kage"
+display_name = "Kage"
+move_speed_mult = 1.08
+light_attack_speed_mult = 1.15
+heavy_damage_mult = 0.9
+dodge_distance_mult = 1.2
+dodge_stamina_mult = 1.1
+posture_damage_mult = 0.95
+placeholder_anim_speed = 1.2
+placeholder_stance_drop = 0.03

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CombatTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/combat_tuning.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+move_speed = 4.2
+lock_on_strafe_speed = 3.2
+lock_on_backpedal_multiplier = 0.8
+acceleration = 28.0
+turn_speed = 14.0
+lock_on_range = 20.0
+lock_on_break_range = 26.0

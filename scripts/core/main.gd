@@ -1,13 +1,13 @@
 ## main.gd
 ## Entry point of the game (res://scenes/main.tscn). Owns the currently
 ## loaded "screen" (arena, menu, ...) and swaps it with change_screen().
-## Milestone 1: loads the flat test arena. From Milestone 9 it starts on
+## Milestone 2: loads the duel sandbox (test arena + player + dummy). From Milestone 9 it starts on
 ## the main menu instead.
 class_name Main
 extends Node
 
 ## The first screen loaded when the game starts.
-@export var start_screen: PackedScene = preload("res://scenes/arena/arena_test_flat.tscn")
+@export var start_screen: PackedScene = preload("res://scenes/test/duel_sandbox.tscn")
 
 var _current_screen: Node = null
 

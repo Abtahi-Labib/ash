@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/test/duel_sandbox.gd" id="1_sandbox"]
+
+[node name="DuelSandbox" type="Node3D"]
+script = ExtResource("1_sandbox")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 700.0
+offset_bottom = 60.0
+text = "WASD / left stick: move     Mouse / right stick: look     Q / R3: lock-on     Esc: free mouse (click to play again)"
+
+[node name="Debug" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 40.0
+offset_right = 700.0
+offset_bottom = 70.0

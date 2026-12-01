@@ -1,0 +1,228 @@
+## placeholder_body.gd
+## Temporary samurai body made of simple shapes (capsules, boxes, cones),
+## built in code so it needs no art files. Replaced by real skinned meshes
+## later (docs/ASSETS_NEEDED.md). Also plays a tiny procedural "animation":
+## walk bob, lean into movement, idle breathing.
+##
+## Parts that later milestones animate:
+##   ArmsPivot  - rotate it to swing the sword (Milestone 3)
+##   BladeBase / BladeTip markers - used by swept hit detection (Milestone 3)
+class_name PlaceholderBody
+extends Node3D
+
+enum Headwear { TOPKNOT, KASA, NONE }
+
+@export var robe_color: Color = Color(0.08, 0.08, 0.09)
+@export var trim_color: Color = Color(0.22, 0.2, 0.2)
+@export var skin_color: Color = Color(0.86, 0.68, 0.55)
+@export var hair_color: Color = Color(0.05, 0.04, 0.04)
+@export var crest_color: Color = Color(0.95, 0.95, 0.92)
+@export var headwear: Headwear = Headwear.TOPKNOT
+@export var blade_color: Color = Color(0.85, 0.87, 0.9)
+@export var handle_color: Color = Color(0.12, 0.05, 0.04)
+
+## Node the sword arms hang from (chest height). Animated in Milestone 3.
+var arms_pivot: Node3D
+## Blade start (near the guard) and blade tip, in world space via global_position.
+var blade_base: Marker3D
+var blade_tip: Marker3D
+
+var _fighter: Fighter
+var _torso: Node3D        # everything above the hips; leans and bobs
+var _phase: float = 0.0   # walk cycle
+var _breath: float = 0.0
+var _lean: Vector2 = Vector2.ZERO
+
+
+## Preset looks for the two default players (CLAUDE.md section 2).
+func apply_preset(preset: StringName) -> void:
+	match preset:
+		&"p1_black_robe":
+			robe_color = Color(0.07, 0.07, 0.08)
+			trim_color = Color(0.2, 0.19, 0.19)
+			crest_color = Color(0.95, 0.95, 0.92)
+			headwear = Headwear.TOPKNOT
+		&"p2_red_kasa":
+			robe_color = Color(0.62, 0.08, 0.07)
+			trim_color = Color(0.9, 0.75, 0.45)
+			crest_color = Color(0.98, 0.9, 0.7)
+			headwear = Headwear.KASA
+
+
+func _ready() -> void:
+	_fighter = get_parent() as Fighter
+	_build()
+
+
+func _process(delta: float) -> void:
+	if _fighter == null:
+		return
+	var anim_speed: float = _fighter.style.placeholder_anim_speed
+	var dt: float = delta * _fighter.local_time_scale * anim_speed
+	var vel: Vector3 = _fighter.get_move_velocity()
+	var speed: float = vel.length()
+	var move_amount: float = clampf(speed / 4.0, 0.0, 1.0)
+
+	_phase += speed * 2.4 * dt
+	_breath += dt * 1.6
+	var drop: float = _fighter.style.placeholder_stance_drop
+	_torso.position.y = -drop + absf(sin(_phase)) * 0.045 * move_amount + sin(_breath) * 0.008
+
+	# Lean into the movement, measured in the fighter's own space.
+	var local_vel: Vector3 = _fighter.global_transform.basis.inverse() * vel
+	var target_lean := Vector2(local_vel.z * 0.035, -local_vel.x * 0.035)
+	_lean = _lean.lerp(target_lean, clampf(dt * 10.0, 0.0, 1.0))
+	_torso.rotation = Vector3(_lean.x, 0.0, _lean.y)
+
+
+# ------------------------------------------------------------------ building
+
+func _build() -> void:
+	var robe := _mat(robe_color)
+	var trim := _mat(trim_color)
+	var skin := _mat(skin_color)
+	var hair := _mat(hair_color)
+
+	# Legs / lower robe (hakama) stay on the ground; the torso moves.
+	var skirt := CylinderMesh.new()
+	skirt.top_radius = 0.2
+	skirt.bottom_radius = 0.33
+	skirt.height = 0.9
+	_add_mesh(self, skirt, robe, Vector3(0, 0.45, 0))
+
+	_torso = Node3D.new()
+	_torso.name = "Torso"
+	add_child(_torso)
+
+	var chest := CapsuleMesh.new()
+	chest.radius = 0.2
+	chest.height = 0.72
+	_add_mesh(_torso, chest, robe, Vector3(0, 1.17, 0))
+
+	var belt := CylinderMesh.new()
+	belt.top_radius = 0.215
+	belt.bottom_radius = 0.215
+	belt.height = 0.07
+	_add_mesh(_torso, belt, trim, Vector3(0, 0.94, 0))
+
+	var shoulders := BoxMesh.new()
+	shoulders.size = Vector3(0.6, 0.14, 0.26)
+	_add_mesh(_torso, shoulders, trim, Vector3(0, 1.43, 0))
+
+	# Clan crest on the chest: a diamond facing forward (-Z).
+	var crest := BoxMesh.new()
+	crest.size = Vector3(0.13, 0.13, 0.01)
+	var crest_node := _add_mesh(_torso, crest, _mat(crest_color, true), Vector3(0, 1.24, -0.205))
+	crest_node.rotation.z = PI / 4.0
+
+	var head := SphereMesh.new()
+	head.radius = 0.12
+	head.height = 0.25
+	_add_mesh(_torso, head, skin, Vector3(0, 1.66, 0))
+
+	match headwear:
+		Headwear.TOPKNOT:
+			var cap := SphereMesh.new()
+			cap.radius = 0.127
+			cap.height = 0.17
+			_add_mesh(_torso, cap, hair, Vector3(0, 1.71, 0.01))
+			var knot := CapsuleMesh.new()
+			knot.radius = 0.035
+			knot.height = 0.16
+			var k := _add_mesh(_torso, knot, hair, Vector3(0, 1.8, 0.04))
+			k.rotation.x = deg_to_rad(70.0)
+		Headwear.KASA:
+			var kasa := CylinderMesh.new()
+			kasa.top_radius = 0.02
+			kasa.bottom_radius = 0.42
+			kasa.height = 0.17
+			kasa.radial_segments = 20
+			_add_mesh(_torso, kasa, _mat(Color(0.78, 0.66, 0.42)), Vector3(0, 1.8, 0))
+
+	# Sheath on the left hip.
+	var sheath := BoxMesh.new()
+	sheath.size = Vector3(0.04, 0.04, 0.8)
+	var sh := _add_mesh(_torso, sheath, _mat(handle_color), Vector3(-0.24, 0.92, 0.1))
+	sh.rotation = Vector3(deg_to_rad(-20.0), deg_to_rad(-8.0), 0)
+
+	_build_arms_and_sword(skin, robe)
+
+
+func _build_arms_and_sword(skin: StandardMaterial3D, sleeve: StandardMaterial3D) -> void:
+	arms_pivot = Node3D.new()
+	arms_pivot.name = "ArmsPivot"
+	arms_pivot.position = Vector3(0, 1.4, 0)
+	_torso.add_child(arms_pivot)
+
+	# Positions below are relative to the pivot (chest).
+	var hands := Vector3(0.07, -0.36, -0.4)     # both hands on the hilt, guard stance
+	_limb(arms_pivot, Vector3(0.27, 0.02, 0), hands, 0.065, sleeve)
+	_limb(arms_pivot, Vector3(-0.27, 0.02, 0), hands + Vector3(-0.02, 0.0, 0.08), 0.065, sleeve)
+	var fist := SphereMesh.new()
+	fist.radius = 0.055
+	fist.height = 0.11
+	_add_mesh(arms_pivot, fist, skin, hands)
+
+	# Katana: hilt at the hands, blade pointing forward and up at the opponent.
+	var sword := Node3D.new()
+	sword.name = "Sword"
+	sword.position = hands
+	sword.rotation.x = deg_to_rad(28.0)   # tip raised (chudan-no-kamae)
+	arms_pivot.add_child(sword)
+
+	var handle := BoxMesh.new()
+	handle.size = Vector3(0.035, 0.035, 0.26)
+	_add_mesh(sword, handle, _mat(handle_color), Vector3(0, 0, 0.05))
+	var guard := CylinderMesh.new()
+	guard.top_radius = 0.05
+	guard.bottom_radius = 0.05
+	guard.height = 0.015
+	var g := _add_mesh(sword, guard, _mat(Color(0.15, 0.13, 0.1)), Vector3(0, 0, -0.085))
+	g.rotation.x = PI / 2.0
+	var blade := BoxMesh.new()
+	blade.size = Vector3(0.012, 0.035, 0.78)
+	_add_mesh(sword, blade, _mat(blade_color, false, 0.8), Vector3(0, 0, -0.48))
+
+	blade_base = Marker3D.new()
+	blade_base.name = "BladeBase"
+	blade_base.position = Vector3(0, 0, -0.1)
+	sword.add_child(blade_base)
+	blade_tip = Marker3D.new()
+	blade_tip.name = "BladeTip"
+	blade_tip.position = Vector3(0, 0, -0.87)
+	sword.add_child(blade_tip)
+
+
+## A capsule stretched between two points (used for arms).
+func _limb(parent: Node3D, from: Vector3, to: Vector3, radius: float, mat: Material) -> void:
+	var length: float = from.distance_to(to)
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = length + radius * 2.0
+	var node := _add_mesh(parent, mesh, mat, (from + to) * 0.5)
+	# Point the capsule's Y axis from `from` to `to`.
+	var y: Vector3 = (to - from).normalized()
+	var x: Vector3 = y.cross(Vector3.FORWARD).normalized()
+	if x.length_squared() < 0.001:
+		x = Vector3.RIGHT
+	var z: Vector3 = x.cross(y).normalized()
+	node.basis = Basis(x, y, z)
+
+
+func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+func _mat(color: Color, unshaded: bool = false, metallic: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.85 if metallic == 0.0 else 0.3
+	m.metallic = metallic
+	if unshaded:
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return m

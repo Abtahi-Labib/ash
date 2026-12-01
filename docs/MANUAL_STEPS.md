@@ -54,7 +54,34 @@ cd D:\ash
 godot --headless --path . -s tools/setup_project.gd
 ```
 
-## E. Git basics (Milestone 1)
+## E. Try movement, camera and lock-on (Milestone 2)
+
+1. Open the project in the editor (section B) and press **F5**.
+2. You are the **black-robed** samurai. The **red** one with the straw hat is a dummy that stands still.
+3. The mouse is captured by the game window. Controls:
+   - **W A S D** — move. **Mouse** — turn the camera.
+   - **Q** — lock on to the dummy (press again to release). While locked on, A / D circle around it.
+   - **Esc** — free the mouse (to click other windows). **Click** inside the game to capture it again.
+4. **Gamepad:** left stick move, right stick camera, click the right stick (R3) to lock on.
+5. The top-left line shows your state (IDLE / MOVING), lock-on target, speed and FPS.
+6. Close the window with the **X** button (Esc does not quit yet; the pause menu comes in Milestone 9).
+
+**Hands-free demo** (walks forward, locks on, strafes — useful for checking the camera):
+```powershell
+cd D:\ash
+godot --path . -- --demo
+```
+
+## F. Change how movement or the camera feels (Milestone 2)
+
+1. In the **FileSystem** panel (bottom left), open `data` → `combat`.
+2. Double-click `combat_tuning.tres` (movement speed, turning, lock-on range) or
+   `camera_tuning.tres` (camera distance, height, angle, lock-on framing).
+3. Change numbers in the **Inspector** (right side). Hover a value to read what it does.
+4. Press **Ctrl+S** to save, then **F5** to try it.
+   See `docs/DESIGN_TUNING.md` for what each number does.
+
+## G. Git basics (Milestone 1)
 
 The project is a Git repository (branch `main`). Claude commits after each milestone.
 To see the history: open PowerShell in `D:\ash` and run `git log --oneline`.

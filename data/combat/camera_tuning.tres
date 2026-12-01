@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CameraTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/character/camera_tuning.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+arm_length = 3.2
+pivot_height = 1.45
+shoulder_offset = 0.75
+default_pitch_deg = -10.0
+fov = 62.0
+min_pitch_deg = -45.0
+max_pitch_deg = 15.0
+follow_sharpness = 18.0
+lock_pitch_deg = -9.0
+lock_yaw_offset_deg = 20.0
+lock_turn_sharpness = 20.0
+near_distance = 3.0
+pull_out_per_metre = 0.12
+max_pull_out = 1.4
+max_pull_in = 0.4
