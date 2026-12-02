@@ -16,8 +16,10 @@ lets you (and the docs) type plain `godot`.
 3. In the top list (**User variables for Abtah**), click **Path**, then **Edit...**.
 4. Click **New** and paste: `D:\Godot_v4.7.2-stable_win64.exe`
 5. Click **OK**, **OK**, **OK**.
-6. Go to that folder in File Explorer. Right-click `Godot_v4.7.2-stable_win64_console.exe` → **Copy**, then right-click empty space → **Paste**. Rename the copy to `godot.exe`.
-   (The *console* version prints errors into the terminal, which is what we want.)
+6. In that folder there is a small file `godot.cmd` (already created for you). It runs
+   `Godot_v4.7.2-stable_win64_console.exe`, the version that prints errors into PowerShell.
+   **Do not rename** `Godot_v4.7.2-stable_win64_console.exe` — it finds the main Godot program by its own
+   name, and renamed it fails with "Invalid wrapper executable name".
 7. Close and reopen PowerShell. Type `godot --version`. You should see `4.7.2.stable.official...`.
 
 ## B. Open the project in the Godot Editor (Milestone 1)
