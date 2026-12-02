@@ -233,7 +233,7 @@ give real bodies and animations:
 2. Find **Universal Base Characters** → click **Download** → choose the **free** version. If it opens **itch.io**:
    click **Download** → **"No thanks, just take me to the downloads"** → download the zip.
 3. Do the same for **Universal Animation Library** (free "Standard" version).
-4. Create the folder `D:shssets\characters\quaternius\` and **unzip both zips into it**
+4. Create the folder `D:\ash\assets\characters\quaternius` and **unzip both zips into it**
    (keep their folder names; it's fine if they contain FBX, glTF/GLB and Blend files).
 5. Tell Claude "Quaternius done". Claude will import them, check what the free versions contain,
    and replace the placeholder fighters (robes, hats, crests and weapons stay).
