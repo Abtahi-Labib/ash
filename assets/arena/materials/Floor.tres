@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/arena/shaders/ring_floor.gdshader" id="1_r8o7r"]
+
+[resource]
+resource_name = "Floor"
+render_priority = 0
+shader = ExtResource("1_r8o7r")
+shader_parameter/ring_radius = null
+shader_parameter/band_width = null
+shader_parameter/ring_stone = null
+shader_parameter/ring_groove = null
+shader_parameter/court_stone = null
+shader_parameter/earth = null
+shader_parameter/petal_pink = null
+shader_parameter/petal_amount = null
+shader_parameter/petal_focus = null

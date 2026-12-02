@@ -23,7 +23,7 @@ const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const VICTORY_SCENE: PackedScene = preload("res://scenes/ui/victory_screen.tscn")
 
 ## The arena to fight in. Must have SpawnP1 / SpawnP2 markers.
-@export var arena_scene: PackedScene = preload("res://scenes/arena/arena_test_flat.tscn")
+@export var arena_scene: PackedScene = preload("res://scenes/arena/arena_sakura.tscn")
 @export var tuning: CombatTuning = preload("res://data/combat/combat_tuning.tres")
 ## Build the HUD / victory screen (off in unit tests).
 @export var build_ui: bool = true
@@ -77,6 +77,7 @@ func _ready() -> void:
 		f.died.connect(_on_fighter_died.bind(i))
 
 	if build_ui:
+		add_child(DebugOverlay.new())
 		hud = HUD_SCENE.instantiate()
 		add_child(hud)
 		hud.bind(self)

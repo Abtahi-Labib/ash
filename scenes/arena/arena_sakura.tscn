@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/arena/models/sakura_tree_big.glb" id="1_tree_big"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/sakura_tree_small_a.glb" id="2_tree_a"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/sakura_tree_small_b.glb" id="3_tree_b"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/pagoda.glb" id="4_pagoda"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/torii.glb" id="5_torii"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/stone_lantern.glb" id="6_lantern"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/banner.glb" id="7_banner"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/railing_ring.glb" id="8_railing"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/rock_hill.glb" id="9_hill"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/cliff_waterfall.glb" id="10_cliff"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/rocks.glb" id="11_rocks"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/mountains.glb" id="12_mountains"]
+[ext_resource type="Script" path="res://scripts/arena/arena_sakura.gd" id="s_arena"]
+[ext_resource type="Material" path="res://assets/arena/materials/Floor.tres" id="m_floor"]
+[ext_resource type="Script" path="res://scripts/fx/petal_wind.gd" id="s_petals"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.3, 0.24, 0.36, 1)
+sky_horizon_color = Color(1, 0.6, 0.42, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.09, 0.06, 0.06, 1)
+ground_horizon_color = Color(0.6, 0.36, 0.32, 1)
+sun_angle_max = 25.0
+sun_curve = 0.06
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.75, 0.5, 0.55, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 0.42
+tonemap_mode = 2
+tonemap_exposure = 0.95
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.12
+glow_hdr_threshold = 0.9
+fog_enabled = true
+fog_light_color = Color(0.9, 0.58, 0.52, 1)
+fog_light_energy = 0.8
+fog_sun_scatter = 0.35
+fog_density = 0.0032
+fog_sky_affect = 0.2
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.12
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+material = ExtResource("m_floor")
+size = Vector2(160, 160)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(160, 1, 160)
+
+[node name="ArenaSakura" type="Node3D"]
+script = ExtResource("s_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.83205, 0.091056, -0.54718, 0, 0.98643, 0.16415, 0.5547, 0.13658, -0.82076, -30, 9, -45)
+light_color = Color(1, 0.66, 0.4, 1)
+light_energy = 1.8
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 45.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("FloorShape")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Railing" parent="Props" instance=ExtResource("8_railing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="SakuraBig" parent="Props" instance=ExtResource("1_tree_big")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 0, -5)
+
+[node name="SakuraLeftFront" parent="Props" instance=ExtResource("2_tree_a")]
+transform = Transform3D(0.84265, 0, 0.70707, 0, 1.1, 0, -0.70707, 0, 0.84265, -17, 0, 7.5)
+
+[node name="SakuraRightFront" parent="Props" instance=ExtResource("3_tree_b")]
+transform = Transform3D(0.99593, 0, -0.575, 0, 1.15, 0, 0.575, 0, 0.99593, 17.5, 0, 8)
+
+[node name="SakuraRightBack" parent="Props" instance=ExtResource("2_tree_a")]
+transform = Transform3D(-0.65, 0, 1.1258, 0, 1.3, 0, -1.1258, 0, -0.65, 20, 0, -13)
+
+[node name="SakuraLeftBack" parent="Props" instance=ExtResource("3_tree_b")]
+transform = Transform3D(-1.3156, 0, -0.47883, 0, 1.4, 0, 0.47883, 0, -1.3156, -22, 0, -18)
+
+[node name="SakuraBackA" parent="Props" instance=ExtResource("2_tree_a")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 8.5, 0, -22)
+
+[node name="SakuraBackB" parent="Props" instance=ExtResource("3_tree_b")]
+transform = Transform3D(1.0833, 0, 0.19101, 0, 1.1, 0, -0.19101, 0, 1.0833, -8, 0, -24)
+
+[node name="RockHill" parent="Props" instance=ExtResource("9_hill")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 11, -0.5, -36)
+
+[node name="Pagoda" parent="Props" instance=ExtResource("4_pagoda")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 11, 5, -36)
+
+[node name="Torii" parent="Props" instance=ExtResource("5_torii")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -15.5)
+
+[node name="Cliff" parent="Props" instance=ExtResource("10_cliff")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -54)
+
+[node name="Mountains" parent="Props" instance=ExtResource("12_mountains")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="RocksA" parent="Props" instance=ExtResource("11_rocks")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -10, 0, 6.5)
+
+[node name="RocksB" parent="Props" instance=ExtResource("11_rocks")]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 11, 0, -9.5)
+
+[node name="RocksC" parent="Props" instance=ExtResource("11_rocks")]
+transform = Transform3D(0.20838, 0, 1.1818, 0, 1.2, 0, -1.1818, 0, 0.20838, -15.5, 0, -11)
+
+[node name="RocksD" parent="Props" instance=ExtResource("11_rocks")]
+transform = Transform3D(-0.30782, 0, -0.84572, 0, 0.9, 0, 0.84572, 0, -0.30782, 13, 0, 13)
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="Lantern0" parent="Lanterns" instance=ExtResource("6_lantern")]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 7.5362, 0, 5.2769)
+
+[node name="Lantern1" parent="Lanterns" instance=ExtResource("6_lantern")]
+transform = Transform3D(-0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, -0.81915, -7.5362, 0, 5.2769)
+
+[node name="Lantern2" parent="Lanterns" instance=ExtResource("6_lantern")]
+transform = Transform3D(-0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, -0.81915, -7.5362, 0, -5.2769)
+
+[node name="Lantern3" parent="Lanterns" instance=ExtResource("6_lantern")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, 7.5362, 0, -5.2769)
+
+[node name="Lantern4" parent="Lanterns" instance=ExtResource("6_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 0, -13)
+
+[node name="Lantern5" parent="Lanterns" instance=ExtResource("6_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 0, -13)
+
+[node name="Banners" type="Node3D" parent="."]
+
+[node name="Banner0" parent="Banners" instance=ExtResource("7_banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.6, 0, -1.5)
+
+[node name="Banner1" parent="Banners" instance=ExtResource("7_banner")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 9.6, 0, -1.5)
+
+[node name="Banner2" parent="Banners" instance=ExtResource("7_banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.8, 0, -10.8)
+
+[node name="Banner3" parent="Banners" instance=ExtResource("7_banner")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 6.8, 0, -10.8)
+
+[node name="Banner4" parent="Banners" instance=ExtResource("7_banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, 7.5)
+
+[node name="Banner5" parent="Banners" instance=ExtResource("7_banner")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 9, 0, 7.5)
+
+[node name="PetalWind" type="Node3D" parent="."]
+script = ExtResource("s_petals")
+
+[node name="SpawnP1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="SpawnP2" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -3)
+
+[node name="OverviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(0.86543, -0.14224, 0.48042, 0, 0.95886, 0.28389, -0.50104, -0.24568, 0.82982, 10, 7.5, 15)
+fov = 55.0

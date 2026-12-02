@@ -73,6 +73,11 @@ func in_startup() -> bool:
 	return _attack != null and _t < _attack.startup
 
 
+## True while the blade can hit (used by the petal sword trail).
+func is_hit_window_open() -> bool:
+	return _hit_detector != null and _hit_detector.is_open()
+
+
 func is_combo_window_open() -> bool:
 	return _combo_open
 

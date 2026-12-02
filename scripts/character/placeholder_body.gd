@@ -223,6 +223,27 @@ func _build() -> void:
 	sh.rotation = Vector3(deg_to_rad(-20.0), deg_to_rad(-8.0), 0)
 
 	_build_arms_and_sword(skin, robe)
+	_build_blob_shadow()
+
+
+## Low quality has no real-time shadows: a soft dark disc under the feet instead.
+func _build_blob_shadow() -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "BlobShadow"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.2, 1.2)
+	quad.orientation = PlaneMesh.FACE_Y
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = load("res://assets/arena/textures/glow.png")
+	m.albedo_color = Color(0.05, 0.02, 0.03, 0.55)
+	quad.material = m
+	mi.mesh = quad
+	mi.position = Vector3(0, 0.03, 0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = Settings.is_low_quality()
+	add_child(mi)
 
 
 func _build_arms_and_sword(skin: StandardMaterial3D, sleeve: StandardMaterial3D) -> void:

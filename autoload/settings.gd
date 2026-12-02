@@ -32,6 +32,18 @@ func _ready() -> void:
 	load_settings()
 
 
+## The quality actually used: AUTO becomes LOW on phones and HIGH on PC
+## (an automatic benchmark replaces this guess in Milestone 11).
+func resolved_quality() -> Quality:
+	if quality != Quality.AUTO:
+		return quality
+	return Quality.LOW if OS.has_feature("mobile") else Quality.HIGH
+
+
+func is_low_quality() -> bool:
+	return resolved_quality() == Quality.LOW
+
+
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("graphics", "quality", quality)

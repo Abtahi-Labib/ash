@@ -139,6 +139,7 @@ training_cycle_dummy={
 
 3d_physics/layer_1="world"
 3d_physics/layer_2="fighters"
+3d_physics/layer_3="arena_bounds"
 
 [physics]
 

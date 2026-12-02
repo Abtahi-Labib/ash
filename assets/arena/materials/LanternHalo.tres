@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/arena/textures/glow.png" id="1_i77g3"]
+
+[resource]
+resource_name = "LanternHalo"
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.25, 0.55)
+albedo_texture = ExtResource("1_i77g3")
+billboard_mode = 1

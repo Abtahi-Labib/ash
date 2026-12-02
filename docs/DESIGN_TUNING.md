@@ -133,6 +133,34 @@ changes loudness. The parry clang has 3 variations that never repeat twice in a 
 The AI's moods: CIRCLE, APPROACH, PROBE, ATTACK, DEFEND, RECOVER, PUNISH, PRESSURE (more aggressive when your
 stamina is below 30 or your posture is above 60%).
 
+## Sakura petals — `data/petals/petals_high.tres`, `petals_low.tres` (Milestone 7)
+| Value | High | Low | What it does |
+|---|---|---|---|
+| `max_airborne` | 1500 | 300 | Petals in the air. The biggest performance knob. Also scaled by Settings → petal density. |
+| `ground_count` | 4000 | 1200 | Flat petals on the stones (one draw call, never move). |
+| `update_every` | 1 | 2 | Simulate every frame or every 2nd frame. |
+| `fall_speed_min/max` | 0.6–1.0 m/s | same | How fast petals fall. |
+| `base_wind` | (0.9, 0, 0.35) | same | Wind direction and strength; it slowly wanders (`wind_direction_wander`). |
+| `turbulence` | 0.7 | same | Sideways swirling so petals never fall straight. |
+| `drag` | 1.6 | same | How quickly petals follow the wind (higher = lighter petals). |
+| `disturb_radius` | 2.5 m | same | Fighters and swords affect petals within this distance. |
+| `body_push` | 4 | same | How strongly running fighters push petals away. |
+| `sword_swirl` | 9 | same | How strongly a swinging blade drags petals along. |
+| `trail_per_metre` | 6 | 3 | Petals spawned along the blade path during active frames. |
+| `kick_per_metre`, `dodge_kick_mult` | 2, ×4 | same | Petals kicked up from the ground by running; dodges kick 4× more (the dodge trail). |
+| `burst_count`, `burst_speed` | 90, 6 m/s | 45 | The petal burst from a perfect parry (also finishers / posture breaks). |
+
+## Arena look — `scenes/arena/arena_sakura.tscn` + `assets/arena/materials/` (Milestone 7)
+- **Sun**: the `Sun` node (colour, energy 1.8, shadows on High only). Moving it moves the sunset.
+- **WorldEnvironment**: sky colours, fog (`fog_density` 0.0032 on High, 0.0045 on Low), glow (High only),
+  saturation/contrast. Lower fog = clearer, higher = mistier.
+- **Materials** (`assets/arena/materials/*.tres`): `M_Blossom` (canopy), `M_Stone`, `M_LacquerRed` (torii),
+  `M_Banner` (banner colour + crest, sway strength/speed), `Floor` (the ring and courtyard: stone colours,
+  `petal_amount` of fallen petals), `LightShaft` (sun rays: alpha in albedo colour), `Mist`.
+- **High vs Low** (CLAUDE.md §11): High = sun shadows (2 splits), 6 lantern lights, glow, light shafts, dust motes,
+  grain+vignette, 1500 petals, all background trees. Low = no real-time shadows (blob shadows under fighters),
+  lanterns glow without lights, no glow/shafts/dust/post effect, fewer mist cards and trees, 300 petals.
+
 ## Katana moveset — `data/weapons/katana.tres` (Milestone 3)
 Open the file, expand **Attacks** in the Inspector, then click an attack to edit it.
 | # | Attack | Startup | Active | Recovery | Damage | Light → | Heavy → |

@@ -8,3 +8,5 @@ export_credentials.cfg
 # OS junk
 Thumbs.db
 .DS_Store
+__pycache__/
+*.pyc

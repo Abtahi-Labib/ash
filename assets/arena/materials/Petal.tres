@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/arena/textures/petal.png" id="1_rrou5"]
+
+[resource]
+resource_name = "Petal"
+transparency = 2
+alpha_scissor_threshold = 0.4
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_rrou5")
+emission_enabled = true
+emission = Color(0.35, 0.12, 0.16, 1)

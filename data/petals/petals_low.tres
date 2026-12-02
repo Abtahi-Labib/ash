@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PetalSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/petal_settings.gd" id="1_petals"]
+
+[resource]
+script = ExtResource("1_petals")
+max_airborne = 300
+ground_count = 1200
+update_every = 2
+trail_per_metre = 3.0
+burst_count = 45
+area_half_extents = Vector3(16, 7, 14)
+spawn_height = 9.0
+fall_speed_min = 0.6
+fall_speed_max = 1.0
+petal_size = 0.05
+base_wind = Vector3(0.9, 0, 0.35)
+wind_direction_wander = 0.9
+turbulence = 0.7
+drag = 1.6
+disturb_radius = 2.5
+body_push = 4.0
+sword_swirl = 9.0
+kick_per_metre = 2.0
+dodge_kick_mult = 4.0
+burst_speed = 6.0

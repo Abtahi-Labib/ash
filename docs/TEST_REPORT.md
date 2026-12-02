@@ -177,3 +177,36 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
   defends will make rounds longer, but round length may need tuning after your playtest (CLAUDE.md target: whole
   fights of 2–3 minutes).
 - Normal parries a bit more than 20% in the probe (27%) because guard raises sometimes become lucky parries.
+
+---
+
+## Milestone 7 — Sakura arena (2026-12-02)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| Blender builds all 12 models headless | `D:\blender.exe --background ... build_arena_props.py` | ✅ in 1.7 s |
+| Headless start + duel scene, zero errors | gate runs | ✅ |
+| All tests | GUT, `res://tests` | ✅ 123/123 tests, 509 asserts |
+| Arena has all pieces; every Blender preview material replaced | tests | ✅ |
+| High vs Low setup (shadows, lantern lights, glow, post FX, petal budget 1500 vs ≤350) | tests | ✅ |
+| Petals stay in bounds / no NaN; parry burst throws ≥60 petals outward; sword swing leaves a petal trail | tests | ✅ |
+| Railing stops a fighter at the ring edge; blob shadow only on Low | tests | ✅ |
+| **Performance on this PC** (AMD integrated GPU, AI-vs-AI duel, vsync off, `tools/perf_probe.gd`) | windowed, 12 s | High: **168 FPS avg**, 144 FPS 1% low, 213 draw calls, 198k triangles, petal update 1.9 ms. Low: **356 FPS**, 78 draw calls, 68k triangles, petal update 0.5 ms (targets: Low ≤150 calls, ≤300k tris ✅) |
+| Looks like the concept (overview + gameplay + parry with petals) | recorded frames compared with `docs/concept/arena_concept.webp` (`docs/screenshots/m7_*.png`) | ✅ same layout, palette and mood — at placeholder detail |
+
+### Bugs found and fixed
+- Every rotation in the generated scene was mirrored (Godot's `.tscn` lists Transform3D rows, I wrote columns) →
+  sun on the wrong side, overview camera wrong. Also silently made the old test-arena camera look up.
+- Light shafts drew as hard white shards (a camera-facing shader that misbehaves on Compatibility) → replaced
+  with crossed soft additive cards.
+- First version was washed out pink (fog/ambient too strong) → moodier settings; floor petal speckles were blocky → smooth noise.
+- Low quality still spawned 1500 petals (petals built before the arena's quality setting) → petals choose their own budget.
+
+### Not tested / honest limits
+- **Exact 1080p**: the window was capped at 1370×749 (your screen size, probably). 1080p untested, but with
+  168 FPS at this size there is a lot of headroom.
+- **Detail is placeholder**: generated low-poly models and textures. Layout, light and mood match the concept;
+  painterly detail does not. Real models can replace any piece (same file names / material names).
+- Android look/performance (Milestone 11). LightmapGI baking not tried (not needed so far).
+- Petal disturbance was checked by tests and frames, not judged by a person in motion.

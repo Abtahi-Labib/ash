@@ -148,6 +148,35 @@ To watch the AI fight itself and print round times and outcomes:
 godot --headless --path . --fixed-fps 60 -s tools/ai_sim.gd -- p1=hard p2=normal matches=3 seed=1
 ```
 
+## E6. The sakura arena and Blender (Milestone 7)
+
+The duel and Training now take place in the sakura courtyard (`scenes/arena/arena_sakura.tscn`).
+- **F3** in a duel shows FPS, draw calls, triangles and the petal count (press again to hide).
+- To see the whole arena in the editor: **FileSystem** → `scenes/arena/arena_sakura.tscn` → double-click,
+  then press **F6** (Run Current Scene) — it shows the wide "overview" camera.
+
+**Where things come from** (all placeholders made by code; real art can replace any piece):
+- 3D models: Blender script `tools/blender/build_arena_props.py` → `assets/arena/models/*.glb`.
+- Textures (blossoms, petals, mist, crest...): `tools/generate_arena_textures.gd` → `assets/arena/textures/`.
+- Materials (editable colours): `assets/arena/materials/*.tres` (made by `tools/build_arena_materials.gd`).
+- Positions of trees, pagoda, torii, lanterns, banners: `tools/make_arena_scene.py` (or move them in the editor).
+
+**Rebuild the models after changing the Blender script** (Blender is at `D:\blender.exe`):
+```powershell
+cd D:\ash
+D:\blender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models
+```
+Then open the Godot editor once (it re-imports the .glb files automatically).
+
+**Rebuild the arena layout** after editing positions in `tools/make_arena_scene.py`:
+```powershell
+python tools/make_arena_scene.py
+```
+(Warning: this overwrites `arena_sakura.tscn`, so changes you made to that scene in the editor are lost.)
+
+**Switch quality to test the phone look on PC:** Settings menu comes in Milestone 9. For now, in
+`autoload/settings.gd` change `var quality: Quality = Quality.AUTO` to `Quality.LOW`, run, then change it back.
+
 ## F. Change how movement or the camera feels (Milestone 2)
 
 1. In the **FileSystem** panel (bottom left), open `data` → `combat`.

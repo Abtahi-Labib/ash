@@ -97,3 +97,20 @@
 - Katana light wind-ups lengthened (0.22 → 0.30 s etc.) so attacks are readable; combo windows shifted.
 - Tools: `tools/ai_sim.gd` (AI vs AI statistics), `tools/ai_defence_probe.gd` (AI defence per level).
 - 9 new tests (113 total); older timing tests updated for the new wind-ups.
+
+## 2026-12-02 — Milestone 7: Sakura arena
+- Blender is now part of the workflow (`D:\blender.exe`, driven headless by Python):
+  `tools/blender/bkit.py` + `build_arena_props.py` generate the big gnarled sakura tree, 2 smaller sakura trees,
+  five-story pagoda, torii, stone lantern, swaying banner, railing ring with stone curb, rock hill, cliff with
+  waterfall, rocks and distant mountains as `.glb` files.
+- Generated textures (blossom atlas, petal, mist, light shaft, glow, clan crest, waterfall).
+- Shaders: procedural stone ring + courtyard floor with fallen-petal patches, banner sway with crest,
+  scrolling waterfall, grain + vignette. Editable materials in `assets/arena/materials/`.
+- `scenes/arena/arena_sakura.tscn` (layout from `tools/make_arena_scene.py`) + `ArenaSakura` script: material
+  swap, lantern lights/halos, mist cards, light shafts, dust motes, distant blossom tree line, railing collision
+  (new physics layer 3 "arena_bounds"), High / Low quality paths.
+- `PetalWind`: MultiMesh petals simulated in GDScript — wandering FastNoiseLite wind, swirl, fighter push,
+  sword drag + trails, running/dodge kick-up, parry burst, static ground petals; `data/petals/petals_high/low.tres`.
+- Duel and Training use the sakura arena. Low quality adds blob shadows under fighters.
+- F3 debug overlay (FPS, draw calls, triangles, petals, quality). `tools/perf_probe.gd` for performance runs.
+- 10 new tests (123 total).

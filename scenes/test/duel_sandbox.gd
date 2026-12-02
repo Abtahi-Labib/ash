@@ -7,7 +7,7 @@
 ## The real Training mode (with menu) grows out of this in Milestone 9.
 extends Node3D
 
-const ARENA_SCENE: PackedScene = preload("res://scenes/arena/arena_test_flat.tscn")
+const ARENA_SCENE: PackedScene = preload("res://scenes/arena/arena_sakura.tscn")
 const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighters/fighter.tscn")
 const CAMERA_SCENE: PackedScene = preload("res://scenes/fighters/fighter_camera.tscn")
 
@@ -73,6 +73,7 @@ func _ready() -> void:
 		add_child(pc)
 		player.controller = pc
 
+	add_child(DebugOverlay.new())
 	feedback = CombatFeedback.new()
 	feedback.name = "CombatFeedback"
 	feedback.camera = camera

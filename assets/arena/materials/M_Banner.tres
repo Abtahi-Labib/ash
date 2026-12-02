@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/arena/shaders/banner.gdshader" id="1_f3wwf"]
+[ext_resource type="Texture2D" path="res://assets/arena/textures/crest.png" id="2_gejba"]
+
+[resource]
+resource_name = "M_Banner"
+render_priority = 0
+shader = ExtResource("1_f3wwf")
+shader_parameter/cloth_color = null
+shader_parameter/crest_color = null
+shader_parameter/crest_texture = ExtResource("2_gejba")
+shader_parameter/sway_strength = null
+shader_parameter/sway_speed = null
+shader_parameter/phase = null

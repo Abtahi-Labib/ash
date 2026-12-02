@@ -108,6 +108,7 @@ func _setup_platform() -> void:
 	# Physics layer names (shown in the Inspector instead of plain numbers).
 	ProjectSettings.set_setting("layer_names/3d_physics/layer_1", "world")
 	ProjectSettings.set_setting("layer_names/3d_physics/layer_2", "fighters")
+	ProjectSettings.set_setting("layer_names/3d_physics/layer_3", "arena_bounds")
 	# ETC2/ASTC texture compression for Android (CLAUDE.md section 11).
 	ProjectSettings.set_setting("rendering/textures/vram_compression/import_etc2_astc", true)
 	# Enable the GUT editor plugin (test runner panel in the editor).
