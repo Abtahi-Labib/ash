@@ -126,3 +126,18 @@
 - Hit detection also checks overlaps (close-range fix); fighters are placed before being added (no spawn push).
 - New generated sounds: sword swings, spear thrust and sweep.
 - 13 new tests (136 total).
+
+## 2026-12-02 — Milestone 9: Menus, HUD, settings, customisation, save/load
+- Real main menu over the live sakura arena (orbiting camera): Play vs AI (Easy/Normal/Hard), Training,
+  Local Multiplayer (Host/Join placeholders for Milestone 10), Customize, Settings, Quit.
+- Settings screen (quality, FPS cap, petal density, volumes, camera shake, vibration, mouse sensitivity, invert Y,
+  touch layout placeholder) — `Settings.apply()` drives bus volumes and the FPS cap; saved to `user://settings.cfg`.
+- Pause menu (Esc / Start): Resume, Settings, Back to Menu.
+- Customize screen with a 3D preview (auto-turn + drag), name, body A/B, style (follows body or forced), 5 hair
+  styles, 3 robes (black torn with ragged hem, red patterned kimono shader, traveller), robe colour, kasa / oni mask,
+  4 clan crests + colour (also on the arena banners), weapon, handle and sheath colours.
+- `FighterProfile` (saved as `user://profile.tres`, slot AshProfile), `CosmeticCatalog` / `CosmeticPart`
+  (`data/cosmetics/cosmetic_catalog.tres`), `CustomizationComponent` (also makes varied AI opponents).
+- Shared UI theme `assets/ui/ash_theme.tres`; HUD shows fighter names.
+- Screen switching through `Screens.goto()` (fixes a script-reference leak).
+- 13 new tests (149 total).

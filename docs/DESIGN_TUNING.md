@@ -180,6 +180,14 @@ stamina is below 30 or your posture is above 60%).
 Spear attacks have `thrust_distance` (the arms push forward during the stab). Weapon colours (steel, handle, guard,
 sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will tint handle and sheath (Milestone 9).
 
+## Customisation and UI (Milestone 9)
+- `data/cosmetics/cosmetic_catalog.tres`: every option on the Customize screen — body types, hair (5), robes (3),
+  hat / mask (none, kasa, oni mask), crests (4, each with its image), colour presets for robes, handles, sheaths.
+  Each part has an optional **Mesh** / **Material**: when real art exists, assign it there (no code change).
+- Robe pattern of the red kimono: `assets/characters/robe_pattern.gdshader` (`pattern_color`, `scale`).
+- UI look: `assets/ui/ash_theme.tres` (made by `tools/build_ui_theme.gd`).
+- Default looks (P1 black torn robe, P2 red kimono + kasa) are in `scripts/character/fighter_profile.gd`.
+
 ## Katana moveset — `data/weapons/katana.tres` (Milestone 3)
 Open the file, expand **Attacks** in the Inspector, then click an attack to edit it.
 | # | Attack | Startup | Active | Recovery | Damage | Light → | Heavy → |

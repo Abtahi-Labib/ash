@@ -1,17 +1,17 @@
 ## main.gd
 ## Entry point of the game (res://scenes/main.tscn). Owns the currently
 ## loaded "screen" (arena, menu, ...) and swaps it with change_screen().
-## Starts on the main menu (a simple launcher until the real menu in Milestone 9).
-## Other scripts switch screens through Main.instance (goto_menu, goto_duel, ...).
+## Starts on the main menu.
+## Other scripts switch screens with Screens.goto(get_tree(), &"goto_menu") —
+## through the "main" group, so no script has to name this class (naming it
+## from the menus created a circle of script references that leaked at exit).
 class_name Main
 extends Node
 
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 const DUEL_SCENE: String = "res://scenes/duel.tscn"
 const TRAINING_SCENE: String = "res://scenes/test/duel_sandbox.tscn"
-
-## The running Main node (there is only one).
-static var instance: Main = null
+const CUSTOMIZE_SCENE: String = "res://scenes/menu/customize.tscn"
 
 ## The first screen loaded when the game starts.
 @export var start_screen: PackedScene = preload("res://scenes/menu/main_menu.tscn")
@@ -19,13 +19,11 @@ static var instance: Main = null
 var _current_screen: Node = null
 
 
+const GROUP: StringName = &"main"
+
+
 func _enter_tree() -> void:
-	instance = self
-
-
-func _exit_tree() -> void:
-	if instance == self:
-		instance = null
+	add_to_group(GROUP)
 
 
 func goto_menu() -> void:
@@ -38,6 +36,10 @@ func goto_duel() -> void:
 
 func goto_training() -> void:
 	change_screen(load(TRAINING_SCENE))
+
+
+func goto_customize() -> void:
+	change_screen(load(CUSTOMIZE_SCENE))
 
 
 func _ready() -> void:

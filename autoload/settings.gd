@@ -1,13 +1,14 @@
 ## Settings (autoload)
 ## Player options: graphics preset, FPS cap, petal density, volumes,
 ## camera shake and haptics. Saved to user://settings.cfg with ConfigFile.
-## Milestone 1: stores values and saves/loads them. Applying them to the
-## renderer and audio buses happens in Milestones 9 and 11.
+## apply() pushes them into the engine: bus volumes, FPS cap. Graphics
+## quality and petal density take effect when the next arena loads.
 extends Node
 
 enum Quality { LOW, MEDIUM, HIGH, AUTO }
 
-const SAVE_PATH: String = "user://settings.cfg"
+## Where settings are saved. Tests point this somewhere else.
+var save_path: String = "user://settings.cfg"
 
 signal changed
 
@@ -57,13 +58,15 @@ func save_settings() -> void:
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("controls", "stick_look_speed", stick_look_speed)
 	cfg.set_value("controls", "invert_y", invert_y)
-	cfg.save(SAVE_PATH)
+	cfg.save(save_path)
+	apply()
 	changed.emit()
 
 
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	if cfg.load(save_path) != OK:
+		apply()
 		return # First launch: keep the defaults above.
 	quality = cfg.get_value("graphics", "quality", quality) as Quality
 	fps_cap = cfg.get_value("graphics", "fps_cap", fps_cap)
@@ -76,4 +79,28 @@ func load_settings() -> void:
 	mouse_sensitivity = cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	stick_look_speed = cfg.get_value("controls", "stick_look_speed", stick_look_speed)
 	invert_y = cfg.get_value("controls", "invert_y", invert_y)
+	apply()
 	changed.emit()
+
+
+## Pushes the settings into the engine right now.
+func apply() -> void:
+	_set_bus_volume(&"Master", master_volume)
+	_set_bus_volume(&"Music", music_volume)
+	_set_bus_volume(&"SFX", sfx_volume)
+	_set_bus_volume(&"UI", sfx_volume)
+	Engine.max_fps = fps_cap      # 0 = unlimited
+
+
+## Linear 0..1 volume → decibels on a bus (0 = muted).
+func _set_bus_volume(bus: StringName, linear: float) -> void:
+	var idx: int = AudioServer.get_bus_index(bus)
+	if idx < 0:
+		return
+	AudioServer.set_bus_mute(idx, linear <= 0.001)
+	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(linear, 0.001)))
+
+
+## Human-readable names for the settings screen.
+const QUALITY_NAMES: Array[String] = ["Low", "Medium", "High", "Auto"]
+const FPS_CHOICES: Array[int] = [30, 60, 90, 0]

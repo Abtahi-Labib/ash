@@ -276,6 +276,11 @@ static func close_range_mult(w: WeaponData, distance: float) -> float:
 	return 1.0
 
 
+## Dress this fighter from a profile (style, weapon, look).
+func apply_profile(p: FighterProfile) -> void:
+	CustomizationComponent.apply(self, p)
+
+
 ## Swap weapons (training / loadout). Not during an attack.
 func set_weapon(w: WeaponData) -> void:
 	combat.interrupt()

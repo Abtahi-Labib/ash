@@ -1,40 +1,83 @@
 ## main_menu.gd
-## Temporary launcher menu: Duel vs AI (Easy / Normal / Hard), Training, Quit.
-## The real main menu (arena background, difficulty, LAN, customize, settings)
-## replaces this in Milestone 9.
+## The main menu (CLAUDE.md section 7.4): Play vs AI (Easy / Normal / Hard),
+## Training, Local Multiplayer (Host / Join — Milestone 10), Customize,
+## Settings, Quit. Background: the sakura arena with a slowly drifting camera
+## and falling petals.
 class_name MainMenu
-extends Control
+extends Node3D
+
+## Camera drift: slow orbit around the ring.
+const ORBIT_CENTER := Vector3(0, 1.2, -3.0)
+const ORBIT_RADIUS: float = 17.0
+const ORBIT_HEIGHT: float = 6.5
+const ORBIT_SPEED: float = 0.035   # radians per second
+
+var _angle: float = 0.65
+var _camera: Camera3D
+
+@onready var _main: Control = $UI/Left/Main
+@onready var _play_box: Control = $UI/Left/PlayBox
+@onready var _lan_box: Control = $UI/Left/LanBox
+@onready var _settings: SettingsMenu = $SettingsMenu
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	$Center/Box/DuelEasy.pressed.connect(_on_duel.bind(0))
-	$Center/Box/Duel.pressed.connect(_on_duel.bind(1))
-	$Center/Box/DuelHard.pressed.connect(_on_duel.bind(2))
-	$Center/Box/Training.pressed.connect(_on_training)
-	$Center/Box/Weapon.pressed.connect(_on_weapon)
-	_update_weapon_label()
-	$Center/Box/Quit.pressed.connect(func() -> void: get_tree().quit())
-	$Center/Box/Duel.grab_focus()   # gamepad / keyboard ready
+	get_tree().paused = false
+	_camera = $Arena.get_node("OverviewCamera")
+	_camera.make_current()
+	$Arena.set_banner_crest(SaveManager.get_player_profile())
+
+	$UI/Left/Main/Play.pressed.connect(_show.bind(_play_box))
+	$UI/Left/Main/Training.pressed.connect(_on_training)
+	$UI/Left/Main/Lan.pressed.connect(_show.bind(_lan_box))
+	$UI/Left/Main/Customize.pressed.connect(_on_customize)
+	$UI/Left/Main/Settings.pressed.connect(_on_settings)
+	$UI/Left/Main/Quit.pressed.connect(func() -> void: get_tree().quit())
+	$UI/Left/PlayBox/Easy.pressed.connect(_on_duel.bind(0))
+	$UI/Left/PlayBox/Normal.pressed.connect(_on_duel.bind(1))
+	$UI/Left/PlayBox/Hard.pressed.connect(_on_duel.bind(2))
+	$UI/Left/PlayBox/Back.pressed.connect(_show.bind(_main))
+	$UI/Left/LanBox/Back.pressed.connect(_show.bind(_main))
+	_settings.closed.connect(func() -> void: $UI/Left/Main/Settings.grab_focus())
+
+	var p: FighterProfile = SaveManager.get_player_profile()
+	$UI/Fighter.text = "Your fighter: %s  ·  %s  ·  %s" % [p.display_name,
+		String(p.resolved_style_id()).capitalize(), WeaponCatalog.load_weapon(p.weapon).display_name]
+	_show(_main)
+
+
+func _process(delta: float) -> void:
+	_angle += ORBIT_SPEED * delta
+	_camera.global_position = ORBIT_CENTER + Vector3(cos(_angle) * ORBIT_RADIUS, ORBIT_HEIGHT,
+		sin(_angle) * ORBIT_RADIUS)
+	_camera.look_at(ORBIT_CENTER, Vector3.UP)
+
+
+## Shows one button group (main / play / LAN) and focuses its first button.
+func _show(box: Control) -> void:
+	for b: Control in [_main, _play_box, _lan_box]:
+		b.visible = b == box
+	for c: Node in box.get_children():
+		if c is Button and not (c as Button).disabled:
+			(c as Button).grab_focus()
+			break
 
 
 func _on_duel(level: int) -> void:
 	GameState.ai_difficulty = level
 	GameState.set_mode(GameState.Mode.OFFLINE_AI)
-	if Main.instance != null:
-		Main.instance.goto_duel()
-
-
-func _on_weapon() -> void:
-	GameState.p1_weapon = WeaponCatalog.next_id(GameState.p1_weapon)
-	_update_weapon_label()
-
-
-func _update_weapon_label() -> void:
-	$Center/Box/Weapon.text = "Weapon: %s" % WeaponCatalog.load_weapon(GameState.p1_weapon).display_name
+	Screens.goto(get_tree(), &"goto_duel")
 
 
 func _on_training() -> void:
 	GameState.set_mode(GameState.Mode.TRAINING)
-	if Main.instance != null:
-		Main.instance.goto_training()
+	Screens.goto(get_tree(), &"goto_training")
+
+
+func _on_customize() -> void:
+	Screens.goto(get_tree(), &"goto_customize")
+
+
+func _on_settings() -> void:
+	_settings.open()

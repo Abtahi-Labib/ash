@@ -39,6 +39,11 @@ func _ready() -> void:
 ## Connects the HUD to a running match.
 func bind(mode: GameMode) -> void:
 	_mode = mode
+	# Names from the fighters' profiles (customise screen / AI opponent).
+	var names: Array[Label] = [$Root/P1/Name, $Root/P2/Name]
+	for i: int in 2:
+		var loadout: FighterProfile = mode.fighters[i].body.loadout
+		names[i].text = loadout.display_name.to_upper() if loadout != null else ("YOU" if i == 0 else "OPPONENT")
 	var pip_boxes: Array[HBoxContainer] = [$Root/P1/Pips, $Root/P2/Pips]
 	for side: int in 2:
 		for i: int in mode.tuning.rounds_to_win:

@@ -100,6 +100,20 @@ func _setup_lanterns() -> void:
 			l3d.add_child(light)
 
 
+## The clan banners show this profile's crest (the player's clan).
+func set_banner_crest(p: FighterProfile) -> void:
+	var catalog: CosmeticCatalog = load(PlaceholderBody.CATALOG_PATH)
+	var part: CosmeticPart = catalog.find(CosmeticPart.Slot.CREST, p.crest)
+	if part == null or part.texture == null:
+		return
+	for banner: Node in $Banners.get_children():
+		for mi: MeshInstance3D in _meshes_in(banner):
+			for s: int in mi.mesh.get_surface_count():
+				var m: Material = mi.get_surface_override_material(s)
+				if m is ShaderMaterial:
+					(m as ShaderMaterial).set_shader_parameter("crest_texture", part.texture)
+
+
 # ------------------------------------------------------------------ atmosphere
 
 ## A ring of big blossom cards far away, so the horizon is pink, not bare.

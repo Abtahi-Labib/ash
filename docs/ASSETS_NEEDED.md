@@ -37,5 +37,6 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 ## UI (Milestone 9)
 | Need | Suggested free source | License | Status |
 |---|---|---|---|
-| Calligraphic Japanese-feel font (Latin) | Google Fonts (e.g. "Yuji Syuku", "Shippori Mincho") | OFL | ⬜ |
+| Calligraphic Japanese-feel font (Latin) | Google Fonts (e.g. "Yuji Syuku", "Shippori Mincho") — put the .ttf in `assets/fonts/` and set it as the theme's Default Font | OFL | ⬜ (Godot's default font for now) |
+| Customisation parts as real meshes: 5 hair styles, 3 robes (black torn, red patterned, traveller), kasa, oni mask, Body A / B — all on the shared skeleton | Quaternius base characters + custom | CC0 | 🟨 procedural shapes (`placeholder_body.gd`) |
 | Touch control icons | Kenney "Input Prompts" | CC0 | ⬜ |

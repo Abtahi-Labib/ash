@@ -20,6 +20,10 @@ func _init() -> void:
 	_save(_shaft(64, 256), "light_shaft.png")
 	_save(_glow(64), "glow.png")
 	_save(_crest(256), "crest.png")
+	# Clan crests (mon) for customisation: sakura is crest.png above.
+	_save(_crest_tomoe(256), "crest_tomoe.png")
+	_save(_crest_bishi(256), "crest_bishi.png")
+	_save(_crest_kikyo(256), "crest_kikyo.png")
 	_save(_waterfall(64, 256), "waterfall.png")
 	print("generate_arena_textures: done")
 	quit(0)
@@ -174,6 +178,67 @@ static func _crest(size: int) -> Image:
 			if r < 0.1 and r > 0.05:
 				flower = 0.0
 			img.set_pixel(px, py, Color(1, 1, 1, maxf(ring, flower)))
+	return img
+
+
+## Mitsu-tomoe: three comma shapes swirling inside a ring.
+static func _crest_tomoe(size: int) -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for py: int in size:
+		for px: int in size:
+			var x: float = px / float(size - 1) * 2.0 - 1.0
+			var y: float = py / float(size - 1) * 2.0 - 1.0
+			var r: float = sqrt(x * x + y * y)
+			var a: float = clampf((0.06 - absf(r - 0.86)) * 60.0, 0.0, 1.0)
+			for k: int in 3:
+				var ang: float = k * TAU / 3.0
+				# Comma head: a disc; tail: a spiral arc that thins out.
+				var hx: float = cos(ang) * 0.32
+				var hy: float = sin(ang) * 0.32
+				var head: float = clampf((0.2 - sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy))) * 60.0, 0.0, 1.0)
+				var pa: float = wrapf(atan2(y, x) - ang, 0.0, TAU)
+				var tail_r: float = 0.32 + pa * 0.13
+				var tail_w: float = 0.2 * (1.0 - pa / 2.3)
+				var tail: float = 0.0
+				if pa < 2.3:
+					tail = clampf((tail_w - absf(r - tail_r)) * 60.0, 0.0, 1.0)
+				a = maxf(a, maxf(head, tail))
+			img.set_pixel(px, py, Color(1, 1, 1, a))
+	return img
+
+
+## Takeda-bishi: four diamonds forming a larger diamond.
+static func _crest_bishi(size: int) -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for py: int in size:
+		for px: int in size:
+			var x: float = px / float(size - 1) * 2.0 - 1.0
+			var y: float = py / float(size - 1) * 2.0 - 1.0
+			var a: float = 0.0
+			for c: Vector2 in [Vector2(0, -0.42), Vector2(0, 0.42), Vector2(-0.42, 0), Vector2(0.42, 0)]:
+				var d: float = absf(x - c.x) + absf(y - c.y)
+				a = maxf(a, clampf((0.36 - d) * 50.0, 0.0, 1.0))
+			img.set_pixel(px, py, Color(1, 1, 1, a))
+	return img
+
+
+## Kikyo (bellflower): five pointed petals with a star centre, inside a ring.
+static func _crest_kikyo(size: int) -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for py: int in size:
+		for px: int in size:
+			var x: float = px / float(size - 1) * 2.0 - 1.0
+			var y: float = py / float(size - 1) * 2.0 - 1.0
+			var r: float = sqrt(x * x + y * y)
+			var ang: float = atan2(y, x) + PI / 2.0
+			var petal: float = 0.42 + 0.3 * pow(absf(cos(ang * 2.5)), 3.0)
+			var flower: float = clampf((petal - r) * 40.0, 0.0, 1.0)
+			var star: float = clampf((0.14 + 0.08 * cos(ang * 5.0) - r) * 50.0, 0.0, 1.0)
+			var ring: float = clampf((0.05 - absf(r - 0.88)) * 60.0, 0.0, 1.0)
+			# Hollow inside each petal (outline look) except the star.
+			var inner: float = clampf((petal * 0.72 - r) * 40.0, 0.0, 1.0)
+			var a: float = maxf(maxf(flower - inner * 0.85, star), ring)
+			img.set_pixel(px, py, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
 	return img
 
 

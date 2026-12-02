@@ -201,6 +201,29 @@ D:\blender.exe --background --factory-startup --python tools/blender/build_weapo
 — edit them in the Inspector. (`python tools/make_weapon_data.py --force` rebuilds all three from the
 script's tables and **overwrites** your Inspector edits — only use it if you want to start over.)
 
+## E8. Menus, settings, customise, pause (Milestone 9)
+
+1. **F5** opens the real main menu over the sakura arena (the camera slowly circles, petals fall).
+   - **Play vs AI** → choose Easy / Normal / Hard.
+   - **Training** — practice scene (T dummy mode, G weapon, parry readout).
+   - **Local Multiplayer** — Host / Join are greyed out until Milestone 10.
+   - **Customize**, **Settings**, **Quit**.
+2. **Customize:** change name, body (A / B), fighting style (follows the body, or force Ronin / Kage),
+   hair, robe and its colour, hat / oni mask, clan crest and its colour, weapon, handle and sheath colours.
+   Drag on the fighter to turn it. **Save & Back** keeps it (file `user://profile.tres`, slot "AshProfile");
+   **Cancel** throws the changes away. Your crest also appears on the arena banners.
+3. **Settings:** graphics quality, frame-rate cap, petal density, volumes, camera shake, vibration,
+   mouse sensitivity, invert camera. Saved when you press Back (`user://settings.cfg`).
+   Graphics quality / petal density apply from the next match.
+4. **Pause:** press **Esc** (gamepad **Start**) in a duel or Training → Resume / Settings / Back to Menu.
+   (Esc no longer just frees the mouse; clicking the game window still grabs it again.)
+
+**Where are the save files?** In Godot: **Project** menu → **Open User Data Folder**. Delete `profile.tres` to
+get the default look back, or `settings.cfg` to reset settings.
+
+**Change the menu look:** double-click `assets/ui/ash_theme.tres` (colours, button styles, font size).
+To add a proper calligraphic font: put a `.ttf` in `assets/fonts/`, open the theme, set **Default Font**.
+
 ## F. Change how movement or the camera feels (Milestone 2)
 
 1. In the **FileSystem** panel (bottom left), open `data` → `combat`.

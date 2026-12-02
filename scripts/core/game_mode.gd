@@ -21,6 +21,7 @@ const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighters/fighter.tscn")
 const CAMERA_SCENE: PackedScene = preload("res://scenes/fighters/fighter_camera.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const VICTORY_SCENE: PackedScene = preload("res://scenes/ui/victory_screen.tscn")
+const PAUSE_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 
 ## The arena to fight in. Must have SpawnP1 / SpawnP2 markers.
 @export var arena_scene: PackedScene = preload("res://scenes/arena/arena_sakura.tscn")
@@ -42,6 +43,8 @@ var _spawns: Array[Node3D] = []
 var p2_controller_override: FighterController = null
 ## Optional: set before adding to the tree to choose player 1's controller.
 var p1_controller_override: FighterController = null
+## Optional: player 2's look / weapon (LAN opponent, tests). null = random AI look.
+var p2_profile_override: FighterProfile = null
 
 
 func _ready() -> void:
@@ -51,9 +54,14 @@ func _ready() -> void:
 
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var ai_weapon: StringName = GameState.ai_weapon if GameState.ai_weapon != &"" else WeaponCatalog.random_id(rng)
-	fighters.append(_spawn_fighter(0, &"p1_black_robe", GameState.p1_weapon))
-	fighters.append(_spawn_fighter(1, &"p2_red_kasa", ai_weapon))
+	var p2: FighterProfile = p2_profile_override if p2_profile_override != null 		else CustomizationComponent.random_opponent(rng)
+	if GameState.ai_weapon != &"":
+		p2.weapon = GameState.ai_weapon
+	fighters.append(_spawn_fighter(0, SaveManager.get_player_profile()))
+	fighters.append(_spawn_fighter(1, p2))
+	# The arena's clan banners show the player's crest.
+	if arena.has_method(&"set_banner_crest"):
+		arena.set_banner_crest(SaveManager.get_player_profile())
 
 	camera = CAMERA_SCENE.instantiate()
 	add_child(camera)
@@ -89,16 +97,18 @@ func _ready() -> void:
 		victory_screen.rematch_pressed.connect(rematch)
 		victory_screen.menu_pressed.connect(_on_menu_pressed)
 		victory_screen.hide_screen()
+		var pause: PauseMenu = PAUSE_SCENE.instantiate()
+		add_child(pause)
+		pause.blocked = func() -> bool: return phase == Phase.MATCH_END
 
 	start_match()
 
 
-func _spawn_fighter(index: int, look: StringName, weapon_id: StringName = &"katana") -> Fighter:
+func _spawn_fighter(index: int, profile: FighterProfile) -> Fighter:
 	var f: Fighter = FIGHTER_SCENE.instantiate()
-	f.weapon = WeaponCatalog.load_weapon(weapon_id)
 	f.name = "P%d" % (index + 1)
 	f.player_index = index
-	(f.get_node("Body") as PlaceholderBody).apply_preset(look)
+	f.apply_profile(profile)
 	# Place before adding: two bodies added at the same spot get pushed apart.
 	f.transform = _spawns[index].global_transform
 	add_child(f)
@@ -235,5 +245,4 @@ func _set_phase(p: Phase) -> void:
 
 
 func _on_menu_pressed() -> void:
-	if Main.instance != null:
-		Main.instance.goto_menu()
+	Screens.goto(get_tree(), &"goto_menu")

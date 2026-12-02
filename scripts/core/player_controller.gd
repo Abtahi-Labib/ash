@@ -2,7 +2,8 @@
 ## Turns keyboard / mouse / gamepad input (Project Settings → Input Map)
 ## into a FighterInput for the local player. Movement is relative to the
 ## camera, so "forward" always means "into the screen".
-## Also captures the mouse while playing (Esc frees it, click captures again).
+## Also captures the mouse while playing (the pause menu frees it; clicking
+## the game window captures it again).
 class_name PlayerController
 extends FighterController
 
@@ -58,11 +59,7 @@ static func camera_relative_move(stick: Vector2, camera_yaw: float) -> Vector3:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		# Real pause menu comes in Milestone 9; for now Esc just frees the mouse.
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.pressed and not _is_playing():
+	if event is InputEventMouseButton and event.pressed and not _is_playing():
 		_capture_mouse()
 		get_viewport().set_input_as_handled() # don't attack with the "click to play" click
 

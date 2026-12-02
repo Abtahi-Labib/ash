@@ -47,7 +47,10 @@ func _ready() -> void:
 	var arena: Node3D = ARENA_SCENE.instantiate()
 	add_child(arena)
 
-	player = _spawn_fighter(0, &"p1_black_robe", arena.get_node("SpawnP1") as Node3D, GameState.p1_weapon)
+	player = _spawn_fighter(0, &"p1_black_robe", arena.get_node("SpawnP1") as Node3D)
+	if arena.has_method(&"set_banner_crest"):
+		arena.set_banner_crest(SaveManager.get_player_profile())
+	player.apply_profile(SaveManager.get_player_profile())
 	dummy = _spawn_fighter(1, &"p2_red_kasa", arena.get_node("SpawnP2") as Node3D)
 
 	camera = CAMERA_SCENE.instantiate()
@@ -74,6 +77,7 @@ func _ready() -> void:
 		player.controller = pc
 
 	add_child(DebugOverlay.new())
+	add_child(preload("res://scenes/ui/pause_menu.tscn").instantiate())
 	feedback = CombatFeedback.new()
 	feedback.name = "CombatFeedback"
 	feedback.camera = camera
@@ -118,8 +122,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		dummy_controller.cycle_mode()
 		_last_event = "Dummy: " + TrainingDummyController.MODE_NAMES[dummy_controller.mode]
 	elif event.is_action_pressed("training_cycle_weapon"):
-		GameState.p1_weapon = WeaponCatalog.next_id(GameState.p1_weapon)
-		player.set_weapon(WeaponCatalog.load_weapon(GameState.p1_weapon))
+		# Training only: try weapons without changing your saved profile.
+		player.set_weapon(WeaponCatalog.load_weapon(WeaponCatalog.next_id(player.weapon.weapon_id)))
 		_last_event = "Your weapon: " + player.weapon.display_name
 
 

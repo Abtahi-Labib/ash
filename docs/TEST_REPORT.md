@@ -242,3 +242,32 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
 ### Not tested
 - How each weapon *feels* to play (balance between them is a first guess) — needs playtesting.
 - Weapon swing sounds not listened to.
+
+---
+
+## Milestone 9 — Menus, HUD, settings, customisation, save/load (2026-12-02)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| Main menu, duel, training, customise start and exit with zero errors / leaks | headless runs of each screen | ✅ |
+| All tests | GUT, `res://tests` | ✅ 149/149 tests, 666 asserts |
+| Settings save → load roundtrip; apply sets bus volumes (0 = mute) and the FPS cap | tests | ✅ |
+| Profile save → load roundtrip (user://profile.tres, "AshProfile"); default look when nothing saved | tests | ✅ |
+| Style follows body (B → Kage) and can be decoupled; profile ↔ dictionary (for LAN) | tests | ✅ |
+| Catalog: 2 bodies, 5 hair, 3 robes, kasa/mask/none, 4 crests with images, colour presets | test | ✅ |
+| Profile dresses a fighter (style, weapon, parts); re-dressing in the scene works; handle colour applied | tests | ✅ |
+| Main menu navigation (Play → difficulty, Back, Settings opens/closes) | test | ✅ |
+| Customise: > changes the hair, weapon change updates the preview, Save writes the profile | test | ✅ |
+| Pause menu pauses / resumes the tree and stays shut while blocked | test | ✅ |
+| Visuals: main menu over the arena, customise with preview, settings, duel HUD with names | recorded frames (`docs/screenshots/m9_*.png`) | ✅ after fixes (preview camera too close; settings panel too tall for 720p; switches looked like red buttons) |
+
+### Bugs found and fixed
+- **Leak at exit** in Training: menus named the `Main` class while `Main` preloads the menu → a circle of script
+  references kept scripts alive. Screens now switch through a scene-tree group (`Screens.goto`).
+- A lambda as a member's default value (pause menu) is another source of such loops → replaced with an empty Callable.
+
+### Not tested
+- Clicking through the menus by hand, gamepad navigation (focus is set on the first button of each panel, not tried
+  with a pad), the colour picker popup, typing a name.
+- Volume changes heard (only checked as bus values).

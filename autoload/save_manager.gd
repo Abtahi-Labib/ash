@@ -1,26 +1,49 @@
 ## SaveManager (autoload)
-## Saves and loads the player's profile (cosmetic loadout, chosen weapon and
-## style) to user://profile.tres, slot name "AshProfile".
-## Milestone 1: works with any Resource. The real profile Resource is
-## created in Milestone 9.
+## Saves and loads the player's FighterProfile (look, fighting style and
+## weapon) to user://profile.tres — slot name "AshProfile".
+## Everything else (settings) is saved by the Settings autoload.
 extends Node
 
-const PROFILE_PATH: String = "user://profile.tres"
 const SLOT_NAME: String = "AshProfile"
+
+## Where the profile lives. Tests point this somewhere else.
+var profile_path: String = "user://profile.tres"
+
+var _profile: FighterProfile = null
 
 
 ## Returns true if a saved profile exists on this device.
 func has_profile() -> bool:
-	return FileAccess.file_exists(PROFILE_PATH)
+	return FileAccess.file_exists(profile_path)
+
+
+## The player's profile (loaded once, then kept in memory). Default look if
+## nothing is saved yet or the file is unreadable.
+func get_player_profile() -> FighterProfile:
+	if _profile == null:
+		var loaded: Resource = load_profile()
+		_profile = loaded as FighterProfile if loaded is FighterProfile else FighterProfile.default_p1()
+	return _profile
+
+
+## Saves the player's profile (and keeps it as the current one).
+func save_player_profile(p: FighterProfile) -> Error:
+	_profile = p
+	return save_profile(p)
 
 
 ## Saves any Resource as the profile. Returns a Godot Error code (OK = 0).
 func save_profile(profile: Resource) -> Error:
-	return ResourceSaver.save(profile, PROFILE_PATH)
+	return ResourceSaver.save(profile, profile_path)
 
 
-## Loads the profile, or returns null if there is none yet.
+## Loads the profile file, or returns null if there is none yet.
 func load_profile() -> Resource:
 	if not has_profile():
 		return null
-	return ResourceLoader.load(PROFILE_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	return ResourceLoader.load(profile_path, "", ResourceLoader.CACHE_MODE_IGNORE)
+
+
+## Forget the in-memory copy (next get_player_profile() reads the file again).
+func reload() -> void:
+	_profile = null
