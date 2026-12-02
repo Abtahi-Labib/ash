@@ -224,6 +224,20 @@ get the default look back, or `settings.cfg` to reset settings.
 **Change the menu look:** double-click `assets/ui/ash_theme.tres` (colours, button styles, font size).
 To add a proper calligraphic font: put a `.ttf` in `assets/fonts/`, open the theme, set **Default Font**.
 
+## E9. Download the Quaternius characters (real bodies + animations)
+
+The fighters are still placeholder shapes. These free packs (licence **CC0** — free for any use, also commercial)
+give real bodies and animations:
+
+1. Open **quaternius.com** in your browser.
+2. Find **Universal Base Characters** → click **Download** → choose the **free** version. If it opens **itch.io**:
+   click **Download** → **"No thanks, just take me to the downloads"** → download the zip.
+3. Do the same for **Universal Animation Library** (free "Standard" version).
+4. Create the folder `D:shssets\characters\quaternius\` and **unzip both zips into it**
+   (keep their folder names; it's fine if they contain FBX, glTF/GLB and Blend files).
+5. Tell Claude "Quaternius done". Claude will import them, check what the free versions contain,
+   and replace the placeholder fighters (robes, hats, crests and weapons stay).
+
 ## F. Change how movement or the camera feels (Milestone 2)
 
 1. In the **FileSystem** panel (bottom left), open `data` → `combat`.
