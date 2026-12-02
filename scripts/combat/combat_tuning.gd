@@ -37,8 +37,7 @@ extends Resource
 @export_range(0.0, 30.0, 0.5, "suffix:rad/s") var attack_tracking_turn_speed: float = 7.0
 ## Without lock-on, attacks auto-aim at an opponent closer than this.
 @export_range(0.0, 10.0, 0.1, "suffix:m") var soft_target_range: float = 3.5
-## Attack magnetism: if the opponent is further than this when you swing,
-## the lunge stretches to close the gap (up to attack_magnet_max extra).
+## (Unused since Milestone 8: each weapon has its own ideal_distance.)
 @export_range(0.5, 4.0, 0.05, "suffix:m") var attack_ideal_distance: float = 1.6
 ## Most extra lunge distance magnetism may add. 0 = no magnetism.
 @export_range(0.0, 2.0, 0.05, "suffix:m") var attack_magnet_max: float = 0.6

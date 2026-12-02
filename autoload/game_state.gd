@@ -13,6 +13,10 @@ signal mode_changed(new_mode: Mode)
 var mode: Mode = Mode.NONE
 ## 0 = Easy, 1 = Normal, 2 = Hard (matches data/ai/ai_difficulty_*.tres later).
 var ai_difficulty: int = 1
+## Weapon id of this device's player ("katana", "sword", "spear").
+var p1_weapon: StringName = &"katana"
+## Weapon id of the AI opponent; empty = pick a random one each match.
+var ai_weapon: StringName = &""
 ## Rounds won by player 1 and player 2 in the current match (best of 3).
 var round_wins: Array[int] = [0, 0]
 

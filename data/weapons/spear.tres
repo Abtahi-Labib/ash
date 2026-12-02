@@ -1,0 +1,198 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/combat/finisher_data.gd" id="3_finisher"]
+[ext_resource type="PackedScene" path="res://assets/weapons/models/spear.glb" id="4_model"]
+[ext_resource type="AudioStream" path="res://assets/audio/placeholders/spear_thrust.wav" id="6_swl"]
+[ext_resource type="AudioStream" path="res://assets/audio/placeholders/spear_sweep.wav" id="7_swh"]
+
+[sub_resource type="Resource" id="Attack_0"]
+script = ExtResource("2_attack")
+id = &"spear_l1"
+display_name = "Thrust"
+kind = 0
+startup = 0.28
+active = 0.1
+recovery = 0.3
+combo_window_open = 0.38
+combo_window_close = 0.68
+damage = 10.0
+posture_damage = 8.0
+hit_stun = 0.35
+knockback = 1.5
+unparryable = false
+next_on_light = 1
+next_on_heavy = 4
+lunge_distance = 0.35
+thrust_distance = 0.4
+swing_from = Vector3(6, -6, 0)
+swing_to = Vector3(0, 2, 0)
+
+[sub_resource type="Resource" id="Attack_1"]
+script = ExtResource("2_attack")
+id = &"spear_l2"
+display_name = "Double Thrust"
+kind = 0
+startup = 0.24
+active = 0.1
+recovery = 0.3
+combo_window_open = 0.34
+combo_window_close = 0.64
+damage = 10.0
+posture_damage = 8.0
+hit_stun = 0.35
+knockback = 1.5
+unparryable = false
+next_on_light = 2
+next_on_heavy = 5
+lunge_distance = 0.3
+thrust_distance = 0.45
+swing_from = Vector3(10, 8, 0)
+swing_to = Vector3(2, -2, 0)
+
+[sub_resource type="Resource" id="Attack_2"]
+script = ExtResource("2_attack")
+id = &"spear_l3"
+display_name = "Sweeping Cut"
+kind = 0
+startup = 0.32
+active = 0.14
+recovery = 0.44
+combo_window_open = 0
+combo_window_close = 0
+damage = 10.0
+posture_damage = 8.0
+hit_stun = 0.45
+knockback = 2.5
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.35
+thrust_distance = 0
+swing_from = Vector3(15, -85, -20)
+swing_to = Vector3(-5, 85, 20)
+
+[sub_resource type="Resource" id="Attack_3"]
+script = ExtResource("2_attack")
+id = &"spear_heavy"
+display_name = "Piercing Lunge"
+kind = 1
+startup = 0.52
+active = 0.14
+recovery = 0.6
+combo_window_open = 0
+combo_window_close = 0
+damage = 22.0
+posture_damage = 18.0
+hit_stun = 0.6
+knockback = 3.5
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.9
+thrust_distance = 0.55
+swing_from = Vector3(12, 0, 0)
+swing_to = Vector3(-4, 0, 0)
+
+[sub_resource type="Resource" id="Attack_4"]
+script = ExtResource("2_attack")
+id = &"spear_lh"
+display_name = "Rising Thrust"
+kind = 1
+startup = 0.44
+active = 0.14
+recovery = 0.5
+combo_window_open = 0
+combo_window_close = 0
+damage = 22.0
+posture_damage = 18.0
+hit_stun = 0.6
+knockback = 3
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.45
+thrust_distance = 0.45
+swing_from = Vector3(-25, 0, 0)
+swing_to = Vector3(28, 0, 0)
+
+[sub_resource type="Resource" id="Attack_5"]
+script = ExtResource("2_attack")
+id = &"spear_llh"
+display_name = "Whirling Sweep (L-L-H)"
+kind = 1
+startup = 0.5
+active = 0.18
+recovery = 0.6
+combo_window_open = 0
+combo_window_close = 0
+damage = 22.0
+posture_damage = 20.0
+hit_stun = 0.6
+knockback = 3.5
+unparryable = true
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.5
+thrust_distance = 0
+swing_from = Vector3(4, -130, 0)
+swing_to = Vector3(0, 130, 0)
+
+[sub_resource type="Resource" id="Finisher_0"]
+script = ExtResource("3_finisher")
+id = &"spear_impale"
+display_name = "Impale"
+animation_name = &"finisher_spear_impale"
+duration = 2.5
+windup_time = 0.9
+strike_time = 1.4
+attacker_distance = 1.9
+windup_pose = Vector3(10, 0, 0)
+strike_pose = Vector3(-8, 0, 0)
+camera_offset = Vector3(3.8, 0.7, 1.2)
+camera_look_height = 1.2
+camera_fov = 50
+slowmo_scale = 0.2
+slowmo_time = 0.8
+
+[sub_resource type="Resource" id="Finisher_1"]
+script = ExtResource("3_finisher")
+id = &"spear_skybreaker"
+display_name = "Skybreaker"
+animation_name = &"finisher_spear_skybreaker"
+duration = 2.7
+windup_time = 1
+strike_time = 1.55
+attacker_distance = 1.6
+windup_pose = Vector3(-30, 0, 0)
+strike_pose = Vector3(60, 0, 0)
+camera_offset = Vector3(-3.4, 0.3, -1.8)
+camera_look_height = 1.6
+camera_fov = 52
+slowmo_scale = 0.2
+slowmo_time = 0.9
+
+[resource]
+script = ExtResource("1_weapon")
+weapon_id = &"spear"
+display_name = "Spear"
+light_speed_mult = 0.9
+reach_mult = 1.35
+parry_window = 0.22
+light_stamina_cost = 8.0
+heavy_stamina_cost = 18.0
+blade_length = 1.2
+blade_start = 0.45
+blade_end = 1.36
+ideal_distance = 2.1
+close_range_distance = 1.2
+close_range_damage_mult = 0.6
+model = ExtResource("4_model")
+guard_pitch_deg = 6
+swing_light_sound = ExtResource("6_swl")
+swing_heavy_sound = ExtResource("7_swh")
+attacks = Array[ExtResource("2_attack")]([SubResource("Attack_0"), SubResource("Attack_1"), SubResource("Attack_2"), SubResource("Attack_3"), SubResource("Attack_4"), SubResource("Attack_5")])
+light_start = 0
+heavy_start = 3
+finishers = Array[ExtResource("3_finisher")]([SubResource("Finisher_0"), SubResource("Finisher_1")])

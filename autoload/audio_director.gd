@@ -64,6 +64,19 @@ func play(category: AudioCue.Sfx, position: Variant = null) -> void:
 		p2.play()
 
 
+## Plays a specific stream (e.g. a weapon's own swing sound) at a position.
+func play_stream(stream: AudioStream, position: Vector3, volume_db: float = -6.0) -> void:
+	if stream == null or _silent:
+		return
+	var p: AudioStreamPlayer3D = _players_3d[_next_3d]
+	_next_3d = (_next_3d + 1) % POOL_3D
+	p.stream = stream
+	p.volume_db = volume_db
+	p.bus = &"SFX"
+	p.global_position = position
+	p.play()
+
+
 ## On quit: stop every player and drop the streams, so a sound still ringing
 ## out (the long parry clang) doesn't leave resources "in use at exit".
 func _exit_tree() -> void:

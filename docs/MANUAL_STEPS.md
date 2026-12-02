@@ -179,6 +179,28 @@ python tools/make_arena_scene.py
 **Switch quality to test the phone look on PC:** Settings menu comes in Milestone 9. For now, in
 `autoload/settings.gd` change `var quality: Quality = Quality.AUTO` to `Quality.LOW`, run, then change it back.
 
+## E7. Weapons: katana, sword, spear (Milestone 8)
+
+1. In the menu, click **Weapon: Katana** to cycle **Katana → Sword → Spear**. Then start a duel.
+   The AI picks a random weapon each match.
+2. In **Training**, press **G** to switch your weapon on the spot.
+3. How they differ:
+   - **Katana** — balanced. Light chain + Rising Cut (L-H) + unparryable Whirlwind (L-L-H).
+   - **Sword** — slower (lights 0.85×) but hits harder (heavy 30, more posture damage). Tighter
+     parry window (0.18 s). Unparryable mix-up: Earthsplitter (L-L-H).
+   - **Spear** — longest reach (≈1.35×): thrusts that hit from about 3 m. Weak up close: inside 1.2 m
+     its hits do only 60% damage. Widest parry window (0.22 s). Unparryable: Whirling Sweep (L-L-H).
+4. Each weapon has 2 finishers of its own.
+
+**Rebuild the weapon models** (after editing `tools/blender/build_weapons.py`):
+```powershell
+cd D:\ash
+D:\blender.exe --background --factory-startup --python tools/blender/build_weapons.py -- assets/weapons/models
+```
+**Weapon numbers** (damage, timing, reach...) are in `data/weapons/katana.tres`, `sword.tres`, `spear.tres`
+— edit them in the Inspector. (`python tools/make_weapon_data.py --force` rebuilds all three from the
+script's tables and **overwrites** your Inspector edits — only use it if you want to start over.)
+
 ## F. Change how movement or the camera feels (Milestone 2)
 
 1. In the **FileSystem** panel (bottom left), open `data` → `combat`.

@@ -14,14 +14,14 @@ extends Node3D
 
 enum Headwear { TOPKNOT, KASA, NONE }
 
+const WEAPON_MAT_DIR: String = "res://assets/weapons/materials/"
+
 @export var robe_color: Color = Color(0.08, 0.08, 0.09)
 @export var trim_color: Color = Color(0.22, 0.2, 0.2)
 @export var skin_color: Color = Color(0.86, 0.68, 0.55)
 @export var hair_color: Color = Color(0.05, 0.04, 0.04)
 @export var crest_color: Color = Color(0.95, 0.95, 0.92)
 @export var headwear: Headwear = Headwear.TOPKNOT
-@export var blade_color: Color = Color(0.85, 0.87, 0.9)
-@export var handle_color: Color = Color(0.12, 0.05, 0.04)
 
 ## Node the sword arms hang from (chest height). Animated in Milestone 3.
 var arms_pivot: Node3D
@@ -43,6 +43,9 @@ var _dodge: float = 0.0     # 1 = start of a dodge, decays to 0
 var _dodge_dir_local: Vector3 = Vector3.ZERO
 var _slump: float = 0.0     # posture broken: hunched over
 var _arms_deg: Vector3 = Vector3.ZERO   # current arm pose when blended
+var _sword: Node3D                       # holds the weapon model + blade markers
+var _sheath_holder: Node3D
+var _arms_rest: Vector3 = Vector3.ZERO
 var _bow_left: float = 0.0  # seconds of bowing left
 var _bow_total: float = 0.0
 
@@ -216,11 +219,13 @@ func _build() -> void:
 			kasa.radial_segments = 20
 			_add_mesh(_torso, kasa, _mat(Color(0.78, 0.66, 0.42)), Vector3(0, 1.8, 0))
 
-	# Sheath on the left hip.
-	var sheath := BoxMesh.new()
-	sheath.size = Vector3(0.04, 0.04, 0.8)
-	var sh := _add_mesh(_torso, sheath, _mat(handle_color), Vector3(-0.24, 0.92, 0.1))
-	sh.rotation = Vector3(deg_to_rad(-20.0), deg_to_rad(-8.0), 0)
+	# Sheath on the left hip (its model comes from the weapon).
+	_sheath_holder = Node3D.new()
+	_sheath_holder.name = "SheathHolder"
+	_sheath_holder.position = Vector3(-0.24, 0.94, -0.05)
+	# Point backward and a little down from the hip.
+	_sheath_holder.rotation = Vector3(deg_to_rad(-20.0), deg_to_rad(188.0), 0)
+	_torso.add_child(_sheath_holder)
 
 	_build_arms_and_sword(skin, robe)
 	_build_blob_shadow()
@@ -261,39 +266,70 @@ func _build_arms_and_sword(skin: StandardMaterial3D, sleeve: StandardMaterial3D)
 	fist.height = 0.11
 	_add_mesh(arms_pivot, fist, skin, hands)
 
-	# Katana: hilt at the hands, blade pointing forward and up at the opponent.
-	var sword := Node3D.new()
-	sword.name = "Sword"
-	sword.position = hands
-	sword.rotation.x = deg_to_rad(28.0)   # tip raised (chudan-no-kamae)
-	arms_pivot.add_child(sword)
-
-	var handle := BoxMesh.new()
-	handle.size = Vector3(0.035, 0.035, 0.26)
-	_add_mesh(sword, handle, _mat(handle_color), Vector3(0, 0, 0.05))
-	var guard := CylinderMesh.new()
-	guard.top_radius = 0.05
-	guard.bottom_radius = 0.05
-	guard.height = 0.015
-	var g := _add_mesh(sword, guard, _mat(Color(0.15, 0.13, 0.1)), Vector3(0, 0, -0.085))
-	g.rotation.x = PI / 2.0
-	var blade_len: float = 0.78
-	if _fighter != null and _fighter.weapon != null:
-		blade_len = _fighter.weapon.blade_length * _fighter.weapon.reach_mult
-	var blade := BoxMesh.new()
-	blade.size = Vector3(0.012, 0.035, blade_len)
-	_blade_mat = _mat(blade_color, false, 0.8)
-	_materials.erase(_blade_mat)   # the blade glow is for the telegraph only
-	_add_mesh(sword, blade, _blade_mat, Vector3(0, 0, -0.09 - blade_len * 0.5))
-
+	# Weapon: grip at the hands, blade pointing forward (-Z). The model and the
+	# hit markers come from the fighter's WeaponData (see set_weapon()).
+	_sword = Node3D.new()
+	_sword.name = "Sword"
+	_sword.position = hands
+	arms_pivot.add_child(_sword)
 	blade_base = Marker3D.new()
 	blade_base.name = "BladeBase"
-	blade_base.position = Vector3(0, 0, -0.1)
-	sword.add_child(blade_base)
+	_sword.add_child(blade_base)
 	blade_tip = Marker3D.new()
 	blade_tip.name = "BladeTip"
-	blade_tip.position = Vector3(0, 0, -0.09 - blade_len)
-	sword.add_child(blade_tip)
+	_sword.add_child(blade_tip)
+	_arms_rest = arms_pivot.position
+	set_weapon(_fighter.weapon if _fighter != null else null)
+
+
+## Shows `weapon`'s model in the hands (and its sheath at the hip) and moves the
+## blade markers used by hit detection. Safe to call at any time.
+func set_weapon(weapon: WeaponData) -> void:
+	# Take old parts out of the scene NOW (not just at the end of the frame):
+	# their materials are about to be released.
+	for c: Node in _sword.get_children():
+		if c != blade_base and c != blade_tip:
+			MaterialSwap.clear(c)
+			_sword.remove_child(c)
+			c.queue_free()
+	for c: Node in _sheath_holder.get_children():
+		MaterialSwap.clear(c)
+		_sheath_holder.remove_child(c)
+		c.queue_free()
+	var start: float = 0.1
+	var end: float = 0.97
+	var pitch: float = 28.0
+	# Per-fighter copy of the steel, so the red "unparryable" glow is ours alone.
+	_blade_mat = (load(WEAPON_MAT_DIR + "M_Steel.tres") as StandardMaterial3D).duplicate()
+	_blade_mat.emission_enabled = true
+	_blade_mat.emission = Color.BLACK
+	if weapon != null:
+		start = weapon.blade_start
+		end = weapon.blade_end
+		pitch = weapon.guard_pitch_deg
+	if weapon != null and weapon.model != null:
+		var model: Node3D = weapon.model.instantiate()
+		model.name = "Model"
+		_sword.add_child(model)
+		MaterialSwap.apply(model, WEAPON_MAT_DIR, {"M_Steel": _blade_mat})
+		if weapon.sheath_model != null:
+			var sheath: Node3D = weapon.sheath_model.instantiate()
+			sheath.name = "Sheath"
+			_sheath_holder.add_child(sheath)
+			MaterialSwap.apply(sheath, WEAPON_MAT_DIR)
+	else:
+		# No model: a simple box blade (placeholder of the placeholder).
+		var blade := BoxMesh.new()
+		blade.size = Vector3(0.012, 0.035, end - start)
+		_add_mesh(_sword, blade, _blade_mat, Vector3(0, 0, -(start + end) * 0.5))
+	_sword.rotation.x = deg_to_rad(pitch)   # tip raised in the guard stance
+	blade_base.position = Vector3(0, 0, -start)
+	blade_tip.position = Vector3(0, 0, -end)
+
+
+## Pushes the arms forward (metres) for thrusting attacks; 0 = normal.
+func set_arms_thrust(amount: float) -> void:
+	arms_pivot.position = _arms_rest + Vector3(0, 0, -amount)
 
 
 ## A capsule stretched between two points (used for arms).

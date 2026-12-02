@@ -76,6 +76,7 @@ func _setup_input_map() -> void:
 	_action("debug_overlay", [_key(KEY_F3)])
 	# Training mode: change what the dummy does.
 	_action("training_cycle_dummy", [_key(KEY_T), _joy_button(JOY_BUTTON_BACK)])
+	_action("training_cycle_weapon", [_key(KEY_G)])
 
 
 # ---------------------------------------------------------------- autoloads

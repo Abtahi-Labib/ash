@@ -45,6 +45,12 @@ theme_override_colors/font_color = Color(0.85, 0.7, 0.6, 1)
 text = "temporary launcher - the real menu comes in Milestone 9"
 horizontal_alignment = 1
 
+[node name="Weapon" type="Button" parent="Center/Box"]
+custom_minimum_size = Vector2(380, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Weapon: Katana"
+
 [node name="DuelEasy" type="Button" parent="Center/Box"]
 custom_minimum_size = Vector2(380, 56)
 layout_mode = 2

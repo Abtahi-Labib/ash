@@ -207,6 +207,11 @@ def main():
     write_wav("posture_break.wav", posture_break(99))
     write_wav("finisher_slash.wav", finisher_slash(111))
     write_wav("round_start_taiko.wav", taiko(122))
+    # Weapon-specific swings (Milestone 8): heavier, lower sword; short sharp spear thrust.
+    write_wav("sword_swing_light.wav", swish(131, 0.3, 500, 2600))
+    write_wav("sword_swing_heavy.wav", swish(132, 0.55, 300, 1700))
+    write_wav("spear_thrust.wav", swish(133, 0.16, 1400, 5200))
+    write_wav("spear_sweep.wav", swish(134, 0.45, 600, 3000))
 
 
 if __name__ == "__main__":

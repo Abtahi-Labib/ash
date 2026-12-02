@@ -128,6 +128,7 @@ func receive_attack(attacker: Fighter, attack: AttackData, point: Vector3,
 	var damage: float = attack.damage * damage_mult
 	if attack.is_heavy():
 		damage *= attacker.style.heavy_damage_mult
+	damage *= close_range_mult(attacker.weapon, attacker.flat_distance_to(self))
 	var both: Array[Node] = [self, attacker]
 
 	match outcome:
@@ -265,6 +266,21 @@ func _on_posture_broken() -> void:
 	_stun_left = tuning.posture_broken_time
 	set_state(CombatTypes.State.POSTURE_BROKEN)
 	posture_broken.emit()
+
+
+## Spear-style weakness up close: damage multiplier for a hit from `distance`.
+## Pure function so it can be unit tested.
+static func close_range_mult(w: WeaponData, distance: float) -> float:
+	if w.close_range_distance > 0.0 and distance < w.close_range_distance:
+		return w.close_range_damage_mult
+	return 1.0
+
+
+## Swap weapons (training / loadout). Not during an attack.
+func set_weapon(w: WeaponData) -> void:
+	combat.interrupt()
+	weapon = w
+	body.set_weapon(w)
 
 
 ## Back to full health and idle (round start / training reset).

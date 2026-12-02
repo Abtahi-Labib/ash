@@ -3,7 +3,9 @@
 ## open, every physics tick it sweeps a small sphere (ShapeCast3D) from where
 ## each point of the blade WAS last tick to where it IS now, for several points
 ## from the guard to the tip. A fast swing can't skip through a body this way.
-## Each swing can hit a given fighter only once.
+## Each swing can hit a given fighter only once. Because a sweep ignores
+## bodies the blade already overlaps when it starts, plain overlaps at the
+## blade points are checked too.
 class_name HitDetector
 extends Node
 
@@ -20,6 +22,7 @@ var _cast: ShapeCast3D
 var _active: bool = false
 var _prev_points: PackedVector3Array = PackedVector3Array()
 var _already_hit: Array[Fighter] = []
+var _query := PhysicsShapeQueryParameters3D.new()
 
 
 ## owner: the attacking fighter (never hits itself).
@@ -39,6 +42,10 @@ func setup(owner_fighter: Fighter, base: Node3D, tip: Node3D, radius: float) -> 
 	_cast.max_results = 4
 	_cast.add_exception(owner_fighter)
 	add_child(_cast)
+	_query.shape = sphere
+	_query.collision_mask = 2
+	_query.collide_with_bodies = true
+	_query.collide_with_areas = false
 
 
 ## Start of the active window: forget earlier victims, remember blade position.
@@ -71,7 +78,24 @@ func sweep() -> void:
 				continue
 			_already_hit.append(f)
 			blade_hit.emit(f, _cast.get_collision_point(c))
+	# A sweep ignores bodies the blade ALREADY overlaps at its start point
+	# (e.g. a spear head that begins its thrust inside a very close opponent),
+	# so also check plain overlaps at the current blade points.
+	_check_overlaps(now)
 	_prev_points = now
+
+
+func _check_overlaps(points: PackedVector3Array) -> void:
+	var space: PhysicsDirectSpaceState3D = _owner_fighter.get_world_3d().direct_space_state
+	_query.exclude = [_owner_fighter.get_rid()]
+	for p: Vector3 in points:
+		_query.transform = Transform3D(Basis.IDENTITY, p)
+		for hit: Dictionary in space.intersect_shape(_query, 4):
+			var f: Fighter = hit["collider"] as Fighter
+			if f == null or f == _owner_fighter or f in _already_hit:
+				continue
+			_already_hit.append(f)
+			blade_hit.emit(f, p)
 
 
 func _blade_points() -> PackedVector3Array:

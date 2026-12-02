@@ -116,8 +116,39 @@ func _init() -> void:
 	halo.albedo_color = Color(1.0, 0.55, 0.25, 0.55)
 	halo.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	_save("LanternHalo", halo)
+	_build_weapon_materials()
 	print("build_arena_materials: done")
 	quit(0)
+
+
+## Weapon materials (assets/weapons/materials/). Handle and sheath colours are
+## what the customisation screen will tint in Milestone 9.
+func _build_weapon_materials() -> void:
+	var wdir: String = "res://assets/weapons/materials/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(wdir))
+	# Not a perfect mirror: a mirror blade reflects the purple dusk sky and looks blue.
+	var steel := _lit(Color(0.8, 0.78, 0.76), 0.34)
+	steel.metallic = 0.55
+	steel.metallic_specular = 0.8
+	_save_to(wdir, "M_Steel", steel)
+	_save_to(wdir, "M_Handle", _lit(Color(0.07, 0.05, 0.05), 0.85))
+	var guard := _lit(Color(0.08, 0.07, 0.065), 0.5)
+	guard.metallic = 0.6
+	_save_to(wdir, "M_Guard", guard)
+	var gold := _lit(Color(0.7, 0.52, 0.25), 0.4)
+	gold.metallic = 0.75
+	_save_to(wdir, "M_Gold", gold)
+	_save_to(wdir, "M_Saya", _lit(Color(0.05, 0.04, 0.04), 0.3))
+	_save_to(wdir, "M_Wood", _lit(Color(0.24, 0.14, 0.08), 0.75))
+
+
+func _save_to(dir: String, name: String, mat: Material) -> void:
+	var path: String = dir + name + ".tres"
+	if ResourceLoader.exists(path) and not _force:
+		print("  keep ", path)
+		return
+	mat.resource_name = name
+	print("  ", path, " -> ", error_string(ResourceSaver.save(mat, path)))
 
 
 func _lit(color: Color, roughness: float, vertex_color: bool = false) -> StandardMaterial3D:

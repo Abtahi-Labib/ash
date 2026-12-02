@@ -49,8 +49,11 @@ func _ready() -> void:
 	add_child(arena)
 	_spawns = [arena.get_node("SpawnP1") as Node3D, arena.get_node("SpawnP2") as Node3D]
 
-	fighters.append(_spawn_fighter(0, &"p1_black_robe"))
-	fighters.append(_spawn_fighter(1, &"p2_red_kasa"))
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var ai_weapon: StringName = GameState.ai_weapon if GameState.ai_weapon != &"" else WeaponCatalog.random_id(rng)
+	fighters.append(_spawn_fighter(0, &"p1_black_robe", GameState.p1_weapon))
+	fighters.append(_spawn_fighter(1, &"p2_red_kasa", ai_weapon))
 
 	camera = CAMERA_SCENE.instantiate()
 	add_child(camera)
@@ -90,11 +93,14 @@ func _ready() -> void:
 	start_match()
 
 
-func _spawn_fighter(index: int, look: StringName) -> Fighter:
+func _spawn_fighter(index: int, look: StringName, weapon_id: StringName = &"katana") -> Fighter:
 	var f: Fighter = FIGHTER_SCENE.instantiate()
+	f.weapon = WeaponCatalog.load_weapon(weapon_id)
 	f.name = "P%d" % (index + 1)
 	f.player_index = index
 	(f.get_node("Body") as PlaceholderBody).apply_preset(look)
+	# Place before adding: two bodies added at the same spot get pushed apart.
+	f.transform = _spawns[index].global_transform
 	add_child(f)
 	return f
 

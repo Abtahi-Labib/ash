@@ -98,8 +98,14 @@ func _on_dodge_started(_dir: Vector3, f: Fighter) -> void:
 
 
 func _on_swing_active(attack: AttackData, f: Fighter) -> void:
+	var pos: Vector3 = f.global_position + Vector3.UP * 1.3
+	# Each weapon may bring its own swing sounds; otherwise the catalog default.
+	var own: AudioStream = f.weapon.swing_heavy_sound if attack.is_heavy() else f.weapon.swing_light_sound
+	if own != null:
+		AudioDirector.play_stream(own, pos, -5.0 if attack.is_heavy() else -8.0)
+		return
 	var cat: AudioCue.Sfx = AudioCue.Sfx.SWING_HEAVY if attack.is_heavy() else AudioCue.Sfx.SWING_LIGHT
-	AudioDirector.play(cat, f.global_position + Vector3.UP * 1.3)
+	AudioDirector.play(cat, pos)
 
 
 # ------------------------------------------------------------------ helpers

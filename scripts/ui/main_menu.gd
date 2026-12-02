@@ -12,6 +12,8 @@ func _ready() -> void:
 	$Center/Box/Duel.pressed.connect(_on_duel.bind(1))
 	$Center/Box/DuelHard.pressed.connect(_on_duel.bind(2))
 	$Center/Box/Training.pressed.connect(_on_training)
+	$Center/Box/Weapon.pressed.connect(_on_weapon)
+	_update_weapon_label()
 	$Center/Box/Quit.pressed.connect(func() -> void: get_tree().quit())
 	$Center/Box/Duel.grab_focus()   # gamepad / keyboard ready
 
@@ -21,6 +23,15 @@ func _on_duel(level: int) -> void:
 	GameState.set_mode(GameState.Mode.OFFLINE_AI)
 	if Main.instance != null:
 		Main.instance.goto_duel()
+
+
+func _on_weapon() -> void:
+	GameState.p1_weapon = WeaponCatalog.next_id(GameState.p1_weapon)
+	_update_weapon_label()
+
+
+func _update_weapon_label() -> void:
+	$Center/Box/Weapon.text = "Weapon: %s" % WeaponCatalog.load_weapon(GameState.p1_weapon).display_name
 
 
 func _on_training() -> void:

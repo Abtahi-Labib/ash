@@ -60,25 +60,9 @@ func _material(mat_name: String) -> Material:
 	return m
 
 
-## Every MeshInstance3D under `node`: replace "M_*" materials by name.
+## Swap every "M_*" Blender preview material for the real one (by name).
 func _apply_materials(node: Node) -> void:
-	for child: Node in node.get_children():
-		_apply_materials(child)
-	var mi := node as MeshInstance3D
-	if mi == null or mi.mesh == null:
-		return
-	for s: int in mi.mesh.get_surface_count():
-		var src: Material = mi.mesh.surface_get_material(s)
-		if src == null:
-			continue
-		var mat_name: String = src.resource_name
-		if mat_name.begins_with("M_"):
-			var m: Material = _material(mat_name)
-			if m != null:
-				mi.set_surface_override_material(s, m)
-	# Blossom cards and cloth don't need to cast shadows on Low.
-	if low_quality:
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	MaterialSwap.apply(node, MAT_DIR, {}, low_quality)
 
 
 func _setup_banners() -> void:

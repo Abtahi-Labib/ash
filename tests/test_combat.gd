@@ -322,9 +322,10 @@ func test_training_dummy_random_mode_uses_heavies_and_chains() -> void:
 
 func test_lunge_magnet_only_helps_slightly_far_swings() -> void:
 	var t: CombatTuning = load("res://data/combat/combat_tuning.tres")
-	assert_eq(CombatComponent.lunge_magnet_extra(t.attack_ideal_distance - 0.5, t), 0.0, "close: no extra")
-	assert_almost_eq(CombatComponent.lunge_magnet_extra(t.attack_ideal_distance + 0.3, t), 0.3, 0.001)
-	assert_eq(CombatComponent.lunge_magnet_extra(50.0, t), t.attack_magnet_max, "never more than the max")
+	var ideal: float = KATANA.ideal_distance
+	assert_eq(CombatComponent.lunge_magnet_extra(ideal - 0.5, ideal, t.attack_magnet_max), 0.0, "close: no extra")
+	assert_almost_eq(CombatComponent.lunge_magnet_extra(ideal + 0.3, ideal, t.attack_magnet_max), 0.3, 0.001)
+	assert_eq(CombatComponent.lunge_magnet_extra(50.0, ideal, t.attack_magnet_max), t.attack_magnet_max, "never more than the max")
 
 
 func test_attacks_connect_at_normal_duel_spacing() -> void:

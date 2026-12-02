@@ -1,0 +1,200 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/combat/finisher_data.gd" id="3_finisher"]
+[ext_resource type="PackedScene" path="res://assets/weapons/models/sword.glb" id="4_model"]
+[ext_resource type="PackedScene" path="res://assets/weapons/models/sword_sheath.glb" id="5_sheath"]
+[ext_resource type="AudioStream" path="res://assets/audio/placeholders/sword_swing_light.wav" id="6_swl"]
+[ext_resource type="AudioStream" path="res://assets/audio/placeholders/sword_swing_heavy.wav" id="7_swh"]
+
+[sub_resource type="Resource" id="Attack_0"]
+script = ExtResource("2_attack")
+id = &"sword_l1"
+display_name = "Cleave"
+kind = 0
+startup = 0.32
+active = 0.12
+recovery = 0.34
+combo_window_open = 0.44
+combo_window_close = 0.76
+damage = 12.0
+posture_damage = 10.0
+hit_stun = 0.4
+knockback = 2
+unparryable = false
+next_on_light = 1
+next_on_heavy = 4
+lunge_distance = 0.35
+thrust_distance = 0
+swing_from = Vector3(40, -80, -25)
+swing_to = Vector3(-30, 70, 25)
+
+[sub_resource type="Resource" id="Attack_1"]
+script = ExtResource("2_attack")
+id = &"sword_l2"
+display_name = "Return Cut"
+kind = 0
+startup = 0.3
+active = 0.12
+recovery = 0.34
+combo_window_open = 0.42
+combo_window_close = 0.74
+damage = 12.0
+posture_damage = 10.0
+hit_stun = 0.4
+knockback = 2
+unparryable = false
+next_on_light = 2
+next_on_heavy = 5
+lunge_distance = 0.3
+thrust_distance = 0
+swing_from = Vector3(30, 85, 25)
+swing_to = Vector3(-25, -75, -20)
+
+[sub_resource type="Resource" id="Attack_2"]
+script = ExtResource("2_attack")
+id = &"sword_l3"
+display_name = "Overhead Chop"
+kind = 0
+startup = 0.36
+active = 0.14
+recovery = 0.46
+combo_window_open = 0
+combo_window_close = 0
+damage = 13.0
+posture_damage = 12.0
+hit_stun = 0.5
+knockback = 3
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.5
+thrust_distance = 0
+swing_from = Vector3(95, 0, 0)
+swing_to = Vector3(-55, 0, 0)
+
+[sub_resource type="Resource" id="Attack_3"]
+script = ExtResource("2_attack")
+id = &"sword_heavy"
+display_name = "Crushing Blow"
+kind = 1
+startup = 0.58
+active = 0.16
+recovery = 0.6
+combo_window_open = 0
+combo_window_close = 0
+damage = 30.0
+posture_damage = 26.0
+hit_stun = 0.7
+knockback = 4
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.55
+thrust_distance = 0
+swing_from = Vector3(120, -15, 0)
+swing_to = Vector3(-60, 5, 0)
+
+[sub_resource type="Resource" id="Attack_4"]
+script = ExtResource("2_attack")
+id = &"sword_lh"
+display_name = "Shoulder Breaker"
+kind = 1
+startup = 0.48
+active = 0.16
+recovery = 0.55
+combo_window_open = 0
+combo_window_close = 0
+damage = 30.0
+posture_damage = 26.0
+hit_stun = 0.7
+knockback = 3.5
+unparryable = false
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.45
+thrust_distance = 0
+swing_from = Vector3(60, 80, 35)
+swing_to = Vector3(-50, -70, -25)
+
+[sub_resource type="Resource" id="Attack_5"]
+script = ExtResource("2_attack")
+id = &"sword_llh"
+display_name = "Earthsplitter (L-L-H)"
+kind = 1
+startup = 0.54
+active = 0.18
+recovery = 0.6
+combo_window_open = 0
+combo_window_close = 0
+damage = 30.0
+posture_damage = 28.0
+hit_stun = 0.7
+knockback = 4
+unparryable = true
+next_on_light = -1
+next_on_heavy = -1
+lunge_distance = 0.6
+thrust_distance = 0
+swing_from = Vector3(130, 10, 0)
+swing_to = Vector3(-65, -5, 0)
+
+[sub_resource type="Resource" id="Finisher_0"]
+script = ExtResource("3_finisher")
+id = &"sword_executioner"
+display_name = "Executioner"
+animation_name = &"finisher_sword_executioner"
+duration = 2.6
+windup_time = 1
+strike_time = 1.5
+attacker_distance = 1.3
+windup_pose = Vector3(130, 0, 0)
+strike_pose = Vector3(-65, 0, 0)
+camera_offset = Vector3(4, 0.6, 0)
+camera_look_height = 1.3
+camera_fov = 48
+slowmo_scale = 0.2
+slowmo_time = 0.8
+
+[sub_resource type="Resource" id="Finisher_1"]
+script = ExtResource("3_finisher")
+id = &"sword_guardbreaker"
+display_name = "Guard Breaker"
+animation_name = &"finisher_sword_guardbreaker"
+duration = 2.4
+windup_time = 0.8
+strike_time = 1.3
+attacker_distance = 1.4
+windup_pose = Vector3(20, 100, 30)
+strike_pose = Vector3(-20, -100, -30)
+camera_offset = Vector3(-2.6, 1.1, 3.4)
+camera_look_height = 1.2
+camera_fov = 50
+slowmo_scale = 0.25
+slowmo_time = 0.7
+
+[resource]
+script = ExtResource("1_weapon")
+weapon_id = &"sword"
+display_name = "Sword"
+light_speed_mult = 0.85
+reach_mult = 0.95
+parry_window = 0.18
+light_stamina_cost = 10.0
+heavy_stamina_cost = 22.0
+blade_length = 0.85
+blade_start = 0.17
+blade_end = 0.94
+ideal_distance = 1.55
+close_range_distance = 0
+close_range_damage_mult = 1
+model = ExtResource("4_model")
+sheath_model = ExtResource("5_sheath")
+guard_pitch_deg = 35
+swing_light_sound = ExtResource("6_swl")
+swing_heavy_sound = ExtResource("7_swh")
+attacks = Array[ExtResource("2_attack")]([SubResource("Attack_0"), SubResource("Attack_1"), SubResource("Attack_2"), SubResource("Attack_3"), SubResource("Attack_4"), SubResource("Attack_5")])
+light_start = 0
+heavy_start = 3
+finishers = Array[ExtResource("3_finisher")]([SubResource("Finisher_0"), SubResource("Finisher_1")])

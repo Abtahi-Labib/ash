@@ -114,3 +114,15 @@
 - Duel and Training use the sakura arena. Low quality adds blob shadows under fighters.
 - F3 debug overlay (FPS, draw calls, triangles, petals, quality). `tools/perf_probe.gd` for performance runs.
 - 10 new tests (123 total).
+
+## 2026-12-02 — Milestone 8: Weapons
+- Blender-built weapon models: curved katana with saya, heavy straight sword with sheath, yari spear
+  (`tools/blender/build_weapons.py` → `assets/weapons/models/`), weapon materials in `assets/weapons/materials/`.
+- `WeaponData`: model, sheath, blade start/end (hit markers), ideal distance, close-range penalty, guard pitch,
+  per-weapon swing sounds. `MaterialSwap` helper shared by arena and weapons.
+- Sword and spear movesets (6 attacks each incl. an unparryable L-L-H) and 2 finishers each; spear thrusts
+  (`AttackData.thrust_distance`). All three generated from `tools/make_weapon_data.py`.
+- Weapon choice: menu button, **G** in Training, random AI weapon; AI keeps its weapon's distance.
+- Hit detection also checks overlaps (close-range fix); fighters are placed before being added (no spawn push).
+- New generated sounds: sword swings, spear thrust and sweep.
+- 13 new tests (136 total).

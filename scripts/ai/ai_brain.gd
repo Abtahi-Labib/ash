@@ -28,8 +28,9 @@ enum Mode { CIRCLE, APPROACH, PROBE, ATTACK, DEFEND, RECOVER, PUNISH, PRESSURE }
 const MODE_NAMES: Array[String] = ["CIRCLE", "APPROACH", "PROBE", "ATTACK", "DEFEND", "RECOVER", "PUNISH", "PRESSURE"]
 ## Blade usually touches the target this long after its hit window opens.
 const IMPACT_DELAY: float = 0.05
-## Close enough to start swinging (attack magnetism covers the rest).
-const STRIKE_RANGE: float = 1.85
+## Close enough to start swinging: the weapon's ideal distance + this much
+## (attack magnetism covers the rest). Katana ≈ 1.85 m, spear ≈ 2.35 m.
+const STRIKE_SLACK: float = 0.25
 ## Time between presses in a chain: lands inside each combo window.
 const CHAIN_STEP: float = 0.38
 
@@ -226,7 +227,7 @@ func _run_mode(me: Fighter, opp: Fighter, seen: Dictionary, dist: float, now: fl
 
 	# Feed the planned attack string to the hands, step by step.
 	if not _plan.is_empty() and now >= _plan_next_at and now >= c.hold_parry_until:
-		if dist <= STRIKE_RANGE + 0.3 or me.combat.is_busy():
+		if dist <= _strike_range(me) + 0.3 or me.combat.is_busy():
 			c.press_at(_plan.pop_front(), now)
 			_plan_next_at = now + CHAIN_STEP
 		else:
@@ -253,7 +254,7 @@ func _run_mode(me: Fighter, opp: Fighter, seen: Dictionary, dist: float, now: fl
 				_set_mode(Mode.CIRCLE, now, 0.0)
 		Mode.APPROACH:
 			c.move_dir = _dir_to(me, opp.global_position)
-			if dist <= STRIKE_RANGE:
+			if dist <= _strike_range(me):
 				_start_attack(now, pressure)
 			elif now > _mode_until:
 				_set_mode(Mode.CIRCLE, now, 0.0)
@@ -340,7 +341,8 @@ func _circle(me: Fighter, opp: Fighter, dist: float, now: float, weight: float) 
 			_strafe_sign = -_strafe_sign
 	var to_opp: Vector3 = _dir_to(me, opp.global_position)
 	var tangent: Vector3 = Vector3(-to_opp.z, 0.0, to_opp.x) * _strafe_sign
-	var gap: float = dist - _diff().preferred_distance
+	# Long weapons (spear) circle further out, short ones closer in.
+	var gap: float = dist - (_diff().preferred_distance + me.weapon.ideal_distance - 1.6)
 	# Walk in when far; only drift back gently when clearly too close (no kiting).
 	var radial: float = clampf(gap * 1.2, -1.0, 1.0) if gap > 0.0 else clampf((gap + 0.8) * 0.5, -0.4, 0.0)
 	c.move_dir = (tangent * 0.75 + to_opp * radial).limit_length(1.0) * weight
@@ -352,6 +354,10 @@ func _set_mode(m: Mode, now: float, duration: float) -> void:
 
 
 # ================================================================== helpers
+
+static func _strike_range(me: Fighter) -> float:
+	return me.weapon.ideal_distance + STRIKE_SLACK
+
 
 static func _dir_to(me: Fighter, point: Vector3) -> Vector3:
 	var d: Vector3 = point - me.global_position

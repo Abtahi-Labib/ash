@@ -161,6 +161,25 @@ stamina is below 30 or your posture is above 60%).
   grain+vignette, 1500 petals, all background trees. Low = no real-time shadows (blob shadows under fighters),
   lanterns glow without lights, no glow/shafts/dust/post effect, fewer mist cards and trees, 300 petals.
 
+## Weapons — `data/weapons/katana.tres`, `sword.tres`, `spear.tres` (Milestone 8)
+| Value | Katana | Sword | Spear | What it does |
+|---|---|---|---|---|
+| `light_speed_mult` | 1.0 | 0.85 | 0.9 | Speed of light attacks. |
+| heavy damage (Heavy attack) | 25 | 30 | 22 | Damage of the stand-alone heavy (and the L-H / L-L-H finishers of a chain). |
+| light damage | 10 | 12–13 | 10 | Light attacks. Sword lights also deal more posture damage when blocked. |
+| `reach_mult` | 1.0 | 0.95 | 1.35 | Reach (for reference; the real reach comes from `blade_start` / `blade_end`). |
+| `blade_start` / `blade_end` | 0.17 / 0.97 m | 0.17 / 0.94 m | 0.45 / 1.36 m | The part of the weapon that hits, measured from the hands. The spear's front shaft counts too (weak hits up close). |
+| `ideal_distance` | 1.6 m | 1.55 m | 2.1 m | Distance the weapon likes. Attack magnetism and the AI's spacing use it. |
+| `close_range_distance` / `close_range_damage_mult` | – | – | 1.2 m / ×0.6 | Spear hits from closer than 1.2 m do 60% damage. |
+| `parry_window` | 0.20 s | 0.18 s | 0.22 s | Perfect-parry window when DEFENDING with this weapon. |
+| `light_stamina_cost` / `heavy_stamina_cost` | 8 / 18 | 10 / 22 | 8 / 18 | Stamina per attack. |
+| `guard_pitch_deg` | 28° | 35° | 6° | How high the tip is held in the guard stance. |
+| `swing_light_sound` / `swing_heavy_sound` | default | own | own | Swing sounds (empty = the catalog default). |
+| `model` / `sheath_model` | katana / saya | sword / sheath | spear / – | The 3D models (from `tools/blender/build_weapons.py`). |
+
+Spear attacks have `thrust_distance` (the arms push forward during the stab). Weapon colours (steel, handle, guard,
+sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will tint handle and sheath (Milestone 9).
+
 ## Katana moveset — `data/weapons/katana.tres` (Milestone 3)
 Open the file, expand **Attacks** in the Inspector, then click an attack to edit it.
 | # | Attack | Startup | Active | Recovery | Damage | Light → | Heavy → |

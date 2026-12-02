@@ -113,15 +113,15 @@ func get_attack_motion() -> Vector3:
 		var dist: float = _fighter.flat_distance_to(target)
 		if dist < _fighter.tuning.lunge_min_distance:
 			return Vector3.ZERO
-		lunge += lunge_magnet_extra(dist, _fighter.tuning)
+		lunge += lunge_magnet_extra(dist, _fighter.weapon.ideal_distance, _fighter.tuning.attack_magnet_max)
 	var speed: float = lunge / (lunge_end - lunge_start) * _speed_mult()
 	return _fighter.get_forward() * speed
 
 
 ## Extra lunge (metres) so a slightly-too-far swing still connects.
-## Pure function so it can be unit tested.
-static func lunge_magnet_extra(distance: float, t: CombatTuning) -> float:
-	return clampf(distance - t.attack_ideal_distance, 0.0, t.attack_magnet_max)
+## ideal = the weapon's ideal_distance. Pure function so it can be unit tested.
+static func lunge_magnet_extra(distance: float, ideal: float, magnet_max: float) -> float:
+	return clampf(distance - ideal, 0.0, magnet_max)
 
 
 # ------------------------------------------------------------------ per tick
@@ -164,6 +164,7 @@ func interrupt() -> void:
 	_chain_step = 0
 	_buffer = Buffered.NONE
 	_fighter.body.set_arms_pose(Vector3.ZERO)
+	_fighter.body.set_arms_thrust(0.0)
 	_fighter.body.set_telegraph(false)
 
 
@@ -288,6 +289,7 @@ func _end_attack() -> void:
 	_attack_index = -1
 	_chain_step = 0      # missing the window resets the chain
 	_fighter.body.set_arms_pose(Vector3.ZERO)
+	_fighter.body.set_arms_thrust(0.0)
 	if _fighter.state == CombatTypes.State.RECOVERY or CombatTypes.is_attacking(_fighter.state):
 		_fighter.set_state(CombatTypes.State.IDLE)
 
@@ -316,6 +318,17 @@ func _apply_pose() -> void:
 		pose_deg = a.swing_to.lerp(Vector3.ZERO, smoothstep(0.0, 1.0, u))
 	_fighter.body.set_arms_pose(Vector3(deg_to_rad(pose_deg.x), deg_to_rad(pose_deg.y),
 		deg_to_rad(pose_deg.z)))
+	_fighter.body.set_arms_thrust(a.thrust_distance * thrust_curve(_t, a))
+
+
+## 0 → 1 → 0 over an attack: arms shoot forward during the active window
+## and pull back during recovery. Pure function for tests.
+static func thrust_curve(t: float, a: AttackData) -> float:
+	if t < a.startup:
+		return 0.0
+	if t < a.startup + a.active:
+		return smoothstep(0.0, 1.0, (t - a.startup) / a.active)
+	return 1.0 - smoothstep(0.0, 1.0, (t - a.startup - a.active) / maxf(a.recovery * 0.6, 0.01))
 
 
 static func _ease_out(u: float) -> float:

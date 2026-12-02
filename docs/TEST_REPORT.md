@@ -210,3 +210,35 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
   painterly detail does not. Real models can replace any piece (same file names / material names).
 - Android look/performance (Milestone 11). LightmapGI baking not tried (not needed so far).
 - Petal disturbance was checked by tests and frames, not judged by a person in motion.
+
+---
+
+## Milestone 8 — Weapons (2026-12-02)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| Blender builds katana, saya, sword, sword sheath, spear | `build_weapons.py` headless | ✅ |
+| Headless start, duel, training — zero errors | gate runs | ✅ |
+| All tests | GUT, `res://tests` | ✅ 136/136 tests, 589 asserts |
+| Design table (light speed, heavy damage, reach, parry window per weapon) | unit test | ✅ |
+| Each weapon: 6 attacks, valid chains, 1 unparryable, ≥2 finishers that run (fixed 50) | tests | ✅ |
+| Reach from blade markers: sword ≈0.97×, spear 1.3–1.5× the katana | physics test | ✅ |
+| Spear hits from 3 m where the katana can't; spear only 60% damage inside 1.2 m | physics tests | ✅ |
+| Sword heavy = 33 (30 × Ronin 1.1); sword lights slower than katana | physics tests | ✅ |
+| Parry window comes from the defender's weapon (210 ms: spear perfect, sword early) | test | ✅ |
+| Spear thrust pushes the arms forward and back; runtime weapon swap rebuilds model, sheath, markers | tests | ✅ |
+| Looks: all three models, idle and mid-swing, close-up | recorded frames | ✅ after toning down the steel (a mirror-like blade reflected the dusk sky and looked blue) |
+| Performance (High, AI-vs-AI duel) | `tools/perf_probe.gd` | ✅ 180 FPS avg, 151 FPS 1% low, 225 draw calls |
+
+### Bugs found and fixed
+- **Hit detection gap:** a sweep ignores bodies the blade already overlaps when its active window opens (close-range
+  spear stabs never hit). Added plain overlap checks at the blade points — this also protects the katana and sword at very close range.
+- **Spawn push:** fighters were added at the origin and moved a moment later; two added together got pushed apart by
+  physics (up to 0.6 m). Now placed before being added (game, training, tests).
+- Spear could not hit at all inside ~1 m (only its head counted) → the front of the shaft counts too, with the close-range penalty.
+- Headless-only engine error when swapping weapons ("Parameter material is null", Godot's dummy renderer) → override materials are cleared before the old model is freed. Not present with the real renderer.
+
+### Not tested
+- How each weapon *feels* to play (balance between them is a first guess) — needs playtesting.
+- Weapon swing sounds not listened to.

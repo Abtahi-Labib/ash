@@ -47,7 +47,7 @@ func _ready() -> void:
 	var arena: Node3D = ARENA_SCENE.instantiate()
 	add_child(arena)
 
-	player = _spawn_fighter(0, &"p1_black_robe", arena.get_node("SpawnP1") as Node3D)
+	player = _spawn_fighter(0, &"p1_black_robe", arena.get_node("SpawnP1") as Node3D, GameState.p1_weapon)
 	dummy = _spawn_fighter(1, &"p2_red_kasa", arena.get_node("SpawnP2") as Node3D)
 
 	camera = CAMERA_SCENE.instantiate()
@@ -100,13 +100,15 @@ func _ready() -> void:
 	_readout.text = ""
 
 
-func _spawn_fighter(index: int, look: StringName, spawn: Node3D) -> Fighter:
+func _spawn_fighter(index: int, look: StringName, spawn: Node3D, weapon_id: StringName = &"katana") -> Fighter:
 	var f: Fighter = FIGHTER_SCENE.instantiate()
+	f.weapon = WeaponCatalog.load_weapon(weapon_id)
 	f.name = "P%d" % (index + 1)
 	f.player_index = index
 	(f.get_node("Body") as PlaceholderBody).apply_preset(look)
+	# Place before adding: two bodies added at the same spot get pushed apart.
+	f.transform = spawn.global_transform
 	add_child(f)
-	f.global_transform = spawn.global_transform
 	f.reset_physics_interpolation()
 	return f
 
@@ -115,6 +117,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("training_cycle_dummy"):
 		dummy_controller.cycle_mode()
 		_last_event = "Dummy: " + TrainingDummyController.MODE_NAMES[dummy_controller.mode]
+	elif event.is_action_pressed("training_cycle_weapon"):
+		GameState.p1_weapon = WeaponCatalog.next_id(GameState.p1_weapon)
+		player.set_weapon(WeaponCatalog.load_weapon(GameState.p1_weapon))
+		_last_event = "Your weapon: " + player.weapon.display_name
 
 
 func _on_took_hit(attacker: Fighter, attack: AttackData, damage: float, victim: Fighter) -> void:

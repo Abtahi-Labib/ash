@@ -14,7 +14,7 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 | Separate "Kage" (agile) style animation set | Mixamo sword packs | Mixamo license | ⬜ |
 | Finisher animation pairs (attacker + victim), 2 per weapon — katana needs `finisher_katana_iaido`, `finisher_katana_judgement` | Mixamo / custom | — | 🟨 procedural arm poses |
 | Bow (round start) and victory pose animations | Mixamo | Mixamo license | 🟨 procedural |
-| Katana, sword, spear meshes | Quaternius / Kenney / Poly Pizza | CC0 / CC-BY | ⬜ |
+| Katana, sword, spear meshes (+ sheaths) | Quaternius / Kenney / Poly Pizza, or improve `tools/blender/build_weapons.py` | CC0 / CC-BY | 🟨 generated low-poly models (`assets/weapons/models/`) |
 | Robes, hair (4+), hats (kasa, mask), clan crests (4+) | custom or CC0 packs | — | ⬜ |
 
 ## Arena (Milestone 7)
@@ -30,6 +30,7 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 |---|---|---|---|
 | Parry clang (3 variations), block, flesh hit, katana swings, dodge whoosh, posture break | Freesound.org (filter CC0) | CC0 | 🟨 generated placeholders in `assets/audio/placeholders/` (`tools/generate_placeholder_audio.py`) |
 | Finisher blade sound (deep), round-start taiko hit | Freesound.org | CC0 | 🟨 generated placeholders |
+| Weapon-specific swings: heavy sword whoosh, spear thrust and sweep | Freesound.org | CC0 | 🟨 generated placeholders |
 | Wind, temple bell, petal rustle ambience | Freesound.org | CC0 | ⬜ |
 | Taiko / shakuhachi music, calm + tense layers | Pixabay Music / OpenGameArt | Pixabay / CC | ⬜ |
 

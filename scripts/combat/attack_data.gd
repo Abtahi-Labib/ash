@@ -51,6 +51,9 @@ enum Kind { LIGHT, HEAVY }
 @export_group("Motion")
 ## How far the fighter steps forward during the swing.
 @export_range(0.0, 2.0, 0.01, "suffix:m") var lunge_distance: float = 0.35
+## Thrust: how far (metres) the arms push forward during the active frames
+## (spear stabs). 0 = a pure swing.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var thrust_distance: float = 0.0
 ## Placeholder swing: arms rotation (degrees, X = raise, Y = side, Z = tilt)
 ## at the end of the wind-up.
 @export var swing_from: Vector3 = Vector3(30, -75, -20)

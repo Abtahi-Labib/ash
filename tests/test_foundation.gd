@@ -8,7 +8,7 @@ const REQUIRED_ACTIONS: Array[String] = [
 	"move_forward", "move_back", "move_left", "move_right",
 	"look_left", "look_right", "look_up", "look_down",
 	"attack_light", "attack_heavy", "parry", "dodge",
-	"lock_on", "finisher", "pause", "debug_overlay", "training_cycle_dummy",
+	"lock_on", "finisher", "pause", "debug_overlay", "training_cycle_dummy", "training_cycle_weapon",
 ]
 
 
