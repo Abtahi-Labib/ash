@@ -90,14 +90,16 @@ func handle_input(input: FighterInput) -> void:
 		_dodge_buffer_dir = input.move_dir
 	_try_dodge()
 	if input.parry_pressed:
-		_on_parry_pressed()
+		# Local presses happen "now"; a network press happened a little earlier.
+		var press_t: float = _fighter.local_time - input.parry_press_age * _fighter.local_time_scale
+		_on_parry_pressed(press_t, input.parry_press_age)
 
 
 func tick(dt: float) -> void:
 	_parry_cooldown = maxf(_parry_cooldown - dt, 0.0)
 	_counter_left = maxf(_counter_left - dt, 0.0)
 	_dodge_buffer_age += dt
-	if not _last_hit.is_empty() and _fighter.local_time - float(_last_hit["time"]) > _fighter.tuning.late_parry_grace + 0.05:
+	if not _last_hit.is_empty() and tick_clock() - float(_last_hit["tick_time"]) > _fighter.tuning.late_parry_grace + 0.1:
 		_last_hit.clear()
 
 	match _fighter.state:
@@ -125,15 +127,18 @@ func tick(dt: float) -> void:
 
 # ------------------------------------------------------------------ parry
 
-func _on_parry_pressed() -> void:
+## press_t: when the button was pressed, on our local clock (now, or a little
+## earlier for a LAN client's press). age: the same, in real seconds before now.
+func _on_parry_pressed(press_t: float, age: float) -> void:
 	var state: CombatTypes.State = _fighter.state
-	# Pressed just after being hit: maybe a late parry.
+	# Pressed just after being hit (or, over the network, pressed before the hit
+	# but the message arrived after it): maybe a late / perfect parry.
 	if state == CombatTypes.State.HIT_STUN and not _last_hit.is_empty():
-		_try_late_parry()
+		_try_late_parry(press_t, age)
 		return
 	if _parry_cooldown > 0.0 or not CombatTypes.can_do(state, CombatTypes.Action.PARRY):
 		return
-	_press_time = _fighter.local_time
+	_press_time = press_t
 	_window_had_hit = false
 	_fighter.set_state(CombatTypes.State.PARRY_WINDOW)
 
@@ -152,22 +157,26 @@ func _end_parry_window() -> void:
 		_enter_recovery(_fighter.tuning.parry_recovery)
 
 
-func _try_late_parry() -> void:
+func _try_late_parry(press_t: float, age: float) -> void:
 	var hit: Dictionary = _last_hit
 	_last_hit = {}
 	if hit["unparryable"] or not hit["from_front"]:
 		return
-	var j: Dictionary = ParryJudge.judge(_fighter.local_time, float(hit["time"]),
+	# Judged on the real physics-tick clock, not our local clock: our local clock
+	# is frozen by the hit-stop right after a hit, which would make every press
+	# during the freeze look "on time".
+	var j: Dictionary = ParryJudge.judge(tick_clock() - age, float(hit["tick_time"]),
 		parry_window(), _fighter.tuning.late_parry_grace)
 	var result: ParryJudge.Result = j["result"]
 	if result == ParryJudge.Result.MISS or result == ParryJudge.Result.EARLY:
 		return
 	parry_judged.emit(result, j["lead_ms"])
-	_press_time = _fighter.local_time
+	_press_time = press_t
 	_window_had_hit = true
 	if result == ParryJudge.Result.PERFECT:
-		# Pressed on the very same physics tick as the hit: the attacker's code just
-		# happened to run first. Count it as a perfect parry after all.
+		# Pressed on the very same physics tick as the hit (the attacker's code just
+		# happened to run first), or a LAN press that was made before the hit but
+		# arrived after it. Count it as a perfect parry after all.
 		_fighter.undo_hit_as_parry(hit)
 	else:
 		_fighter.undo_hit_as_block(hit)
@@ -235,10 +244,16 @@ func resolve_incoming(attacker: Fighter, attack: AttackData) -> Outcome:
 		if early["result"] == ParryJudge.Result.EARLY:
 			parry_judged.emit(early["result"], early["lead_ms"])
 	_last_hit = {
-		"time": now, "attacker": attacker, "attack": attack,
+		"time": now, "tick_time": tick_clock(), "attacker": attacker, "attack": attack,
 		"unparryable": attack.unparryable, "from_front": front, "damage": 0.0,
 	}
 	return Outcome.HIT
+
+
+## Real (unscaled) game time in seconds, counted in physics ticks. Used for
+## late parries, which must not be fooled by hit-stop freezing local time.
+static func tick_clock() -> float:
+	return Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
 
 
 ## The Fighter fills in how much damage the hit did (needed to refund a late parry).

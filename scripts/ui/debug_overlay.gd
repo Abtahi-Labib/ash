@@ -35,9 +35,10 @@ func _process(_delta: float) -> void:
 	var petal_text: String = "-"
 	if petals != null:
 		petal_text = "%d  (%.2f ms)" % [petals.get_petal_count(), petals.last_update_usec / 1000.0]
-	_label.text = "FPS %d\nDraw calls %d\nTriangles %d\nPetals %s\nQuality %s\nPing -" % [
+	var ping: String = "%d ms" % SessionManager.ping_ms() if SessionManager.has_opponent() else "-"
+	_label.text = "FPS %d\nDraw calls %d\nTriangles %d\nPetals %s\nQuality %s\nPing %s" % [
 		Engine.get_frames_per_second(),
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		petal_text,
-		Settings.Quality.keys()[Settings.resolved_quality()]]
+		Settings.Quality.keys()[Settings.resolved_quality()], ping]

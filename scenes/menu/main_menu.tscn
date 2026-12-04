@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/arena/arena_sakura.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="3_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/lobby.tscn" id="4_lobby"]
 
 [node name="MainMenu" type="Node3D"]
 script = ExtResource("1_menu")
@@ -123,20 +124,19 @@ text = "Local Multiplayer (same Wi-Fi or hotspot)"
 [node name="Host" type="Button" parent="UI/Left/LanBox"]
 custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
-disabled = true
 text = "Host"
 
 [node name="Join" type="Button" parent="UI/Left/LanBox"]
 custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
-disabled = true
 text = "Join"
 
 [node name="Note" type="Label" parent="UI/Left/LanBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.7, 0.62, 1)
 theme_override_font_sizes/font_size = 16
-text = "Arrives in Milestone 10."
+text = "Both devices must be on the same Wi-Fi or phone hotspot."
+autowrap_mode = 3
 
 [node name="Back" type="Button" parent="UI/Left/LanBox"]
 custom_minimum_size = Vector2(360, 54)
@@ -160,3 +160,5 @@ text = "Your fighter"
 horizontal_alignment = 2
 
 [node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
+
+[node name="Lobby" parent="." instance=ExtResource("4_lobby")]

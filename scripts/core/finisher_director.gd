@@ -23,6 +23,9 @@ const SWING_TIME: float = 0.12
 var camera: FighterCamera = null
 ## Where to put the cinematic camera and effects.
 var fx_parent: Node = null
+## LAN client: the host moves the fighters and deals the damage (its snapshots
+## carry positions and poses). We only show the camera, sound and effects.
+var cosmetic_only: bool = false
 
 var _active: bool = false
 var _data: FinisherData
@@ -122,23 +125,9 @@ func _process(delta: float) -> void:
 		_finish()
 		return
 
-	# 1. Slide into position.
-	var u: float = smoothstep(0.0, 1.0, clampf(_t / SLIDE_TIME, 0.0, 1.0))
-	_attacker.global_position = _from_pos.lerp(_to_pos, u)
-	_attacker.rotation.y = lerp_angle(_from_yaw, _to_yaw, u)
-	_victim.rotation.y = lerp_angle(_victim_from_yaw, _victim_to_yaw, u)
-
-	# 2. Attacker arms: wind-up, hold, then a fast cut.
 	var d: FinisherData = _data
-	if _t < d.windup_time:
-		_attacker.pose_override = Vector3.ZERO.lerp(d.windup_pose, smoothstep(0.0, 1.0, _t / d.windup_time))
-	elif _t < d.strike_time - SWING_TIME:
-		_attacker.pose_override = d.windup_pose
-	elif _t < d.strike_time:
-		var s: float = (_t - (d.strike_time - SWING_TIME)) / SWING_TIME
-		_attacker.pose_override = d.windup_pose.lerp(d.strike_pose, s)
-	else:
-		_attacker.pose_override = d.strike_pose
+	if not cosmetic_only:
+		_stage_fighters(d)
 
 	# 3. Slow camera push-in for drama.
 	if _cine != null:
@@ -152,10 +141,29 @@ func _process(delta: float) -> void:
 		_finish()
 
 
+## Steps 1 and 2: slide into position, then the attacker's arms (wind-up,
+## hold, fast cut).
+func _stage_fighters(d: FinisherData) -> void:
+	var u: float = smoothstep(0.0, 1.0, clampf(_t / SLIDE_TIME, 0.0, 1.0))
+	_attacker.global_position = _from_pos.lerp(_to_pos, u)
+	_attacker.rotation.y = lerp_angle(_from_yaw, _to_yaw, u)
+	_victim.rotation.y = lerp_angle(_victim_from_yaw, _victim_to_yaw, u)
+	if _t < d.windup_time:
+		_attacker.pose_override = Vector3.ZERO.lerp(d.windup_pose, smoothstep(0.0, 1.0, _t / d.windup_time))
+	elif _t < d.strike_time - SWING_TIME:
+		_attacker.pose_override = d.windup_pose
+	elif _t < d.strike_time:
+		var s: float = (_t - (d.strike_time - SWING_TIME)) / SWING_TIME
+		_attacker.pose_override = d.windup_pose.lerp(d.strike_pose, s)
+	else:
+		_attacker.pose_override = d.strike_pose
+
+
 func _strike() -> void:
 	_struck = true
 	var t: CombatTuning = _attacker.tuning
-	var killed: bool = _victim.receive_finisher(_attacker, t.finisher_damage)
+	# (LAN client: the damage happens on the host and arrives in snapshots.)
+	var killed: bool = false if cosmetic_only else _victim.receive_finisher(_attacker, t.finisher_damage)
 	var both: Array[Node] = [_attacker, _victim]
 	HitStop.apply(both, _data.slowmo_scale, _data.slowmo_time)
 	var chest: Vector3 = _victim.global_position + Vector3.UP * 1.25
@@ -183,6 +191,9 @@ func _finish() -> void:
 		camera.camera.make_current()
 	var attacker: Fighter = _attacker
 	var victim: Fighter = _victim
+	if cosmetic_only:
+		finisher_finished.emit(attacker, victim)   # the host's snapshots restore states
+		return
 	for f: Fighter in [attacker, victim]:
 		if is_instance_valid(f):
 			f.stop_horizontal_motion()   # no drift left over from the staging slide

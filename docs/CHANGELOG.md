@@ -141,3 +141,17 @@
 - Shared UI theme `assets/ui/ash_theme.tres`; HUD shows fighter names.
 - Screen switching through `Screens.goto()` (fixes a script-reference leak).
 - 13 new tests (149 total).
+
+## 2026-12-04 — Milestone 10: LAN multiplayer
+- `SessionManager` (autoload): host / find / join (list or IP) / leave over ENet UDP 7777, version check, profile
+  exchange, ping + clock-offset sync every 0.5 s, all duel messages. `LanDiscovery`: broadcast on UDP 7778.
+- Server-authoritative duel (`NetDuel`): the host simulates everything; player 2 is a `NetRemoteController`.
+  60 snapshots/s of both fighters, combat + round events replayed on the client (sparks, sounds, hit-stop, slow-mo).
+- Client side `NetPuppet`: copies snapshots; own fighter sends stick + timestamped presses and predicts movement,
+  the swing start and the parry pose; the host corrects it.
+- Parry fairness: presses carry the host-clock time; trusted up to ping/2 (max 60 ms); late-arriving honest
+  presses still count as perfect; fake timestamps can't.
+- Lobby screen (Host: IP, device name, waiting; Join: found games, Refresh, Join by IP, clear errors), Local
+  Multiplayer buttons enabled, "Opponent left" → menu with a note, Rematch over the network, no pause freeze in
+  LAN, ping in the F3 overlay, finisher cinematic shown on the client.
+- `tools/lan_test.gd` + `tools/run_lan_test.sh`: two-process LAN test. 22 new unit tests (171 total).

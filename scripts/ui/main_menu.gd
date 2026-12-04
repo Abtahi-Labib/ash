@@ -1,6 +1,6 @@
 ## main_menu.gd
 ## The main menu (CLAUDE.md section 7.4): Play vs AI (Easy / Normal / Hard),
-## Training, Local Multiplayer (Host / Join — Milestone 10), Customize,
+## Training, Local Multiplayer (Host / Join, see Lobby), Customize,
 ## Settings, Quit. Background: the sakura arena with a slowly drifting camera
 ## and falling petals.
 class_name MainMenu
@@ -19,6 +19,8 @@ var _camera: Camera3D
 @onready var _play_box: Control = $UI/Left/PlayBox
 @onready var _lan_box: Control = $UI/Left/LanBox
 @onready var _settings: SettingsMenu = $SettingsMenu
+@onready var _lobby: Lobby = $Lobby
+@onready var _lan_note: Label = $UI/Left/LanBox/Note
 
 
 func _ready() -> void:
@@ -38,13 +40,23 @@ func _ready() -> void:
 	$UI/Left/PlayBox/Normal.pressed.connect(_on_duel.bind(1))
 	$UI/Left/PlayBox/Hard.pressed.connect(_on_duel.bind(2))
 	$UI/Left/PlayBox/Back.pressed.connect(_show.bind(_main))
+	$UI/Left/LanBox/Host.pressed.connect(_open_lobby.bind(true))
+	$UI/Left/LanBox/Join.pressed.connect(_open_lobby.bind(false))
 	$UI/Left/LanBox/Back.pressed.connect(_show.bind(_main))
+	_lobby.closed.connect(_on_lobby_closed)
 	_settings.closed.connect(func() -> void: $UI/Left/Main/Settings.grab_focus())
 
 	var p: FighterProfile = SaveManager.get_player_profile()
 	$UI/Fighter.text = "Your fighter: %s  ·  %s  ·  %s" % [p.display_name,
 		String(p.resolved_style_id()).capitalize(), WeaponCatalog.load_weapon(p.weapon).display_name]
 	_show(_main)
+	# Coming back from a LAN game: make sure it is closed, and say why we're here.
+	SessionManager.leave_game()
+	if SessionManager.menu_notice != "":
+		_lan_note.text = SessionManager.menu_notice
+		_lan_note.modulate = Color(1.0, 0.6, 0.5)
+		SessionManager.menu_notice = ""
+		_show(_lan_box)
 
 
 func _process(delta: float) -> void:
@@ -73,6 +85,18 @@ func _on_duel(level: int) -> void:
 func _on_training() -> void:
 	GameState.set_mode(GameState.Mode.TRAINING)
 	Screens.goto(get_tree(), &"goto_training")
+
+
+func _open_lobby(host: bool) -> void:
+	_lan_box.visible = false
+	if host:
+		_lobby.open_host()
+	else:
+		_lobby.open_join()
+
+
+func _on_lobby_closed() -> void:
+	_show(_lan_box)
 
 
 func _on_customize() -> void:

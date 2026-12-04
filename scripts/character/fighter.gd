@@ -60,6 +60,10 @@ var input_locked: bool = false
 var pose_override: Variant = null
 ## How fast the arms blend to pose_override.
 var pose_override_sharpness: float = 40.0
+## LAN client only: the server decides everything about this fighter and the
+## puppet copies it from snapshots (see scripts/net/net_puppet.gd). null = we
+## are the authority (offline games, and the host in LAN games).
+var puppet: NetPuppet = null
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -91,6 +95,13 @@ func _physics_process(delta: float) -> void:
 	local_time += dt
 
 	current_input = controller.gather_input(self) if controller != null else FighterInput.empty()
+	if puppet != null:
+		# LAN client: show what the server says (plus prediction for our own fighter).
+		if input_locked or state in [CombatTypes.State.DEAD, CombatTypes.State.FINISHER_ATTACKER,
+				CombatTypes.State.FINISHER_VICTIM]:
+			current_input = FighterInput.empty()
+		puppet.physics_tick(delta, dt, current_input)
+		return
 	if input_locked or state in [CombatTypes.State.DEAD, CombatTypes.State.FINISHER_ATTACKER,
 			CombatTypes.State.FINISHER_VICTIM]:
 		current_input = FighterInput.empty()
@@ -319,6 +330,38 @@ func _update_stun(dt: float) -> void:
 		if state == CombatTypes.State.POSTURE_BROKEN:
 			vitals.reset_posture()
 		set_state(CombatTypes.State.IDLE)
+
+
+# ------------------------------------------------------------------ network (client side)
+
+## LAN client prediction: move and turn from local input right away (only in
+## states where moving is allowed). The server's position corrects us later.
+func predict_free_motion(input: FighterInput, dt: float) -> void:
+	var desired: Vector3 = input.move_dir * get_current_max_speed(input.move_dir)
+	if state == CombatTypes.State.BLOCKING:
+		desired *= tuning.block_move_mult
+	var flat := Vector3(_move_velocity.x, 0.0, _move_velocity.z).move_toward(desired, tuning.acceleration * dt)
+	_move_velocity.x = flat.x
+	_move_velocity.z = flat.z
+	_update_facing(input, dt)
+	_apply_velocity(dt)
+
+
+## LAN client prediction: move with a fixed flat velocity (predicted dodge dash).
+func predict_velocity_motion(flat_velocity: Vector3, dt: float) -> void:
+	_move_velocity.x = flat_velocity.x
+	_move_velocity.z = flat_velocity.z
+	_apply_velocity(dt)
+
+
+## LAN client: velocity reported by the server (drives the walk animation).
+func set_move_velocity(v: Vector3) -> void:
+	_move_velocity = v
+
+
+## LAN client: arm pose for parry / block / broken / forced poses.
+func tick_pose(dt: float) -> void:
+	_update_pose(dt)
 
 
 # ------------------------------------------------------------------ movement

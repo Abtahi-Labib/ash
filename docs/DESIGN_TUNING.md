@@ -188,6 +188,17 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
 - UI look: `assets/ui/ash_theme.tres` (made by `tools/build_ui_theme.gd`).
 - Default looks (P1 black torn robe, P2 red kimono + kasa) are in `scripts/character/fighter_profile.gd`.
 
+## Network (Milestone 10) — fixed in code on purpose
+These must be identical on both devices, so they are constants, not Inspector values:
+- `scripts/net/net_types.gd`: game port **7777** (UDP), discovery port **7778** (UDP),
+  `PROTOCOL_VERSION` (raise it when the network format changes — older copies then refuse to connect),
+  `MAX_LATENCY_ALLOWANCE` **0.06 s**: how far back the host believes a client's parry timestamp
+  (it uses half the ping, never more than this). Bigger = kinder to laggy players but easier to abuse.
+- `autoload/session_manager.gd`: connect timeout **6 s**, ping every **0.5 s**.
+- `scripts/net/net_puppet.gd`: how the client smooths and corrects positions (`SNAP_DISTANCE` 1.5 m,
+  `LOCAL_CORRECTION`, `REMOTE_SMOOTHING`). Lower smoothing = softer but more delayed opponent.
+- All combat numbers still come from the host's `.tres` files (the client only shows the result).
+
 ## Katana moveset — `data/weapons/katana.tres` (Milestone 3)
 Open the file, expand **Attacks** in the Inspector, then click an attack to edit it.
 | # | Attack | Startup | Active | Recovery | Damage | Light → | Heavy → |

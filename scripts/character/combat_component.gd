@@ -46,6 +46,8 @@ var _buffer: Buffered = Buffered.NONE
 var _buffer_age: float = 0.0
 ## The current attack is a counter (after a perfect parry): faster, more damage.
 var _is_counter: bool = false
+## Network puppet: the attack that just finished (ignore late snapshots of it).
+var _puppet_ended_index: int = -1
 
 
 func setup(fighter: Fighter) -> void:
@@ -89,6 +91,11 @@ func current_attack_index() -> int:
 
 func is_counter_attack() -> bool:
 	return _attack != null and _is_counter
+
+
+## Seconds into the current attack (attack time, already speed-scaled). 0 if none.
+func attack_time() -> float:
+	return _t if _attack != null else 0.0
 
 
 ## Seconds (local time) until the blade becomes dangerous; 0 if already
@@ -194,6 +201,82 @@ func open_combo_window() -> void:
 func close_combo_window() -> void:
 	_combo_open = false
 	_combo_closed = true
+
+
+# ------------------------------------------------------------------ network puppet
+# On a LAN client the server decides every attack. These functions only SHOW
+# the swing the server reports: no hit detection, no stamina, no state changes.
+
+## Show attack `index` at `t` seconds in (server time `age` seconds ago, so it is
+## moved forward to "now"). index -1 = not attacking.
+func puppet_set(index: int, t: float, counter: bool, age: float) -> void:
+	if index < 0:
+		if _attack != null:
+			_puppet_clear()
+		_puppet_ended_index = -1
+		return
+	var attack: AttackData = _fighter.weapon.get_attack(index)
+	if attack == null:
+		return
+	if index != _attack_index:
+		# A stale snapshot of the attack we just finished: ignore.
+		if index == _puppet_ended_index and t > 0.1:
+			return
+		_attack = attack
+		_attack_index = index
+		_is_counter = counter
+		_t = t + age * _speed_mult()
+		if _t >= attack.total_time():
+			_puppet_clear()
+			return
+		_hit_opened = _t >= attack.startup
+		_fighter.body.set_telegraph(attack.unparryable and not _hit_opened)
+		_apply_pose()
+		attack_started.emit(attack)
+	else:
+		_is_counter = counter
+		var target: float = t + age * _speed_mult()
+		if absf(target - _t) > 0.06:
+			_t = target   # drifted: follow the server
+
+
+## Client prediction: start the swing this device's player just pressed,
+## before the server confirms it. Returns false if no attack can start.
+func puppet_predict(heavy: bool) -> bool:
+	var in_window: bool = _attack != null and _t >= _attack.combo_window_open 		and _t < _attack.combo_window_close
+	var next: int = next_attack_index(_fighter.weapon, _attack_index, heavy, in_window)
+	if next < 0 or (_attack != null and not in_window):
+		return false
+	_puppet_ended_index = -1
+	_attack_index = -1      # force a fresh start
+	puppet_set(next, 0.0, false, 0.0)
+	return true
+
+
+## Advance the shown swing by dt (local, time-scaled). Plays the swing sound
+## when the blade becomes active.
+func puppet_tick(dt: float) -> void:
+	if _attack == null:
+		return
+	_t += dt * _speed_mult()
+	if not _hit_opened and _t >= _attack.startup:
+		_hit_opened = true
+		_fighter.body.set_telegraph(false)
+		swing_active.emit(_attack)
+	if _t >= _attack.total_time():
+		_puppet_ended_index = _attack_index
+		_puppet_clear()
+		return
+	_apply_pose()
+
+
+func _puppet_clear() -> void:
+	_attack = null
+	_attack_index = -1
+	_is_counter = false
+	_fighter.body.set_arms_pose(Vector3.ZERO)
+	_fighter.body.set_arms_thrust(0.0)
+	_fighter.body.set_telegraph(false)
 
 
 # ------------------------------------------------------------------ chain logic

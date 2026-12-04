@@ -87,14 +87,15 @@ func _process(delta: float) -> void:
 			if hot else Color.WHITE
 		for k: int in _pips[i].size():
 			(_pips[i][k] as ColorRect).color = PIP_ON if GameState.round_wins[i] > k else PIP_OFF
-	var me: StaminaPostureComponent = _mode.fighters[0].vitals
+	# Stamina and the finisher prompt belong to this device's player.
+	var me: StaminaPostureComponent = _mode.fighters[_mode.local_index].vitals
 	_stamina.max_value = me.max_stamina
 	_stamina.value = me.stamina
 	_stamina.modulate = Color(1, 0.4, 0.3) if me.exhausted else Color.WHITE
 
-	var p1: Fighter = _mode.fighters[0]
-	_finish.visible = _mode.phase == GameMode.Phase.FIGHTING and p1.can_start_finisher() \
-		and p1.find_finish_target() != null and not _mode.finisher_director.is_active()
+	var own: Fighter = _mode.fighters[_mode.local_index]
+	_finish.visible = _mode.phase == GameMode.Phase.FIGHTING and own.can_start_finisher() \
+		and own.find_finish_target() != null and not _mode.finisher_director.is_active()
 
 	# Fade the HUD back during a finisher cinematic.
 	var target_a: float = 0.15 if _mode.finisher_director.is_active() else 1.0

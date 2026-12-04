@@ -206,7 +206,7 @@ script's tables and **overwrites** your Inspector edits — only use it if you w
 1. **F5** opens the real main menu over the sakura arena (the camera slowly circles, petals fall).
    - **Play vs AI** → choose Easy / Normal / Hard.
    - **Training** — practice scene (T dummy mode, G weapon, parry readout).
-   - **Local Multiplayer** — Host / Join are greyed out until Milestone 10.
+   - **Local Multiplayer** — Host / Join over Wi-Fi or a hotspot (see E10).
    - **Customize**, **Settings**, **Quit**.
 2. **Customize:** change name, body (A / B), fighting style (follows the body, or force Ronin / Kage),
    hair, robe and its colour, hat / oni mask, clan crest and its colour, weapon, handle and sheath colours.
@@ -237,6 +237,65 @@ give real bodies and animations:
    (keep their folder names; it's fine if they contain FBX, glTF/GLB and Blend files).
 5. Tell Claude "Quaternius done". Claude will import them, check what the free versions contain,
    and replace the placeholder fighters (robes, hats, crests and weapons stay).
+
+## E10. Local multiplayer (LAN) — Milestone 10
+
+**How it works:** one player taps **Host**, the other taps **Join**. Both devices must be on the **same Wi-Fi**
+or the **same phone hotspot**. No internet and no account are needed. The host is player 1, the joiner is player 2.
+
+### Play it
+1. On both devices: main menu → **Local Multiplayer**.
+2. Device 1: press **Host**. It shows **"Your IP: 192.168.x.x"** and "Waiting for opponent…".
+3. Device 2: press **Join**. After 1–2 seconds the host appears in the list → press it.
+   If the list stays empty: type the IP shown on the host's screen into **"Or enter the host's IP address"** → **Join**.
+4. When they connect, the host shows "… joined! Starting the duel…" and the duel starts on both devices.
+5. **Rematch** on either device restarts the match. **Back to Menu** (or Esc → Back to Menu) leaves the game;
+   the other player sees **"OPPONENT LEFT"** and goes back to the menu.
+   (In LAN games Esc does **not** freeze the game — the other player keeps playing.)
+6. Press **F3** in the duel to see the **ping**.
+
+### Test it on ONE PC (two game windows)
+1. Open the project in Godot.
+2. Top menu **Debug** → **Customize Run Instances…**
+3. Tick **Enable Multiple Instances**, set the number to **2** → **OK**.
+4. Press **F5**. Two game windows open.
+5. Window 1: Local Multiplayer → **Host**. Window 2: Local Multiplayer → **Join** → pick the game in the list
+   (or type **127.0.0.1** and press **Join**).
+6. When finished, set the number back to **1** in the same dialog.
+
+Automatic version (Claude uses this; you can too). In **Git Bash** inside `D:\ash`:
+`GODOT=/d/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe sh tools/run_lan_test.sh 90`
+It starts a hidden host and a hidden client that fight a scripted duel and prints `PASS` / `FAIL` lines.
+
+### Two PCs, or a PC and a phone
+1. Connect both to the **same Wi-Fi** (or the PC to the phone's hotspot).
+2. On Windows, make the network **Private**: **Start** → **Settings** → **Network & internet** → **Wi-Fi** →
+   click your network's name (**… properties**) → **Network profile type** → **Private network**.
+3. **Allow Godot / Ash through Windows Firewall** (otherwise the other device can't find or join the PC):
+   - The first time you press **Host**, Windows may show **"Windows Security Alert"**. Tick **Private networks**
+     → **Allow access**. Done.
+   - If you missed it: **Start** → type **Windows Defender Firewall** → open it → left side **Advanced settings** →
+     **Inbound Rules** → right side **New Rule…** → **Port** → **Next** → **UDP**, **Specific local ports:**
+     `7777, 7778` → **Next** → **Allow the connection** → **Next** → tick only **Private** → **Next** →
+     Name: `Ash LAN` → **Finish**.
+4. Host on one device, Join on the other (as above).
+
+### Two phones on a hotspot
+1. Phone A: **Settings** → **Network & internet** (or **Connections**) → **Hotspot & tethering** → turn on
+   **Wi-Fi hotspot**. Note its name and password.
+2. Phone B: connect to Phone A's hotspot in its Wi-Fi settings.
+3. Open Ash on both → Local Multiplayer. One taps **Host**, the other **Join**.
+4. **Phones often block the "find games" broadcast.** If the list stays empty, type the IP that the host shows.
+   (When phone A is the hotspot *and* the host, its IP is often `192.168.43.1`, but always use the one on screen.)
+5. Mobile data is not used; the hotspot works even without a SIM data plan.
+
+### Android permissions (set in the export preset, Milestone 11)
+When the Android export preset exists (**Project** → **Export…** → **Android**), scroll to **Permissions** and tick:
+**Internet**, **Access Network State**, **Access Wifi State**, **Change Wifi Multicast State**.
+Without **Internet** the game can't host or join at all on a phone.
+
+**Honest limit:** Android may drop broadcast packets unless the app holds a "multicast lock", which Godot does not do
+by itself. So the **auto list may stay empty on phones** — Join by IP always works. Not tested on a real phone yet.
 
 ## F. Change how movement or the camera feels (Milestone 2)
 

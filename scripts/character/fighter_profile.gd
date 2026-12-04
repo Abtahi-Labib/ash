@@ -65,6 +65,37 @@ func to_dict() -> Dictionary:
 	}
 
 
+## A profile received from the other device. Only known fields with the right
+## type are copied, the name is shortened, and unknown part / weapon ids fall
+## back to the defaults — the other device can't break our game with bad data.
+static func from_network(d: Dictionary) -> FighterProfile:
+	var p := FighterProfile.new()
+	var reference: Dictionary = p.to_dict()
+	for key: String in reference.keys():
+		if not d.has(key):
+			continue
+		var value: Variant = d[key]
+		var want: int = typeof(reference[key])
+		if want == TYPE_STRING_NAME and value is String:
+			value = StringName(value)
+		if typeof(value) != want:
+			continue
+		p.set(key, value)
+	p.display_name = p.display_name.strip_edges().left(16)
+	if p.display_name == "":
+		p.display_name = "Opponent"
+	if p.body != &"body_a" and p.body != &"body_b":
+		p.body = &"body_a"
+	if not p.style_id in [&"ronin", &"kage"]:
+		p.style_id = &"ronin"
+	# (Checked against the data folder, not WeaponCatalog: naming WeaponCatalog
+	# here creates a script reference loop that leaks at exit.)
+	if not String(p.weapon).is_valid_identifier() \
+			or not ResourceLoader.exists("res://data/weapons/%s.tres" % p.weapon):
+		p.weapon = &"katana"
+	return p
+
+
 static func from_dict(d: Dictionary) -> FighterProfile:
 	var p := FighterProfile.new()
 	for key: String in d.keys():

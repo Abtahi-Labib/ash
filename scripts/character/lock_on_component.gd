@@ -29,6 +29,11 @@ func release() -> void:
 	_set_target(null)
 
 
+## LAN client: the server says who we are locked on to (null = nobody).
+func force_target(t: Node3D) -> void:
+	_set_target(t)
+
+
 func is_locked() -> bool:
 	return target != null
 

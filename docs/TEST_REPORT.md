@@ -271,3 +271,34 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
 - Clicking through the menus by hand, gamepad navigation (focus is set on the first button of each panel, not tried
   with a pad), the colour picker popup, typing a name.
 - Volume changes heard (only checked as bus values).
+
+## Milestone 10 — LAN multiplayer (2026-12-04)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| Main menu, duel, training, customise start and exit with zero errors / leaks | headless runs of each screen | ✅ |
+| All tests | GUT, `res://tests` | ✅ 171/171 tests (22 new in `test_net.gd`) |
+| Discovery packet format, garbage packets ignored silently, private-IP detection, bad IP rejected | tests | ✅ |
+| Latency allowance = ping/2 capped at 60 ms; press timestamps clamped (old / future / NaN) | tests | ✅ |
+| Profile from the network is sanitised (bad weapon / body / style / types / long name) | test | ✅ |
+| **Parry fairness:** press made 17 ms *before* the hit but arriving 33 ms *after* it → **PERFECT** with a 60 ms allowance; same message with no measured ping → only a block | physics tests | ✅ |
+| A client can't fake a perfect parry: claim of "1 s ago" arriving 100 ms after the hit → block, never perfect; NaN timestamp → treated as arrival | physics tests | ✅ |
+| Client puppet copies snapshots; own fighter sends presses + stick, predicts the swing / parry pose; stale snapshot doesn't cancel it; host's hit-stun does; unconfirmed prediction expires | tests | ✅ |
+| Host waits for the client before round 1; client never advances rounds by itself, follows round start / FIGHT / round end / match end / rematch | tests | ✅ |
+| **Two game processes on one PC** (`tools/run_lan_test.sh 90`): discovery broadcast found the host, join, cosmetics synced both ways (names, robe, weapon), 2750–3290 snapshots, **15 of 15 network parries perfect**, 13 client hits, 2 finishers, rounds, match end, **Rematch** from the client, client quits → host shows "opponent left" and returns to the menu | two headless instances, UDP 7777/7778 on 127.0.0.1 / LAN IP | ✅ 13/13 checks |
+| Ping on the same PC | test log | ~10–14 ms (process frame polling) |
+| Visuals: Host screen (IP, device name, waiting dots), Join screen (list, Refresh, IP field, red error text), client's duel view with both synced names | recorded frames | ✅ |
+
+### Bugs found and fixed
+- Exit leak: `FighterProfile.from_network` named `WeaponCatalog` → script reference loop. Now checks the data folder.
+- Every stray UDP packet on port 7778 printed a JSON error (noisy LAN) → silent parser.
+- `-s` test scripts are compiled before autoloads exist → the LAN test is a small launcher + runtime-loaded driver.
+
+### Not tested / honest limits
+- **No second real device**: PC↔PC over Wi-Fi, PC↔phone and phone↔phone were not tried. Windows Firewall
+  popup / rules not tried. Android broadcast discovery probably needs a multicast lock (Join by IP works around it).
+- Not tested with real packet loss / high ping (only same-PC). Client prediction hides LAN-sized delays; with
+  100+ ms ping the opponent will look a little behind.
+- Hand-play of a LAN duel (feel of prediction / corrections) not done — scripted players only.
+- The "Customize Run Instances" editor path was not clicked through by me.

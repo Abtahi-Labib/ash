@@ -16,6 +16,10 @@ var lock_on_pressed: bool = false
 var finisher_pressed: bool = false
 ## Held buttons.
 var parry_held: bool = false
+## Network only: how many real seconds BEFORE this tick the parry button was
+## really pressed (the press travelled over the network). 0 for local input.
+## The server only trusts this up to the latency allowance (NetTypes).
+var parry_press_age: float = 0.0
 
 
 ## A fresh "no input" object (used for dummies and while input is locked).

@@ -6,10 +6,15 @@
 ##   MATCH_END  - one fighter has 2 round wins: victory screen (Rematch / Menu)
 ## Builds the whole duel: arena, both fighters, camera, combat feedback,
 ## finisher director and HUD. Who controls player 2 depends on GameState.mode.
+## LAN (Milestone 10): the host runs this exactly like offline, with player 2
+## driven over the network; the client's copy only SHOWS the host's fight
+## (NetDuel, scripts/net/net_duel.gd) and its round flow follows the host.
 class_name GameMode
 extends Node3D
 
 enum Phase { INTRO, FIGHTING, ROUND_END, MATCH_END }
+## OFFLINE = vs AI / tests. HOST / CLIENT = LAN game (host is player 1).
+enum NetRole { OFFLINE, HOST, CLIENT }
 
 signal phase_changed(phase: Phase)
 signal round_started(round_number: int)
@@ -45,20 +50,52 @@ var p2_controller_override: FighterController = null
 var p1_controller_override: FighterController = null
 ## Optional: player 2's look / weapon (LAN opponent, tests). null = random AI look.
 var p2_profile_override: FighterProfile = null
+## LAN role. Taken from GameState.mode in _ready unless set before (tests).
+var net_role: NetRole = NetRole.OFFLINE
+var _net_role_set: bool = false
+## Which fighter this device controls (0 offline / host, 1 on a LAN client).
+var local_index: int = 0
+## The NetDuel node in LAN games (typed loosely: NetDuel names GameMode).
+var net: Node = null
+
+
+## Set the LAN role before adding to the tree (tests); otherwise it comes
+## from GameState.mode.
+func set_net_role(role: NetRole) -> void:
+	net_role = role
+	_net_role_set = true
 
 
 func _ready() -> void:
+	if not _net_role_set:
+		net_role = role_for_mode(GameState.mode, SessionManager.is_active())
+	local_index = 1 if net_role == NetRole.CLIENT else 0
+
 	var arena: Node3D = arena_scene.instantiate()
 	add_child(arena)
 	_spawns = [arena.get_node("SpawnP1") as Node3D, arena.get_node("SpawnP2") as Node3D]
 
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	var p2: FighterProfile = p2_profile_override if p2_profile_override != null 		else CustomizationComponent.random_opponent(rng)
-	if GameState.ai_weapon != &"":
-		p2.weapon = GameState.ai_weapon
-	fighters.append(_spawn_fighter(0, SaveManager.get_player_profile()))
+	var p1: FighterProfile = SaveManager.get_player_profile()
+	var p2: FighterProfile = p2_profile_override
+	if net_role != NetRole.OFFLINE:
+		# LAN: the host is player 1, the client player 2 (profiles were swapped on join).
+		if SessionManager.host_profile != null:
+			p1 = SessionManager.host_profile
+		if p2 == null:
+			p2 = SessionManager.client_profile
+	if p2 == null:
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		p2 = CustomizationComponent.random_opponent(rng)
+		if GameState.ai_weapon != &"":
+			p2.weapon = GameState.ai_weapon
+	fighters.append(_spawn_fighter(0, p1))
 	fighters.append(_spawn_fighter(1, p2))
+	if net_role != NetRole.OFFLINE:
+		net = load("res://scripts/net/net_duel.gd").new()
+		net.setup(self, net_role == NetRole.HOST, SessionManager)
+		add_child(net)   # after the fighters: its snapshot sees this tick's result
+		net.attach_fighters()
 	# The arena's clan banners show the player's crest.
 	if arena.has_method(&"set_banner_crest"):
 		arena.set_banner_crest(SaveManager.get_player_profile())
@@ -71,7 +108,7 @@ func _ready() -> void:
 	feedback = CombatFeedback.new()
 	feedback.name = "CombatFeedback"
 	feedback.camera = camera
-	feedback.local_player = fighters[0]
+	feedback.local_player = fighters[local_index]
 	feedback.fx_parent = self
 	add_child(feedback)
 
@@ -79,6 +116,8 @@ func _ready() -> void:
 	finisher_director.name = "FinisherDirector"
 	finisher_director.camera = camera
 	finisher_director.fx_parent = self
+	# LAN client: the host stages the finisher; we only show camera + effects.
+	finisher_director.cosmetic_only = net_role == NetRole.CLIENT
 	add_child(finisher_director)
 
 	for i: int in fighters.size():
@@ -94,14 +133,36 @@ func _ready() -> void:
 		hud.bind(self)
 		victory_screen = VICTORY_SCENE.instantiate()
 		add_child(victory_screen)
-		victory_screen.rematch_pressed.connect(rematch)
+		victory_screen.rematch_pressed.connect(_on_rematch_pressed)
 		victory_screen.menu_pressed.connect(_on_menu_pressed)
 		victory_screen.hide_screen()
 		var pause: PauseMenu = PAUSE_SCENE.instantiate()
+		# LAN: the other player keeps playing, so never freeze the game.
+		pause.can_pause_tree = net_role == NetRole.OFFLINE
 		add_child(pause)
 		pause.blocked = func() -> bool: return phase == Phase.MATCH_END
 
-	start_match()
+	if net != null:
+		net.bind()
+	if net_role == NetRole.OFFLINE:
+		start_match()
+	else:
+		# LAN: the host starts once the client has loaded (NetDuel); the
+		# client waits for the host's "round start" message.
+		for f: Fighter in fighters:
+			f.input_locked = true
+		camera.snap_behind(fighters[local_index])
+
+
+## LAN role for a GameState mode (only if a LAN session is really open).
+static func role_for_mode(m: GameState.Mode, session_active: bool) -> NetRole:
+	if not session_active:
+		return NetRole.OFFLINE
+	if m == GameState.Mode.LAN_HOST:
+		return NetRole.HOST
+	if m == GameState.Mode.LAN_CLIENT:
+		return NetRole.CLIENT
+	return NetRole.OFFLINE
 
 
 func _spawn_fighter(index: int, profile: FighterProfile) -> Fighter:
@@ -117,7 +178,18 @@ func _spawn_fighter(index: int, profile: FighterProfile) -> Fighter:
 
 ## Player 1 = this device's player. Player 2 = the AI at GameState.ai_difficulty
 ## (Easy / Normal / Hard), unless a test or LAN code sets an override.
+## LAN host: player 2 = the network. LAN client: we are player 2 and player 1
+## has no controller (its puppet copies the host).
 func _setup_controllers() -> void:
+	if net_role == NetRole.HOST and p2_controller_override == null:
+		p2_controller_override = net.remote
+	if net_role == NetRole.CLIENT:
+		var own := PlayerController.new()
+		own.name = "PlayerController"
+		own.camera = camera
+		add_child(own)
+		fighters[1].controller = own
+		return
 	if p1_controller_override != null:
 		add_child(p1_controller_override)
 		fighters[0].controller = p1_controller_override
@@ -163,7 +235,7 @@ func _start_round() -> void:
 		f.reset_physics_interpolation()
 		f.input_locked = true
 		f.body.play_bow(tuning.bow_time * 0.8)
-	camera.snap_behind(fighters[0])
+	camera.snap_behind(fighters[local_index])
 	camera.play_intro(tuning.bow_time)
 	_set_phase(Phase.INTRO)
 	_timer = tuning.bow_time
@@ -176,10 +248,14 @@ func _begin_fight() -> void:
 		f.input_locked = false
 	# Duels start locked on; players can release with the lock-on button.
 	fighters[0].lock_on.toggle()
+	if net_role == NetRole.HOST:
+		fighters[1].lock_on.toggle()   # the client's player too (the host decides)
 	_set_phase(Phase.FIGHTING)
 
 
 func _process(delta: float) -> void:
+	if net_role == NetRole.CLIENT:
+		return   # the host drives the round flow (net_* functions below)
 	match phase:
 		Phase.INTRO:
 			_timer -= delta
@@ -192,7 +268,7 @@ func _process(delta: float) -> void:
 
 
 func _on_fighter_died(index: int) -> void:
-	if phase != Phase.FIGHTING:
+	if phase != Phase.FIGHTING or net_role == NetRole.CLIENT:
 		return
 	# Both down on the same tick = draw; the round is replayed, nobody scores.
 	var other: int = 1 - index
@@ -207,17 +283,48 @@ func _on_fighter_died(index: int) -> void:
 func _after_round() -> void:
 	var w: int = match_winner()
 	if w >= 0:
-		_set_phase(Phase.MATCH_END)
-		for f: Fighter in fighters:
-			f.input_locked = true
-		if fighters[w].is_alive():
-			fighters[w].pose_override = Vector3(150, 0, 15)   # sword raised: victory
-			fighters[w].pose_override_sharpness = 6.0
-		if victory_screen != null:
-			victory_screen.show_result(w, GameState.round_wins)
-		match_ended.emit(w)
+		_end_match(w)
 	else:
 		_start_round()
+
+
+func _end_match(w: int) -> void:
+	_set_phase(Phase.MATCH_END)
+	for f: Fighter in fighters:
+		f.input_locked = true
+	if fighters[w].is_alive() and net_role != NetRole.CLIENT:
+		fighters[w].pose_override = Vector3(150, 0, 15)   # sword raised: victory
+		fighters[w].pose_override_sharpness = 6.0
+	if victory_screen != null:
+		# The victory screen speaks from this device's point of view.
+		victory_screen.show_result(0 if w == local_index else 1, GameState.round_wins)
+	match_ended.emit(w)
+
+
+# ------------------------------------------------------------------ LAN client round flow
+# The host sends these through NetDuel; the client never decides them itself.
+
+func net_round_start(n: int, wins: Array[int]) -> void:
+	GameState.round_wins = wins
+	if victory_screen != null:
+		victory_screen.hide_screen()
+	round_number = n - 1
+	_start_round()
+
+
+func net_begin_fight() -> void:
+	_set_phase(Phase.FIGHTING)
+
+
+func net_round_end(winner: int, wins: Array[int]) -> void:
+	GameState.round_wins = wins
+	_set_phase(Phase.ROUND_END)
+	round_ended.emit(winner)
+
+
+func net_match_end(winner: int, wins: Array[int]) -> void:
+	GameState.round_wins = wins
+	_end_match(winner)
 
 
 ## data/ai/ai_difficulty_*.tres for 0 = Easy, 1 = Normal, 2 = Hard.
@@ -244,5 +351,12 @@ func _set_phase(p: Phase) -> void:
 	phase_changed.emit(p)
 
 
+func _on_rematch_pressed() -> void:
+	if net_role == NetRole.CLIENT:
+		net.request_rematch()   # the host restarts the match for both of us
+	else:
+		rematch()
+
+
 func _on_menu_pressed() -> void:
-	Screens.goto(get_tree(), &"goto_menu")
+	Screens.goto(get_tree(), &"goto_menu")   # NetDuel closes a LAN game on exit
