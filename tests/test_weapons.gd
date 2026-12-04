@@ -195,7 +195,10 @@ func test_weapon_swap_at_runtime() -> void:
 	assert_eq(f.weapon.weapon_id, &"spear")
 	assert_almost_eq(f.body.blade_tip.position.z, -1.36, 0.001)
 	assert_null(f.body.get_node_or_null("Torso/SheathHolder/Sheath"), "spear has no sheath")
-	assert_eq(f.body.get_node("Torso/ArmsPivot/Sword").get_child_count(), 3, "markers + one model")
+	var models: Array = f.body.get_node("Torso/ArmsPivot/Sword").get_children().filter(
+		func(c: Node) -> bool: return not c is Marker3D)
+	assert_eq(models.size(), 1, "exactly one weapon model after the swap")
+	assert_not_null(f.body.get_node_or_null("Torso/ArmsPivot/Sword/WristR"), "the hands' IK target survives the swap")
 
 
 func test_every_finisher_for_every_weapon_runs() -> void:

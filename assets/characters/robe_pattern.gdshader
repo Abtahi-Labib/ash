@@ -1,13 +1,16 @@
 // robe_pattern.gdshader
-// Placeholder kimono fabric: base colour with a gold seigaiha (overlapping
-// wave arcs) pattern, drawn in object space so it works on simple shapes.
+// Kimono fabric: base colour with a gold seigaiha (overlapping wave arcs)
+// pattern, drawn in object space so it needs no UVs. Multiplied by the mesh's
+// vertex colour (the Blender robes use it to make the hakama darker).
+// Two-sided: open hems and sleeves show their inside.
 shader_type spatial;
-render_mode diffuse_burley;
+render_mode diffuse_burley, cull_disabled;
 
 uniform vec3 base_color : source_color = vec3(0.62, 0.08, 0.07);
 uniform vec3 pattern_color : source_color = vec3(0.9, 0.65, 0.3);
 uniform float scale = 9.0;
 uniform float flash = 0.0;   // white hit flash (0..1), set by the body script
+uniform float rim_strength = 0.25;
 
 varying vec3 obj_pos;
 
@@ -27,7 +30,9 @@ void fragment() {
 	float rings = abs(fract(r * 3.0) - 0.5);
 	float arc = smoothstep(0.1, 0.03, rings) * step(r, 0.95);
 	vec3 col = mix(base_color, pattern_color, arc * 0.55);
-	ALBEDO = col;
+	ALBEDO = col * COLOR.rgb;
 	ROUGHNESS = 0.8;
+	RIM = rim_strength;
+	RIM_TINT = 0.3;
 	EMISSION = vec3(flash) * 0.6;
 }

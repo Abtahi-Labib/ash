@@ -224,19 +224,34 @@ get the default look back, or `settings.cfg` to reset settings.
 **Change the menu look:** double-click `assets/ui/ash_theme.tres` (colours, button styles, font size).
 To add a proper calligraphic font: put a `.ttf` in `assets/fonts/`, open the theme, set **Default Font**.
 
-## E9. Download the Quaternius characters (real bodies + animations)
+## E9. The samurai characters (made in Blender)
 
-The fighters are still placeholder shapes. These free packs (licence **CC0** — free for any use, also commercial)
-give real bodies and animations:
+The fighters are real skinned characters built entirely by a Blender script (no downloads):
+one skeleton, Body A / Body B, three robes, five hairstyles, the kasa and the oni mask, and
+12 animation clips (idle stance, walk forward / back / left / right, run, dodge, hit, kneel,
+death, bow, victory). In the game the arms hold the sword with IK, and sleeves, coat and
+ponytail swing (spring bones).
 
-1. Open **quaternius.com** in your browser.
-2. Find **Universal Base Characters** → click **Download** → choose the **free** version. If it opens **itch.io**:
-   click **Download** → **"No thanks, just take me to the downloads"** → download the zip.
-3. Do the same for **Universal Animation Library** (free "Standard" version).
-4. Create the folder `D:\ash\assets\characters\quaternius` and **unzip both zips into it**
-   (keep their folder names; it's fine if they contain FBX, glTF/GLB and Blend files).
-5. Tell Claude "Quaternius done". Claude will import them, check what the free versions contain,
-   and replace the placeholder fighters (robes, hats, crests and weapons stay).
+**Look at them in Blender:**
+1. Open Blender (`D:\blender.exe`).
+2. **File** → **Open…** → `D:\ash\assets\characters\source\samurai.blend`.
+3. Every part is in the scene at once (both bodies, all robes and hair overlap) — in the
+   **Outliner** (top right) click the eye icons to hide parts.
+4. To play a clip: click the skeleton **SamuraiRig**, switch the bottom area to **Dope Sheet** →
+   **Action Editor**, pick a clip (idle, walk_f, death...) and press **Space**.
+   (This file is only for looking / experimenting. The game uses `assets/characters/samurai.glb`.)
+
+**Change the characters:** edit `tools/blender/build_character.py` (shapes, robes, hair) or
+`tools/blender/anim_clips.py` (animations), then rebuild:
+```powershell
+cd D:\ash
+D:\blender.exe --background --factory-startup --python tools/blender/build_character.py -- assets/characters
+```
+Then open the Godot editor. If the change doesn't show: close Godot, delete the files
+`D:\ash\.godot\imported\samurai.glb-*`, open Godot again (it re-imports the model).
+
+**Back to the old shape bodies** (for comparison): open `scenes/fighters/fighter.tscn`, click **Body**,
+untick **Use Skinned Model** in the Inspector.
 
 ## E10. Local multiplayer (LAN) — Milestone 10
 

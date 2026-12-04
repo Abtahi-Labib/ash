@@ -336,3 +336,23 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
   vibration, the Back button and the three-finger tap are untested on hardware. PC numbers above are not phone numbers.
 - The Auto benchmark has not run on a phone; on this PC the saved setting is High (manual), so it didn't run here.
 - LightmapGI baking for the arena was not tried (Low uses no real-time environment shadows instead).
+
+## Characters made in Blender (2026-12-04, between Milestones 11 and 12)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| Blender build of skeleton, 2 bodies, 3 robes, 5 hair, kasa, mask, 12 clips → `samurai.glb` (+ `.blend`) | `build_character.py` headless | ✅ |
+| Import: 27 bones, 18 meshes, 12 clips, vertex colours | Godot inspection scripts | ✅ after fixing the colour export |
+| All tests | GUT | ✅ 202/202 (8 new in `test_character.gd`) |
+| Clips, loop flags, blend-space maths, states (loco / kneel / death / bow), IK + sway set up, bowing moves the sword, ≤ 20k triangles and ≤ 3 materials per look (heaviest 4.6k), shape fallback still works | tests | ✅ |
+| Combat unchanged with the new body: parry-feel test (0–200 ms perfect), reach, hit detection, AI, LAN | existing tests + LAN two-process test 13/13 | ✅ |
+| Visuals: duel AI vs AI (guard, overhead, strikes — hands on the handle), bow, kneel, death fall, face, collar + crests (chest and back), customise preview | recorded frames | ✅ after fixes (white hair/obi, eyes inside head, blotchy collar, hidden crest, wrist targets deleted on weapon swap) |
+| Performance on this PC, 1280×720 AI vs AI | `perf_probe` | Low + touch: 282 FPS, 122 draw calls, 35k tris. High: 127 FPS (1% low 71), 219 draw calls, 98k tris. (Before: 383 / 167 FPS with shape bodies — skinning, IK, sway and animation cost CPU.) |
+
+### Not tested / honest limits
+- Animations are keyed by code: they read clearly but are stiffer than motion capture; the walk feet slide a little
+  when speed and clip don't match exactly.
+- Hands are simple mitts and their rotation isn't aligned to the handle yet.
+- Cloth sway was not checked frame by frame (only that it is set up and nothing explodes).
+- Not seen on a phone.

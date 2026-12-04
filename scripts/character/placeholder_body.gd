@@ -1,9 +1,11 @@
 ## placeholder_body.gd
-## Temporary samurai body made of simple shapes (capsules, boxes, cones),
-## built in code so it needs no art files. Replaced by real skinned meshes
-## later (docs/ASSETS_NEEDED.md). It is dressed from a FighterProfile
-## (body type, hair, robe + colour, hat / mask, clan crest, weapon colours)
-## and plays a tiny procedural "animation": walk bob, lean, breathing.
+## A fighter's visible body. By default it shows the skinned samurai made in
+## Blender (SamuraiModel: skeleton, clothes, animation clips, arm IK, cloth
+## sway). With `use_skinned_model = false` it falls back to the original
+## shape-built placeholder (capsules, boxes, cones) with a tiny procedural
+## "animation" (walk bob, lean, breathing). Either way it is dressed from a
+## FighterProfile (body type, hair, robe + colour, hat / mask, clan crest,
+## weapon colours).
 ##
 ## Parts used by combat (built once, never rebuilt — the combat code keeps
 ## references to them):
@@ -21,6 +23,8 @@ const ROBE_SHADER: Shader = preload("res://assets/characters/robe_pattern.gdshad
 
 @export var skin_color: Color = Color(0.86, 0.68, 0.55)
 @export var hair_color: Color = Color(0.05, 0.04, 0.04)
+## Use the Blender samurai (true) or the old shape placeholder (false).
+@export var use_skinned_model: bool = true
 
 ## Node the sword arms hang from (chest height).
 var arms_pivot: Node3D
@@ -54,6 +58,9 @@ var _arms_rest: Vector3 = Vector3.ZERO
 var _bow_left: float = 0.0  # seconds of bowing left
 var _bow_total: float = 0.0
 var _weapon: WeaponData = null
+## The skinned samurai (null when use_skinned_model is off).
+var model: SamuraiModel = null
+var _limbs: Node3D   # placeholder arms + fist (hidden when the skinned model is used)
 
 
 ## Old preset names (still used by tests and the training scene).
@@ -73,6 +80,9 @@ func _process(delta: float) -> void:
 		return
 	var anim_speed: float = _fighter.style.placeholder_anim_speed
 	var dt: float = delta * _fighter.local_time_scale * anim_speed
+	if model != null:
+		_process_model(delta, dt)
+		return
 	var vel: Vector3 = _fighter.get_move_velocity()
 	var speed: float = vel.length()
 	var move_amount: float = clampf(speed / 4.0, 0.0, 1.0)
@@ -118,6 +128,22 @@ func _process(delta: float) -> void:
 	rotation.x = smoothstep(0.0, 1.0, _fall) * 1.45
 
 
+## Skinned samurai: the clips do the walking, bowing, kneeling and falling;
+## here only the small extras (lean into movement, recoil, dodge lean, flash).
+func _process_model(delta: float, dt: float) -> void:
+	var local_vel: Vector3 = _fighter.global_transform.basis.inverse() * _fighter.get_move_velocity()
+	var target_lean := Vector2(local_vel.z * 0.03, -local_vel.x * 0.03)
+	_lean = _lean.lerp(target_lean, clampf(dt * 10.0, 0.0, 1.0))
+	_recoil = move_toward(_recoil, 0.0, dt * 4.0)
+	_dodge = move_toward(_dodge, 0.0, dt * 3.0)
+	var dodge_lean := Vector2(_dodge_dir_local.z, -_dodge_dir_local.x) * _dodge * 0.3
+	model.torso_follow.extra_lean = Vector3(_lean.x + dodge_lean.x + _recoil * 0.25, 0.0, _lean.y + dodge_lean.y)
+	model.tick(dt, local_vel, _fighter.state)
+	if _flash > 0.0:
+		_flash = move_toward(_flash, 0.0, delta * 6.0)
+		model.flash = _flash
+
+
 # ------------------------------------------------------------------ combat-facing API
 
 ## Rotate the sword arms (radians). Called every physics tick by CombatComponent.
@@ -143,12 +169,31 @@ func set_arms_thrust(amount: float) -> void:
 func play_bow(duration: float) -> void:
 	_bow_total = maxf(duration, 0.01)
 	_bow_left = _bow_total
+	if model != null:
+		model.play_bow(duration)
+
+
+## Winner's pose at the end of a match (skinned model only).
+func play_victory() -> void:
+	if model != null:
+		model.play_victory(true)
+
+
+## New round: stand up, no leftover bow / victory / fall.
+func reset_pose() -> void:
+	_fall = 0.0
+	_bow_left = 0.0
+	rotation.x = 0.0
+	if model != null:
+		model.reset_pose()
 
 
 ## Duck and lean into a dodge. world_dir = dash direction.
 func play_dodge(world_dir: Vector3) -> void:
 	_dodge = 1.0
 	_dodge_dir_local = _fighter.global_transform.basis.inverse() * world_dir
+	if model != null:
+		model.play_dodge()
 
 
 ## Red glowing blade = unparryable attack coming (dodge it!).
@@ -162,6 +207,8 @@ func set_telegraph(on: bool) -> void:
 func play_hit_reaction(strength: float = 1.0) -> void:
 	_flash = maxf(_flash, strength)
 	_recoil = maxf(_recoil, strength)
+	if model != null and strength >= 0.6:
+		model.play_hit()
 
 
 # ------------------------------------------------------------------ building (once)
@@ -188,6 +235,12 @@ func _build() -> void:
 	_torso.add_child(_sheath_holder)
 
 	_build_arms_and_sword(skin, _robe_mat)
+	if use_skinned_model:
+		_limbs.visible = false
+		model = SamuraiModel.new()
+		model.name = "Model"
+		add_child(model)
+		model.setup(_torso, arms_pivot, _sword, skin_color)
 	_build_blob_shadow()
 	apply_loadout(loadout)
 
@@ -220,12 +273,15 @@ func _build_arms_and_sword(skin: StandardMaterial3D, sleeve: StandardMaterial3D)
 
 	# Positions below are relative to the pivot (chest).
 	var hands := Vector3(0.07, -0.34, -0.5)     # both hands on the hilt, guard stance
-	_limb(arms_pivot, Vector3(0.27, 0.02, 0), hands, 0.065, sleeve)
-	_limb(arms_pivot, Vector3(-0.27, 0.02, 0), hands + Vector3(-0.02, 0.0, 0.08), 0.065, sleeve)
+	_limbs = Node3D.new()
+	_limbs.name = "Limbs"
+	arms_pivot.add_child(_limbs)
+	_limb(_limbs, Vector3(0.27, 0.02, 0), hands, 0.065, sleeve)
+	_limb(_limbs, Vector3(-0.27, 0.02, 0), hands + Vector3(-0.02, 0.0, 0.08), 0.065, sleeve)
 	var fist := SphereMesh.new()
 	fist.radius = 0.055
 	fist.height = 0.11
-	_add_mesh(arms_pivot, fist, skin, hands)
+	_add_mesh(_limbs, fist, skin, hands)
 
 	# Weapon: grip at the hands, blade pointing forward (-Z). The model and the
 	# hit markers come from the fighter's WeaponData (see set_weapon()).
@@ -257,6 +313,12 @@ func apply_loadout(p: FighterProfile) -> void:
 	_materials = _materials.filter(func(m: StandardMaterial3D) -> bool: return m == _robe_mat)
 	_robe_mat.albedo_color = p.robe_color
 	_pattern_mat = null
+	if model != null:
+		var crest_part: CosmeticPart = _catalog().find(CosmeticPart.Slot.CREST, p.crest)
+		model.dress(p, crest_part.texture if crest_part != null else null, ROBE_SHADER)
+		if _weapon != null:
+			set_weapon(_weapon)
+		return
 
 	var b: bool = p.body == &"body_b"     # feminine build: narrower, slightly smaller
 	var skin := _mat(skin_color)
@@ -405,7 +467,7 @@ func set_weapon(weapon: WeaponData) -> void:
 	# Take old parts out of the scene NOW (not just at the end of the frame):
 	# their materials are about to be released.
 	for c: Node in _sword.get_children():
-		if c != blade_base and c != blade_tip:
+		if not c is Marker3D:   # keep the blade markers and the IK wrist targets
 			MaterialSwap.clear(c)
 			_sword.remove_child(c)
 			c.queue_free()

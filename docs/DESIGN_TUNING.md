@@ -188,6 +188,19 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
 - UI look: `assets/ui/ash_theme.tres` (made by `tools/build_ui_theme.gd`).
 - Default looks (P1 black torn robe, P2 red kimono + kasa) are in `scripts/character/fighter_profile.gd`.
 
+## Samurai characters (Blender model)
+- Shapes and clothes: `tools/blender/build_character.py`; animation clips: `tools/blender/anim_clips.py`
+  (each clip is a small function — angles in degrees). Rebuild with Blender (MANUAL_STEPS E9).
+- `scripts/character/samurai_model.gd`:
+  - `WALK_SPEED` 1.88, `SIDE_SPEED` 1.0, `RUN_SPEED` 3.57 m/s: how fast each clip walks at play speed 1.
+    The game speeds the clip up / down to match the real movement (feet slide less).
+  - Wrist targets on the handle (`WristR` / `WristL`) and elbow hints (`ElbowHintR/L`): where the hands
+    hold the sword and which way the elbows point.
+  - Cloth sway table (`chains`): stiffness (higher = stiffer, swings less), drag (higher = settles faster),
+    gravity (how much it hangs) for sleeves, coat panels and ponytail.
+- `scripts/character/torso_follow_modifier.gd`: `twist` 0.45 = how much the shoulders turn with sword swings.
+- Combat is unchanged: the sword is still swung by the attack data; the body follows it.
+
 ## Phones and touch (Milestone 11)
 - In the game's **Settings** screen (saved per device): touch controls Auto / On / Off, button size (0.7–1.4),
   opacity, camera drag speed, button positions (layout editor), battery saver, 3D resolution, frame-rate cap.

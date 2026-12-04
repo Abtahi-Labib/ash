@@ -167,3 +167,14 @@
 - `QualityBenchmark`: Auto quality measures ~4 s at the first menu and stores Low / Medium / High.
 - `export_presets.cfg`: Windows Desktop + Android (arm64-v8a, LAN permissions, immersive). `perf_probe` can include
   the touch layer. 23 new tests (194 total).
+
+## 2026-12-04 — Samurai characters made in Blender
+- `tools/blender/build_character.py` + `anim_clips.py`: skeleton, Body A / B, 3 robes (kimono top, hakama, obi,
+  crossed collar), 5 hairstyles, kasa, oni mask, 12 clips (idle, walk ×4, run, dodge, hit, kneel, death, bow,
+  victory) with feet planted automatically; exports `assets/characters/samurai.glb` and `source/samurai.blend`.
+- `SamuraiModel`: dresses the model from the profile (robe colour, red wave pattern, chest + back crests),
+  AnimationTree (speed-matched footwork blend space, state machine, hit / dodge one-shots) on each fighter's own
+  clock, two-bone arm IK on the sword handle, spring-bone sway for sleeves / coat / ponytail.
+- `TorsoFollowModifier`: the sword follows the animated chest; shoulders twist into swings; lean into movement.
+- `PlaceholderBody` uses the model by default (`use_skinned_model`), shape body kept as fallback. Victory pose at
+  match end. 8 new tests (202 total). `tools/contact_sheet.gd` for checking renders.

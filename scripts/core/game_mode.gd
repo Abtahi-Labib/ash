@@ -299,6 +299,8 @@ func _end_match(w: int) -> void:
 	if fighters[w].is_alive() and net_role != NetRole.CLIENT:
 		fighters[w].pose_override = Vector3(150, 0, 15)   # sword raised: victory
 		fighters[w].pose_override_sharpness = 6.0
+	if fighters[w].is_alive():
+		fighters[w].body.play_victory()
 	if victory_screen != null:
 		# The victory screen speaks from this device's point of view.
 		victory_screen.show_result(0 if w == local_index else 1, GameState.round_wins)

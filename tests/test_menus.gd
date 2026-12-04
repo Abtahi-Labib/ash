@@ -156,16 +156,20 @@ func test_profile_dresses_the_fighter() -> void:
 	await wait_frames(2)
 	assert_eq(f.style.style_id, &"kage", "Body B fights as Kage")
 	assert_eq(f.weapon.weapon_id, &"sword")
-	var upper: Node = f.body.get_node("Torso/LookUpper")
-	var plain: int = _count_meshes(upper)
+	var model: SamuraiModel = f.body.model
+	assert_not_null(model, "the Blender samurai is used")
+	assert_eq(model.visible_parts(), ["Body_B", "Hair_topknot", "Hakama_robe_black_torn",
+		"Obi_robe_black_torn", "Top_robe_black_torn"] as Array[String], "body B in the black torn robe")
 	# Change the look while in the scene (customise screen / LAN sync).
 	var q := p.duplicate()
 	q.headwear = &"mask"
 	q.hair = &"long_tail"
+	q.robe = &"robe_red_patterned"
 	q.weapon = &"spear"
 	f.apply_profile(q)
 	await wait_frames(2)
-	assert_gt(_count_meshes(upper), plain, "mask + long tail add parts")
+	assert_eq(model.visible_parts(), ["Body_B", "Hair_long_tail", "Hakama_robe_red_patterned", "Hat_mask",
+		"Obi_robe_red_patterned", "Top_robe_red_patterned"] as Array[String], "mask, long tail, red robe")
 	assert_eq(f.weapon.weapon_id, &"spear")
 	assert_almost_eq(f.body.blade_tip.position.z, -1.36, 0.001, "markers follow the new weapon")
 

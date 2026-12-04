@@ -302,6 +302,7 @@ func set_weapon(w: WeaponData) -> void:
 ## Back to full health and idle (round start / training reset).
 func revive() -> void:
 	combat.interrupt()
+	body.reset_pose()
 	vitals.reset()
 	_stun_left = 0.0
 	_move_velocity = Vector3.ZERO

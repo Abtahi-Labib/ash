@@ -9,13 +9,13 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 ## Characters and animation (Milestones 2–5, 8, 9)
 | Need | Suggested free source | License | Status |
 |---|---|---|---|
-| Humanoid base characters, Body A (masculine) and Body B (feminine), one shared skeleton | Quaternius "Universal Base Characters" | CC0 | ⬜ |
-| Locomotion + sword animations (idle, walk, run, strafe, attacks, parry, block, dodge, hit, death) | Quaternius "Universal Animation Library" or Mixamo (free Adobe account) | CC0 / Mixamo license | ⬜ |
+| Humanoid base characters, Body A (masculine) and Body B (feminine), one shared skeleton | made in Blender by `tools/blender/build_character.py` (stylised, ~4.5k triangles per look) | own | 🟨 stylised, made by code |
+| Locomotion + sword animations (idle, walk, run, strafe, attacks, parry, block, dodge, hit, death) | 12 clips keyed by code in `tools/blender/anim_clips.py`; arm swings come from the combat code + IK. Motion-captured clips (Mixamo) would look more natural | own / Mixamo license | 🟨 keyed by code |
 | Separate "Kage" (agile) style animation set | Mixamo sword packs | Mixamo license | ⬜ |
 | Finisher animation pairs (attacker + victim), 2 per weapon — katana needs `finisher_katana_iaido`, `finisher_katana_judgement` | Mixamo / custom | — | 🟨 procedural arm poses |
-| Bow (round start) and victory pose animations | Mixamo | Mixamo license | 🟨 procedural |
+| Bow (round start) and victory pose animations | `anim_clips.py` (bow, victory) | own | 🟨 keyed by code |
 | Katana, sword, spear meshes (+ sheaths) | Quaternius / Kenney / Poly Pizza, or improve `tools/blender/build_weapons.py` | CC0 / CC-BY | 🟨 generated low-poly models (`assets/weapons/models/`) |
-| Robes, hair (4+), hats (kasa, mask), clan crests (4+) | custom or CC0 packs | — | ⬜ |
+| Robes, hair (4+), hats (kasa, mask), clan crests (4+) | `build_character.py` (3 robes, 5 hair, kasa, oni mask); crests are textures | own | 🟨 made by code |
 
 ## Arena (Milestone 7)
 | Need | Suggested free source | License | Status |
@@ -38,5 +38,5 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 | Need | Suggested free source | License | Status |
 |---|---|---|---|
 | Calligraphic Japanese-feel font (Latin) | Google Fonts (e.g. "Yuji Syuku", "Shippori Mincho") — put the .ttf in `assets/fonts/` and set it as the theme's Default Font | OFL | ⬜ (Godot's default font for now) |
-| Customisation parts as real meshes: 5 hair styles, 3 robes (black torn, red patterned, traveller), kasa, oni mask, Body A / B — all on the shared skeleton | Quaternius base characters + custom | CC0 | 🟨 procedural shapes (`placeholder_body.gd`) |
+| Customisation parts as real meshes: 5 hair styles, 3 robes (black torn, red patterned, traveller), kasa, oni mask, Body A / B — all on the shared skeleton | `assets/characters/samurai.glb` (Blender script) | own | 🟨 stylised, made by code |
 | Touch control icons | Kenney "Input Prompts" | CC0 | ⬜ |
