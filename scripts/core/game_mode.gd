@@ -141,6 +141,10 @@ func _ready() -> void:
 		pause.can_pause_tree = net_role == NetRole.OFFLINE
 		add_child(pause)
 		pause.blocked = func() -> bool: return phase == Phase.MATCH_END
+		# Phones: on-screen stick and buttons (hidden on the victory screen).
+		var touch: TouchControls = TouchControls.attach(self, fighters[local_index], camera, pause)
+		if touch != null:
+			touch.hidden_when = func() -> bool: return pause.visible or phase == Phase.MATCH_END
 
 	if net != null:
 		net.bind()

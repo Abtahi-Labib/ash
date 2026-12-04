@@ -3,7 +3,8 @@
 ## into a FighterInput for the local player. Movement is relative to the
 ## camera, so "forward" always means "into the screen".
 ## Also captures the mouse while playing (the pause menu frees it; clicking
-## the game window captures it again).
+## the game window captures it again). On phones the on-screen TouchControls
+## add their stick and buttons to the same input.
 class_name PlayerController
 extends FighterController
 
@@ -30,6 +31,9 @@ func gather_input(fighter: Fighter) -> FighterInput:
 	input.dodge_pressed = Input.is_action_just_pressed("dodge")
 	input.lock_on_pressed = Input.is_action_just_pressed("lock_on")
 	input.finisher_pressed = Input.is_action_just_pressed("finisher")
+	var touch: TouchControls = get_tree().get_first_node_in_group(TouchControls.GROUP) as TouchControls
+	if touch != null:
+		touch.fill_input(input, movement_yaw(fighter, camera))
 	return input
 
 
@@ -77,4 +81,4 @@ func _capture_mouse() -> void:
 
 
 func _uses_mouse_capture() -> bool:
-	return DisplayServer.get_name() != "headless" and not OS.has_feature("mobile")
+	return DisplayServer.get_name() != "headless" and not OS.has_feature("mobile") 		and not Settings.touch_controls_enabled()

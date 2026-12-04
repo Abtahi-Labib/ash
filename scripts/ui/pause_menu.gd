@@ -39,6 +39,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Touch pause button: open unless blocked (victory screen ...).
+func open_if_allowed() -> void:
+	if not visible and not (blocked.is_valid() and blocked.call()):
+		open()
+
+
 func open() -> void:
 	visible = true
 	_box.visible = true
@@ -51,7 +57,7 @@ func open() -> void:
 func resume() -> void:
 	visible = false
 	get_tree().paused = false
-	if DisplayServer.get_name() != "headless" and not OS.has_feature("mobile"):
+	if DisplayServer.get_name() != "headless" and not OS.has_feature("mobile") 			and not Settings.touch_controls_enabled():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

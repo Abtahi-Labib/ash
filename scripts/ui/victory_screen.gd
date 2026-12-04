@@ -34,6 +34,6 @@ func hide_screen() -> void:
 
 func _on_rematch() -> void:
 	hide_screen()
-	if DisplayServer.get_name() != "headless" and not OS.has_feature("mobile"):
+	if DisplayServer.get_name() != "headless" and not OS.has_feature("mobile") 			and not Settings.touch_controls_enabled():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	rematch_pressed.emit()

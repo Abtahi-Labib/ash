@@ -155,3 +155,15 @@
   Multiplayer buttons enabled, "Opponent left" → menu with a note, Rematch over the network, no pause freeze in
   LAN, ping in the F3 overlay, finisher cinematic shown on the client.
 - `tools/lan_test.gd` + `tools/run_lan_test.sh`: two-process LAN test. 22 new unit tests (171 total).
+
+## 2026-12-04 — Milestone 11: Android (touch controls, Low path, export setup)
+- `TouchControls`: floating left stick, PARRY (tap / hold block), ATTACK (tap light / hold heavy), DODGE, LOCK,
+  contextual FINISH, pause button, right-side camera drag, safe-area aware, size / opacity / drag-to-place layout
+  editor (Settings). Used in duels and Training (plus Dummy mode / Weapon buttons).
+- Phone glue: Back button acts like Esc (pause / back, quits only from the main menu), three-finger tap opens the
+  debug overlay, keyboard help hidden on touch.
+- Settings: touch mode (Auto / On / Off), touch size / opacity / camera speed / layout, battery saver (Low + 30 FPS),
+  3D resolution (render scale; phones start at 75 % and 30 FPS), Medium renders 3D at 85 %.
+- `QualityBenchmark`: Auto quality measures ~4 s at the first menu and stores Low / Medium / High.
+- `export_presets.cfg`: Windows Desktop + Android (arm64-v8a, LAN permissions, immersive). `perf_probe` can include
+  the touch layer. 23 new tests (194 total).

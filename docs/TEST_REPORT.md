@@ -302,3 +302,37 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
   100+ ms ping the opponent will look a little behind.
 - Hand-play of a LAN duel (feel of prediction / corrections) not done — scripted players only.
 - The "Customize Run Instances" editor path was not clicked through by me.
+
+## Milestone 11 — Android: touch controls, Low path, export (2026-12-04)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| All screens start and exit with zero errors / leaks | headless runs | ✅ |
+| All tests | GUT, `res://tests` | ✅ 194/194 tests, 883 asserts (23 new in `test_mobile.gd`) |
+| Stick: dead zone, full tilt, thumb up = forward; stick + button at the same time | tests (simulated touches) | ✅ |
+| Attack tap = light; hold 0.25 s = heavy while still held, no extra light on release | tests | ✅ |
+| Parry tap = parry, hold = block, release ends block; dodge, lock, pause buttons | tests | ✅ |
+| FINISH only shown when a finisher is possible; right-side drag turns the camera, isn't movement | tests | ✅ |
+| Buttons on screen, not overlapping, PARRY the biggest; hidden controls release a held block | tests | ✅ |
+| Layout editor drags a button and stores the offset; editing never presses buttons | test | ✅ |
+| PlayerController receives touch presses; touch controls only added when the setting says so | tests | ✅ |
+| Battery saver = Low + 30 FPS; Auto uses the benchmark result; render scale applied; new settings save/load | tests | ✅ |
+| Auto-quality rule (PC 50+ FPS High, 30+ Medium, else Low; phones Low, slow phones 60 % 3D) | test | ✅ |
+| Export presets: Windows + Android (arm64-v8a, 4 LAN permissions), ETC2/ASTC import on, back key doesn't quit | test | ✅ |
+| LAN two-instance test still passes | `tools/run_lan_test.sh 50` | ✅ 13/13 |
+| Visuals: touch controls in a duel at phone shape (1300×600) incl. stick + held parry, Training with touch buttons, layout editor | recorded frames | ✅ |
+| Performance on this PC (AMD iGPU, 1280×720, AI vs AI) | `tools/perf_probe.gd` | Low: 353 FPS, **109 draw calls** (max 113), 77k triangles, 300 petals. Low + touch controls: 125 draw calls (max 138). High: 167 FPS, 252 draw calls, 207k triangles, 1500 petals |
+
+### Bugs found and fixed
+- Hold-to-heavy used the wall clock while the game uses frame time → now counts frame time.
+- Recording frames ignores `--resolution`; phone-shaped captures need a temporary `override.cfg` (tooling only).
+
+### Not done / blocked / honest limits
+- **Exports not produced:** export templates, JDK 17 and the Android SDK are not installed on this PC. Both presets
+  load correctly; `--export-release "Windows Desktop"` and `--export-debug "Android"` stop with "No export template
+  found" (and "Java SDK path required" for Android). Steps for the developer are in MANUAL_STEPS E11.
+- **No real phone tested:** 30 FPS on a mid-range phone, touch comfort, safe-area handling on a notched phone,
+  vibration, the Back button and the three-finger tap are untested on hardware. PC numbers above are not phone numbers.
+- The Auto benchmark has not run on a phone; on this PC the saved setting is High (manual), so it didn't run here.
+- LightmapGI baking for the arena was not tried (Low uses no real-time environment shadows instead).

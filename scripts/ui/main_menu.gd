@@ -50,6 +50,9 @@ func _ready() -> void:
 	$UI/Fighter.text = "Your fighter: %s  ·  %s  ·  %s" % [p.display_name,
 		String(p.resolved_style_id()).capitalize(), WeaponCatalog.load_weapon(p.weapon).display_name]
 	_show(_main)
+	# First launch with "Auto" quality: measure this device for a few seconds.
+	if Settings.needs_benchmark() and QualityBenchmark.can_measure():
+		add_child(QualityBenchmark.new())
 	# Coming back from a LAN game: make sure it is closed, and say why we're here.
 	SessionManager.leave_game()
 	if SessionManager.menu_notice != "":
@@ -57,6 +60,18 @@ func _ready() -> void:
 		_lan_note.modulate = Color(1.0, 0.6, 0.5)
 		SessionManager.menu_notice = ""
 		_show(_lan_box)
+
+
+## Esc / phone back: from a sub-menu back to the main buttons. On a phone,
+## back on the main buttons closes the game.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel") or _settings.visible or _lobby.visible:
+		return
+	if not _main.visible:
+		_show(_main)
+		get_viewport().set_input_as_handled()
+	elif OS.has_feature("mobile"):
+		get_tree().quit()
 
 
 func _process(delta: float) -> void:

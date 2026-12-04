@@ -188,6 +188,17 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
 - UI look: `assets/ui/ash_theme.tres` (made by `tools/build_ui_theme.gd`).
 - Default looks (P1 black torn robe, P2 red kimono + kasa) are in `scripts/character/fighter_profile.gd`.
 
+## Phones and touch (Milestone 11)
+- In the game's **Settings** screen (saved per device): touch controls Auto / On / Off, button size (0.7–1.4),
+  opacity, camera drag speed, button positions (layout editor), battery saver, 3D resolution, frame-rate cap.
+- `scripts/ui/touch_controls.gd`: `HEAVY_HOLD_TIME` (0.25 s hold = heavy), `STICK_RADIUS` (95 px), `STICK_DEADZONE`
+  (0.12), `STICK_AREA` (left 42 % of the screen starts the stick), and the `BUTTONS` table (default position and
+  size of every button). The input buffer (0.15 s) is in `combat_tuning.tres` as before.
+- `scripts/core/quality_benchmark.gd`: the Auto rule — PC 50+ FPS → High, 30+ → Medium, lower → Low;
+  phones → Low (below 26 FPS also 60 % 3D resolution).
+- Budgets to keep on Low (CLAUDE.md 11): ≤ 150 draw calls, ≤ 300k triangles, 250–350 petals. Check with F3 /
+  three-finger tap, or `tools/perf_probe.gd -- quality=low touch=1`.
+
 ## Network (Milestone 10) — fixed in code on purpose
 These must be identical on both devices, so they are constants, not Inspector values:
 - `scripts/net/net_types.gd`: game port **7777** (UDP), discovery port **7778** (UDP),

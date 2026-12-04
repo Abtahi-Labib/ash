@@ -77,7 +77,11 @@ func _ready() -> void:
 		player.controller = pc
 
 	add_child(DebugOverlay.new())
-	add_child(preload("res://scenes/ui/pause_menu.tscn").instantiate())
+	var pause: PauseMenu = preload("res://scenes/ui/pause_menu.tscn").instantiate()
+	add_child(pause)
+	if TouchControls.attach(self, player, camera, pause) != null:
+		_add_training_touch_buttons()
+		$UI/Help.visible = false   # keyboard help means nothing on a phone
 	feedback = CombatFeedback.new()
 	feedback.name = "CombatFeedback"
 	feedback.camera = camera
@@ -119,12 +123,40 @@ func _spawn_fighter(index: int, look: StringName, spawn: Node3D, weapon_id: Stri
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("training_cycle_dummy"):
-		dummy_controller.cycle_mode()
-		_last_event = "Dummy: " + TrainingDummyController.MODE_NAMES[dummy_controller.mode]
+		_cycle_dummy()
 	elif event.is_action_pressed("training_cycle_weapon"):
-		# Training only: try weapons without changing your saved profile.
-		player.set_weapon(WeaponCatalog.load_weapon(WeaponCatalog.next_id(player.weapon.weapon_id)))
-		_last_event = "Your weapon: " + player.weapon.display_name
+		_cycle_weapon()
+
+
+func _cycle_dummy() -> void:
+	dummy_controller.cycle_mode()
+	_last_event = "Dummy: " + TrainingDummyController.MODE_NAMES[dummy_controller.mode]
+
+
+## Training only: try weapons without changing your saved profile.
+func _cycle_weapon() -> void:
+	player.set_weapon(WeaponCatalog.load_weapon(WeaponCatalog.next_id(player.weapon.weapon_id)))
+	_last_event = "Your weapon: " + player.weapon.display_name
+
+
+## Phones have no T / G keys: two small buttons at the top right instead.
+func _add_training_touch_buttons() -> void:
+	var box := HBoxContainer.new()
+	box.name = "TrainingButtons"
+	box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	box.offset_left = -340.0
+	box.offset_right = -20.0
+	box.offset_top = 16.0
+	box.add_theme_constant_override("separation", 10)
+	for pair: Array in [["Dummy mode", _cycle_dummy], ["Weapon", _cycle_weapon]]:
+		var b := Button.new()
+		b.text = pair[0]
+		b.custom_minimum_size = Vector2(150, 56)
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(pair[1])
+		box.add_child(b)
+	$UI.add_child(box)
 
 
 func _on_took_hit(attacker: Fighter, attack: AttackData, damage: float, victim: Fighter) -> void:

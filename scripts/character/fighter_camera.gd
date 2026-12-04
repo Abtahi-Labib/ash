@@ -75,6 +75,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_clamp_pitch()
 
 
+## Touch: a finger dragged `relative` pixels on free screen space.
+func add_touch_look(relative: Vector2) -> void:
+	if _is_locked():
+		return
+	var invert: float = -1.0 if Settings.invert_y else 1.0
+	_yaw -= relative.x * Settings.touch_look_sensitivity
+	_pitch -= relative.y * Settings.touch_look_sensitivity * invert
+	_clamp_pitch()
+
+
 func _process(delta: float) -> void:
 	if fighter == null or not is_instance_valid(fighter):
 		return

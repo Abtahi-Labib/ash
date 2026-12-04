@@ -2,11 +2,13 @@
 ## Press F3 (debug_overlay action) to show performance numbers:
 ## FPS, draw calls, triangles on screen, petal count + petal update time,
 ## quality level and network ping (once LAN exists). Hidden by default.
-## (Three-finger tap to open it on phones is added with touch controls.)
+## On phones: tap with three fingers at once.
 class_name DebugOverlay
 extends CanvasLayer
 
 var _label: Label
+## Fingers currently on the screen (for the three-finger tap).
+var _fingers: Dictionary = {}
 
 
 func _ready() -> void:
@@ -20,12 +22,27 @@ func _ready() -> void:
 	add_child(_label)
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var t := event as InputEventScreenTouch
+		if t.pressed:
+			_fingers[t.index] = true
+			if _fingers.size() == 3:
+				toggle()
+		else:
+			_fingers.erase(t.index)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_overlay"):
-		visible = not visible
-		var petals: PetalWind = get_tree().get_first_node_in_group(PetalWind.GROUP) as PetalWind
-		if petals != null:
-			petals.debug_draw = visible
+		toggle()
+
+
+func toggle() -> void:
+	visible = not visible
+	var petals: PetalWind = get_tree().get_first_node_in_group(PetalWind.GROUP) as PetalWind
+	if petals != null:
+		petals.debug_draw = visible
 
 
 func _process(_delta: float) -> void:

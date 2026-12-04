@@ -48,6 +48,19 @@ func _ready() -> void:
 		ProjectSettings.get_setting("rendering/renderer/rendering_method"), ")")
 
 
+## Android back button / gesture: behaves like Esc (pause, close a screen).
+## (project setting application/config/quit_on_go_back is off, so it never
+## just quits in the middle of a duel.)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		for pressed: bool in [true, false]:
+			var esc := InputEventKey.new()
+			esc.keycode = KEY_ESCAPE
+			esc.physical_keycode = KEY_ESCAPE
+			esc.pressed = pressed
+			Input.parse_input_event(esc)
+
+
 ## Frees the current screen and instantiates a new one under this node.
 func change_screen(scene: PackedScene) -> void:
 	if _current_screen != null:

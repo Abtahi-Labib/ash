@@ -289,13 +289,85 @@ It starts a hidden host and a hidden client that fight a scripted duel and print
    (When phone A is the hotspot *and* the host, its IP is often `192.168.43.1`, but always use the one on screen.)
 5. Mobile data is not used; the hotspot works even without a SIM data plan.
 
-### Android permissions (set in the export preset, Milestone 11)
-When the Android export preset exists (**Project** → **Export…** → **Android**), scroll to **Permissions** and tick:
+### Android permissions
+Already set in the Android export preset (**Project** → **Export…** → **Android** → **Permissions**):
 **Internet**, **Access Network State**, **Access Wifi State**, **Change Wifi Multicast State**.
-Without **Internet** the game can't host or join at all on a phone.
+Don't untick **Internet**: without it the game can't host or join on a phone.
 
 **Honest limit:** Android may drop broadcast packets unless the app holds a "multicast lock", which Godot does not do
 by itself. So the **auto list may stay empty on phones** — Join by IP always works. Not tested on a real phone yet.
+
+## E11. Phones: touch controls, quality, and making the Android APK (Milestone 11)
+
+### Touch controls (how to play on a phone)
+- **Left thumb:** touch anywhere on the left side — a stick appears under your thumb. Slide to move.
+- **Right thumb:** **PARRY** (big; tap = parry, hold = block), **ATTACK** (tap = light, hold = heavy),
+  **DODGE**, small **LOCK**, and a red **FINISH** that only appears when you can finish.
+- **Drag on empty space on the right** to turn the camera (when not locked on).
+- **II** at the top = pause. The phone's **Back** button also pauses / goes back.
+- **Three-finger tap** = performance numbers (FPS, draw calls, ping).
+- In Training, the **Dummy mode** and **Weapon** buttons replace the T and G keys.
+
+**Try them on your PC:** Settings → **Touch controls** → **On**. The mouse then acts as a finger
+(left-click on the left side = stick, click the buttons). Set it back to **Auto (phones)** afterwards.
+
+**Change size / see-through / positions:** Settings → **Touch button size**, **Touch button opacity**,
+**Touch camera speed**, and **Edit touch layout** (drag each button where you like → **Done**; **Reset** = default).
+
+### Quality settings
+- **Graphics quality → Auto:** the first time the menu opens, the game measures your device for about 4 seconds
+  and picks Low / Medium / High (phones always get Low). Choose Auto again to measure again.
+- **Battery saver:** Low quality + 30 FPS.
+- **3D resolution:** draws the 3D world at fewer pixels (menus stay sharp). Phones start at 75 %.
+- **Frame rate cap:** phones start at 30 FPS; 60 is possible on strong phones.
+
+### Install the tools for exporting (one time, about 3–4 GB of downloads)
+You need three things. Claude cannot install them for you.
+
+**1. Godot export templates**
+1. Open the project in Godot.
+2. Top menu **Editor** → **Manage Export Templates…**
+3. Click **Download and Install** (pick the first mirror). Wait until it says **Installed**. Close the window.
+
+**2. Java (JDK 17)**
+1. In your browser open **adoptium.net** → **Other platforms and versions** (or "Temurin 17").
+2. Choose **Operating system: Windows**, **Architecture: x64**, **Package type: JDK**, **Version: 17 - LTS**.
+3. Download the **.msi** and install it with the default options.
+   It installs to a folder like `C:\Program Files\Eclipse Adoptium\jdk-17.0.x.x-hotspot`.
+
+**3. Android SDK (through Android Studio)**
+1. Download **Android Studio** from **developer.android.com/studio** and install it (default options).
+2. Open Android Studio. On the welcome screen click **More Actions** → **SDK Manager**.
+3. Tab **SDK Platforms**: tick the newest **Android** version (API 35 or newer).
+4. Tab **SDK Tools**: tick **Android SDK Build-Tools**, **Android SDK Platform-Tools** and
+   **Android SDK Command-line Tools (latest)** → **Apply** → **OK**. Wait for the downloads.
+5. At the top of the SDK Manager window, copy the **Android SDK Location**
+   (usually `C:\Users\<your name>\AppData\Local\Android\Sdk`).
+
+**4. Tell Godot where they are**
+1. In Godot: **Editor** → **Editor Settings…** → in the left list scroll to **Export** → **Android**.
+2. **Java SDK Path:** click the folder icon → choose the `jdk-17…` folder from step 2.
+3. **Android SDK Path:** click the folder icon → choose the SDK folder from step 3.5.
+4. Close the window and **restart Godot** (Godot then creates a debug key for signing by itself).
+
+### Export
+- **Windows:** **Project** → **Export…** → select **Windows Desktop** → **Export Project…** →
+  it suggests `build/windows/Ash.exe` → untick **Export With Debug** → **Save**.
+  Run `build\windows\Ash.exe` to test.
+- **Android (test build):** **Project** → **Export…** → select **Android**. If there is red text at the bottom,
+  read it (it says what's missing). Click **Export Project…** → `build/ash.apk` → keep **Export With Debug**
+  ticked → **Save**.
+- Or tell Claude **"Android tools installed"** — Claude runs both exports from the command line and checks them.
+
+### Put the APK on your phone
+1. Copy `build\ash.apk` to the phone (USB cable, Google Drive, or send it to yourself).
+2. On the phone, open the file. Android asks to **allow installing unknown apps** for that app
+   (Files / Drive) → **Settings** → turn on **Allow from this source** → back → **Install**.
+3. Open **Ash**. It starts in landscape.
+
+**What to check on the phone** (and tell Claude): Is it smooth? (three-finger tap shows FPS; the goal is 30.)
+Are the buttons comfortable? Does parry feel on time? Does Local Multiplayer find the other device
+(if not, does Join by IP work)?
 
 ## F. Change how movement or the camera feels (Milestone 2)
 

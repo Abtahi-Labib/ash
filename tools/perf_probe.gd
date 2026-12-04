@@ -2,6 +2,7 @@
 ## Measures real performance of an AI-vs-AI duel in the sakura arena:
 ## average / worst FPS, draw calls, triangles on screen, CPU frame time.
 ##   godot --path . --resolution 1920x1080 -s tools/perf_probe.gd -- quality=high seconds=12
+##   (add touch=1 to include the phone touch controls)
 extends SceneTree
 
 var f := 0
@@ -23,6 +24,7 @@ func _process(delta: float) -> bool:
 			var kv := a.split("=")
 			if kv[0] == "quality": quality = kv[1]
 			if kv[0] == "seconds": seconds = float(kv[1])
+			if kv[0] == "touch": root.get_node("Settings").set("touch_mode", int(kv[1]))
 		var s = root.get_node("Settings")
 		s.quality = 0 if quality == "low" else 2
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
