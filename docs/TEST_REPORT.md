@@ -409,3 +409,12 @@ Not checked: overdraw cost on a real phone (thousands of alpha-scissor cards) �
 | All tests; scenes start clean | GUT, headless | ✅ 219/219 |
 | Visual: 5 pictures at 1600×900 (wide, low angle, into the crown, trunk, fighters under the tree), compared with the developer's reference | recorded frames | ✅ after 5 iterations (too big clumps, claw roots, white then dark-red colour, shaded side too dark) |
 | Performance Low + touch, 1280×720 | `perf_probe` | 448 FPS, 125 draw calls, 47k triangles |
+
+## Fluffy sakura + photo horizon (2026-12-05)
+| Check | Command / method | Result |
+|---|---|---|
+| All tests; scenes start clean | GUT, headless | ✅ 220/220 |
+| Visual: tree photos in neutral light, arena views (wide, low, side, back, fighters) | recorded frames | ✅ after fixes (crimson cores, floating horizon cards) |
+| Performance 1280×720 AI vs AI | `perf_probe` | Low + touch: 314 FPS, 127 draw calls (max 139), 65k tris. High: 154 FPS, 236 draw calls, 236k tris |
+Honest note: the fluffy cards cost more (overlapping transparent cards): Low went from ~448 to ~314 FPS on this PC.
+On a weak phone, lowering the card count per clump (`count` in `Tree.clump`) is the first thing to try.

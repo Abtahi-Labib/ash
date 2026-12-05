@@ -5,7 +5,7 @@
 ## Blender (assets/arena/models/*.glb), sky, sun and spawn points. This script:
 ##  - swaps the models' preview materials ("M_*") for the real Godot ones
 ##  - adds lights / halos to the stone lanterns, mist cards, light shafts,
-##    dust motes, a distant blossom tree line and the railing collision
+##    dust motes, a distant line of small sakura trees and the railing collision
 ##  - applies the High or Low quality setup (CLAUDE.md section 11)
 ## Must keep: SpawnP1 / SpawnP2 markers (GameMode uses them).
 class_name ArenaSakura
@@ -116,33 +116,65 @@ func set_banner_crest(p: FighterProfile) -> void:
 
 # ------------------------------------------------------------------ atmosphere
 
-## A ring of big blossom cards far away, so the horizon is pink, not bare.
+## A ring of sakura trees far away, so the horizon is pink, not bare. They are
+## flat cards showing PHOTOS of the real stylized trees (far_trees.png, made by
+## tools/bake_tree_impostors.gd), turning to face the camera — far away they
+## look like the 3D trees but cost almost nothing (one draw call).
+## Trees stand in loose groups with gaps, at different sizes.
+const FAR_TREE_SHADER: Shader = preload("res://assets/arena/shaders/far_trees.gdshader")
+const FAR_TREE_ATLAS: String = "res://assets/arena/textures/far_trees.png"
+
+
 func _build_far_tree_line() -> void:
+	if not ResourceLoader.exists(FAR_TREE_ATLAS):
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
-	var count: int = 60 if low_quality else 140
+	var spots: Array[Transform3D] = far_tree_spots(rng, 24 if low_quality else 48)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
+	mm.use_custom_data = true
 	var quad := QuadMesh.new()
 	quad.size = Vector2(1, 1)
-	quad.material = _material("FarTrees")
+	var mat := ShaderMaterial.new()
+	mat.shader = FAR_TREE_SHADER
+	mat.set_shader_parameter("atlas", load(FAR_TREE_ATLAS))
+	quad.material = mat
 	mm.mesh = quad
-	mm.instance_count = count
-	for i: int in count:
-		var a: float = rng.randf() * TAU
-		var dist: float = rng.randf_range(38.0, 70.0)
-		var size: float = rng.randf_range(7.0, 14.0)
-		var pos := Vector3(cos(a) * dist, size * 0.45 + rng.randf_range(0.0, 3.0), sin(a) * dist)
-		var face := Basis.looking_at(-pos.normalized() * Vector3(1, 0, 1), Vector3.UP)
-		mm.set_instance_transform(i, Transform3D(face.scaled(Vector3(size, size * 0.8, 1.0)), pos))
-		var shade: float = rng.randf_range(0.55, 0.85)
-		mm.set_instance_color(i, Color(1.0 * shade, 0.62 * shade, 0.7 * shade))
+	mm.instance_count = spots.size()
+	for i: int in spots.size():
+		mm.set_instance_transform(i, spots[i])
+		mm.set_instance_custom_data(i, Color(rng.randi_range(0, 5), 0, 0, 0))
+		var shade: float = rng.randf_range(0.82, 1.0)
+		mm.set_instance_color(i, Color(shade, shade, shade))
 	var inst := MultiMeshInstance3D.new()
 	inst.name = "FarTreeLine"
 	inst.multimesh = mm
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The cards move in the shader; give them a generous box so they never pop out.
+	inst.custom_aabb = AABB(Vector3(-90, -5, -90), Vector3(180, 40, 180))
 	add_child(inst)
+
+
+## Where the far trees stand: groups of 2-4 trees around the courtyard,
+## 32-74 m away, about 6-10 m tall (pure, unit tested). The position is the
+## foot of the tree (the shader stands the card on it).
+static func far_tree_spots(rng: RandomNumberGenerator, count: int) -> Array[Transform3D]:
+	var out: Array[Transform3D] = []
+	while out.size() < count:
+		var a: float = rng.randf() * TAU
+		var dist: float = rng.randf_range(38.0, 68.0)
+		for k: int in rng.randi_range(2, 4):
+			if out.size() >= count:
+				break
+			var aa: float = a + rng.randf_range(-0.09, 0.09)
+			var d: float = dist + rng.randf_range(-6.0, 6.0)
+			var h: float = rng.randf_range(6.0, 10.0) * (0.85 + d / 200.0)   # the photos are square
+			# The shader stands the card on its bottom edge at this point.
+			var pos := Vector3(cos(aa) * d, -0.3, sin(aa) * d)
+			out.append(Transform3D(Basis().scaled(Vector3(h, h, 1.0)), pos))
+	return out
 
 
 ## Low ground-mist cards drifting around the courtyard (billboards).

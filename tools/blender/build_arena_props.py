@@ -113,7 +113,7 @@ def sakura_tree(name, seed, scale=1.0, depth_max=4, cards_per_tip=(6, 9), card_s
 
 
 def sakura_tree_v2(name, seed, scale=1.0, lean=(0.15, 0.0), limbs=5, limb_length=4.2, trunk_height=2.4,
-                   trunk_radius=0.5):
+                   trunk_radius=0.5, max_depth=2, lite=False):
     """Stylized tree (tools/blender/sakura_tree.py): twisted trunk, spreading
     limbs, soft rounded blossom clumps with petal fringes."""
     import importlib
@@ -121,9 +121,11 @@ def sakura_tree_v2(name, seed, scale=1.0, lean=(0.15, 0.0), limbs=5, limb_length
     importlib.reload(sakura_tree)
     reset()
     b = Builder(name)
-    clumps = sakura_tree.build(b, mats(), rng(seed), scale=scale, lean=lean, limbs=limbs,
-                               limb_length=limb_length, trunk_height=trunk_height, trunk_radius=trunk_radius)
+    clumps, sphere = sakura_tree.build(b, mats(), rng(seed), scale=scale, lean=lean, limbs=limbs,
+                                       limb_length=limb_length, trunk_height=trunk_height,
+                                       trunk_radius=trunk_radius, max_depth=max_depth, lite=lite)
     ob = b.to_object()
+    sakura_tree.apply_clump_normals(ob, sphere)
     tris = sum(len(f.vertices) - 2 for f in ob.data.polygons)
     print("TREE %-22s clumps %3d  triangles %6d" % (name, clumps, tris))
     export_glb(out(name))
@@ -341,6 +343,7 @@ if __name__ == "__main__":
     sakura_tree_v2("sakura_tree_big", seed=7, scale=1.3, limbs=6, lean=(0.25, 0.05))
     sakura_tree_v2("sakura_tree_small_a", seed=13, scale=0.8, limbs=4, lean=(0.1, 0.15))
     sakura_tree_v2("sakura_tree_small_b", seed=21, scale=0.9, limbs=5, lean=(-0.15, 0.05))
+    # (The distant tree line uses pictures of these trees: tools/bake_tree_impostors.gd.)
     if "trees" in sys.argv:
         print("ALL_DONE")
         sys.exit(0)

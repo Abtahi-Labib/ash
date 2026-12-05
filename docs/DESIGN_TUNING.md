@@ -200,6 +200,9 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
 ## Sakura trees
 - Shape: `sakura_tree_v2(...)` calls in `tools/blender/build_arena_props.py` — `scale`, `limbs` (main branches),
   `limb_length`, `trunk_height`, `trunk_radius`, `lean`. Clump colours: `Tree.shade()` in `sakura_tree.py`.
+  Fluffiness: `count` (cards per clump) and `core_r` in `Tree.clump()`; colour: `Tree.shade()` / `core_shade()`.
+  After rebuilding the trees, re-take the horizon photos: `godot --path . -s tools/bake_tree_impostors.gd`.
+  Horizon layout: `ArenaSakura.far_tree_spots()` (groups, distance, size).
   Rebuild only the trees:
   `D:lender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models trees`
 - Clumps: `M_BlossomClump.tres` (shader `blossom_clump.gdshader`): `tint`, `flower_scale` / `flower_amount` /

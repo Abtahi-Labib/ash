@@ -221,3 +221,12 @@
 - Fix: `bkit.export_glb` exported vertex colours as white ("ACTIVE" mode) — arena tree shading / tints never reached
   the game before. Now exported by name. (Other arena props pick this up the next time they are rebuilt.)
 - `build/.gdignore` so Godot doesn't import screenshots.
+
+## 2026-12-05 — Fluffy sakura (Ghost of Tsushima-style foliage) + photo horizon
+- Blossom clumps rebuilt with the stylized-foliage technique: many overlapping blossom cards per clump whose normals
+  point out of the clump centre (soft ball shading, petal outline), a small darker core, paler pink-white colour with
+  deeper pink in the shadows, extra clumps along the branches for fuller crowns. `blossom.gdshader` undoes Godot's
+  back-face normal flip so both sides of a card shade the same.
+- Horizon: `tools/bake_tree_impostors.gd` photographs the 3 trees from 2 sides into `far_trees.png`; the arena shows
+  48 (Low 24) camera-facing cards in loose groups (`far_trees.gdshader`, one draw call). Old flat blossom cards gone.
+- 1 new test (220 total).

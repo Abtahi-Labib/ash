@@ -185,3 +185,17 @@ func test_detailed_sakura_trees() -> void:
 			for s: int in mi.mesh.get_surface_count():
 				tris += mi.mesh.surface_get_array_index_len(s) / 3
 		assert_between(tris, 3000, 25000, path.get_file() + " detailed but within budget")
+
+
+func test_far_tree_line_photos() -> void:
+	# Distant trees are cards showing photos of the real trees (bake_tree_impostors.gd).
+	assert_true(ResourceLoader.exists("res://assets/arena/textures/far_trees.png"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var spots: Array[Transform3D] = ArenaSakura.far_tree_spots(rng, 48)
+	assert_eq(spots.size(), 48)
+	for t: Transform3D in spots:
+		var flat := Vector2(t.origin.x, t.origin.z).length()
+		assert_between(flat, 30.0, 76.0, "outside the courtyard, before the mountains")
+		assert_almost_eq(t.origin.y, -0.3, 0.001, "standing on the ground")
+		assert_almost_eq(t.basis.x.length(), t.basis.y.length(), 0.001, "square card = undistorted photo")

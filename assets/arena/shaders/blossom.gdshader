@@ -29,6 +29,12 @@ void vertex() {
 }
 
 void fragment() {
+	// Cards of a clump share ball-shaped normals (sakura_tree.py). Godot flips
+	// the normal of a card's back side; undo that so the whole clump shades
+	// like one soft ball whichever side of a card we see.
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
 	vec4 tex = texture(atlas, UV);
 	ALBEDO = tex.rgb * COLOR.rgb;
 	ALPHA = tex.a;

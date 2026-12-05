@@ -29,6 +29,9 @@ class Tree:
         self.r = rng
         self.s = scale
         self.clumps = []      # (centre, radius)
+        self.sphere_faces = []   # (bmesh face, clump centre, squash) -> ball-shaped normals
+        # Lite = distant background trees: fewer sides, simple clumps, no petal fringe.
+        self.lite = False
 
     # ------------------------------------------------------------ wood
 
@@ -36,6 +39,11 @@ class Tree:
         """Smooth tube through pts. ridge(angle, v_metres, i) -> radius factor."""
         bm, uv, col = self.b.bm, self.b.uv, self.b.col
         mat = self.b.mat_index(self.m["bark"])
+        if self.lite:
+            sides = min(sides, 6)
+            if len(pts) > 4:
+                pts = pts[::2] + ([pts[-1]] if (len(pts) - 1) % 2 else [])
+                radii = radii[::2] + ([radii[-1]] if (len(radii) - 1) % 2 else [])
         rings, vs = [], []
         prev_side = None
         v_len = 0.0
@@ -128,6 +136,10 @@ class Tree:
 
         self.sweep(pts, radii, 10 if depth == 0 else 7, ridge=ridge)
         end = pts[-1]
+        # Extra blossom along the outer half of the branch (fuller crown).
+        if depth >= 1 or self.r.random() < 0.5:
+            mid = pts[int(len(pts) * 0.65)]
+            self.clumps.append((mid + Vector((0, 0, 0.3 * self.s)), self.r.uniform(0.55, 0.8) * self.s))
         if depth >= max_depth:
             self.clumps.append((end + Vector((0, 0, 0.2 * self.s)), self.r.uniform(0.6, 0.85) * self.s))
             return
@@ -144,61 +156,73 @@ class Tree:
     # ------------------------------------------------------------ blossoms
 
     def clump(self, centre, radius, crown_centre, crown_top):
-        """A lumpy, flattened ball of blossom with a fringe of petal cards."""
+        """A soft, fluffy ball of blossom (the stylized-tree technique): many
+        overlapping blossom-picture cards inside a flattened sphere, plus a
+        small core so you can't see through it. Their lighting normals all
+        point out from the clump centre (apply_clump_normals), so the clump
+        shades like ONE soft ball, while the card edges give a petal outline."""
+        squash = 0.8
+        # Core: small, soft, slightly darker (fills the gaps between cards).
         bm, uv, col = self.b.bm, self.b.uv, self.b.col
         mat = self.b.mat_index(self.m["clump"])
-        m = Matrix.Translation(centre) @ Matrix.Diagonal((radius, radius, radius * 0.78, 1.0))
+        core_r = radius * 0.42
+        m = Matrix.Translation(centre) @ Matrix.Diagonal((core_r, core_r, core_r * squash, 1.0))
         res = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0, matrix=m)
-        seed = Vector((self.r.uniform(0, 50), self.r.uniform(0, 50), self.r.uniform(0, 50)))
-        verts = res["verts"]
-        for v in verts:
-            n = (v.co - centre).normalized()
-            # Cauliflower-like lumps: big soft bumps + small ones.
-            bump = 0.16 * noise.noise(n * 2.2 + seed) + 0.07 * noise.noise(n * 5.5 + seed)
-            v.co += n * bump * radius
         faces = set()
-        for v in verts:
+        for v in res["verts"]:
             faces.update(v.link_faces)
         for f in faces:
             f.material_index = mat
             f.smooth = True
             for lp in f.loops:
-                lp[col] = (*self.shade(lp.vert.co, centre, radius, crown_centre, crown_top), 1.0)
+                lp[col] = (*self.core_shade(), 1.0)
                 lp[uv].uv = (0.5, 0.5)
-        # Petal fringe: small cards on the upper / outer surface.
-        out = centre - crown_centre
-        out.z *= 0.4
-        out = out.normalized() if out.length > 1e-4 else Vector((0, 0, 1))
-        for _ in range(int(14 + radius / self.s * 10)):
-            d = Vector((self.r.uniform(-1, 1), self.r.uniform(-1, 1), self.r.uniform(-0.3, 1))).normalized()
-            if d.dot(out) < -0.4:
-                continue
-            p = centre + Vector((d.x * radius, d.y * radius, d.z * radius * 0.78)) * self.r.uniform(0.9, 1.08)
-            size = self.r.uniform(0.32, 0.55) * self.s
-            self.card(p, size, (d + out * 0.3).normalized(), self.shade(p, centre, radius, crown_centre, crown_top),
-                      self.r.randrange(4))
+            self.sphere_faces.append((f, centre, squash))
+        # Fluffy cards.
+        count = int(14 + radius / self.s * 16) if not self.lite else 8
+        for _ in range(count):
+            while True:   # a random point inside the (flattened) ball, a bit more on top
+                d = Vector((self.r.uniform(-1, 1), self.r.uniform(-1, 1), self.r.uniform(-0.8, 1)))
+                if d.length <= 1.0:
+                    break
+            p = centre + Vector((d.x * radius * 0.58, d.y * radius * 0.58, d.z * radius * 0.5))
+            size = radius * self.r.uniform(0.95, 1.3)
+            n = Vector((self.r.uniform(-1, 1), self.r.uniform(-1, 1), self.r.uniform(-1, 1)))
+            n = n.normalized() if n.length > 1e-3 else Vector((0, 0, 1))
+            f = self.card(p, size, n, self.shade(p, centre, radius, crown_centre, crown_top), self.r.randrange(4))
+            self.sphere_faces.append((f, centre, squash))
 
     def card(self, center, size, normal, color, quadrant):
         side = normal.cross(Vector((0.31, 0.71, 0.23))).normalized()
         up = normal.cross(side).normalized()
         u0, v0 = (0.0 if quadrant % 2 == 0 else 0.5), (0.0 if quadrant < 2 else 0.5)
-        self.b.quad(center, side * size * 0.5, up * size * 0.5, self.m["blossom"], color=color,
-                    uv_rect=(u0, v0, u0 + 0.5, v0 + 0.5))
+        return self.b.quad(center, side * size * 0.5, up * size * 0.5, self.m["blossom"], color=color,
+                           uv_rect=(u0, v0, u0 + 0.5, v0 + 0.5))
 
-    def shade(self, p, centre, radius, crown_centre, crown_top):
-        """Lighter / pinker on top and outside; darker underneath and inside."""
-        local_up = max(-1.0, min(1.0, (p.z - centre.z) / (radius * 0.8)))
+    def shade(self, p, centre, radius, crown_centre, crown_top, extra=1.0):
+        """Soft depth: a little darker deep inside the clump and the crown
+        (the lighting itself does top / bottom, via the ball-shaped normals)."""
+        inner = max(0.0, min(1.0, (p - centre).length / radius))
         crown_out = max(0.0, min(1.0, (p - crown_centre).length / (5.5 * self.s)))
-        light = 0.8 + 0.17 * local_up + 0.08 * crown_out
+        light = (0.84 + 0.12 * inner + 0.06 * crown_out) * extra
         light = max(0.6, min(1.0, light))
-        # Light, slightly cool pink: the warm sunset light pushes it toward red.
-        return (1.0 * light, 0.74 * light, 0.84 * light)
+        # Nearly white tint: the blossom texture brings the pink, so the crown
+        # reads pale pink / white with deeper pink in the shadows (like the
+        # sakura of Ghost of Tsushima), not hot pink.
+        v = self.r.uniform(-0.04, 0.04)
+        return (1.0 * light, (0.92 + v) * light, (0.95 + v) * light)
+
+    def core_shade(self):
+        """The small inner fill ball: deeper, darker pink = depth inside the clump."""
+        return (0.86, 0.66, 0.72)
 
 
 def build(builder, mats, rng, scale=1.0, lean=(0.15, 0.0), trunk_height=2.4, trunk_radius=0.5, limbs=5,
-          limb_length=4.2, max_depth=2):
+          limb_length=4.2, max_depth=2, lite=False):
     t = Tree(builder, mats, rng, scale)
-    t.roots()
+    t.lite = lite
+    if not lite:
+        t.roots()
     top, top_r, top_dir = t.trunk(trunk_height, trunk_radius, lean)
     base = t.r.uniform(0, TAU)
     for k in range(limbs):
@@ -213,4 +237,25 @@ def build(builder, mats, rng, scale=1.0, lean=(0.15, 0.0), trunk_height=2.4, tru
     crown_top = max(c.z + r for c, r in t.clumps)
     for c, r in t.clumps:
         t.clump(c, r, centre, crown_top)
-    return len(t.clumps)
+    builder.bm.faces.index_update()
+    sphere = {f.index: (c.copy(), sq) for f, c, sq in t.sphere_faces}
+    return len(t.clumps), sphere
+
+
+def apply_clump_normals(ob, sphere):
+    """Blossom faces get normals pointing out of their clump's centre (soft,
+    ball-like shading); everything else keeps its normal."""
+    me = ob.data
+    corner = me.corner_normals
+    normals = []
+    for poly in me.polygons:
+        info = sphere.get(poly.index)
+        for li in poly.loop_indices:
+            if info is None:
+                normals.append(corner[li].vector.copy())
+                continue
+            c, squash = info
+            d = me.vertices[me.loops[li].vertex_index].co - c
+            d.z /= squash
+            normals.append(d.normalized() if d.length > 1e-5 else Vector((0, 0, 1)))
+    me.normals_split_custom_set(normals)
