@@ -112,8 +112,8 @@ def sakura_tree(name, seed, scale=1.0, depth_max=4, cards_per_tip=(6, 9), card_s
     return len(tips)
 
 
-def sakura_tree_v2(name, seed, scale=1.0, lean=(0.15, 0.0), limbs=5, limb_length=4.2, trunk_height=2.4,
-                   trunk_radius=0.5, max_depth=2, lite=False):
+def sakura_tree_v2(name, seed, scale=1.0, lean=(0.15, 0.0), limbs=7, limb_length=5.5, trunk_height=1.9,
+                   trunk_radius=0.75, max_depth=2, lite=False):
     """Stylized tree (tools/blender/sakura_tree.py): twisted trunk, spreading
     limbs, soft rounded blossom clumps with petal fringes."""
     import importlib
@@ -340,9 +340,9 @@ def mountains():
 
 if __name__ == "__main__":
     # (The first, chunkier tree is still in sakura_tree() above for reference.)
-    sakura_tree_v2("sakura_tree_big", seed=7, scale=1.3, limbs=6, lean=(0.25, 0.05))
-    sakura_tree_v2("sakura_tree_small_a", seed=13, scale=0.8, limbs=4, lean=(0.1, 0.15))
-    sakura_tree_v2("sakura_tree_small_b", seed=21, scale=0.9, limbs=5, lean=(-0.15, 0.05))
+    sakura_tree_v2("sakura_tree_big", seed=7, scale=1.3, limbs=8, lean=(0.25, 0.05))
+    sakura_tree_v2("sakura_tree_small_a", seed=13, scale=0.85, limbs=6, lean=(0.1, 0.15))
+    sakura_tree_v2("sakura_tree_small_b", seed=21, scale=0.95, limbs=7, lean=(-0.15, 0.05))
     # (The distant tree line uses pictures of these trees: tools/bake_tree_impostors.gd.)
     if "trees" in sys.argv:
         print("ALL_DONE")

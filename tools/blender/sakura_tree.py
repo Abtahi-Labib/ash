@@ -83,14 +83,16 @@ class Tree:
                     shade = 0.7 + 0.3 * min(1.0, lp.vert.co.z / (4.0 * self.s))   # darker near the ground
                     lp[col] = (shade, shade, shade, 1.0)
 
-    def curve(self, start, direction, length, segments, bend_up, wobble):
-        """Smooth curved path: starts along `direction`, bends upward toward the end."""
+    def curve(self, start, direction, length, segments, bend_up, wobble, droop=0.0):
+        """Smooth curved path: starts along `direction`, rises a little, then
+        (with droop) arches back down toward the tip, like a heavy sakura limb."""
         pts = [Vector(start)]
         d = Vector(direction).normalized()
         step = length / segments
         for i in range(segments):
+            t = i / max(1, segments - 1)
             d = (d + Vector((self.r.uniform(-1, 1), self.r.uniform(-1, 1), self.r.uniform(-0.5, 1))) * wobble
-                 + Vector((0, 0, bend_up))).normalized()
+                 + Vector((0, 0, bend_up - droop * t * t))).normalized()
             pts.append(pts[-1] + d * step)
         return pts
 
@@ -127,41 +129,45 @@ class Tree:
             self.sweep(pts, radii, 8)
 
     def limb(self, start, direction, length, radius, depth, max_depth):
-        pts = self.curve(start, direction, length, 7 if depth == 0 else 5,
-                         bend_up=0.07 if depth == 0 else 0.05, wobble=0.12)
-        radii = [radius * (1.0 - 0.6 * (i / (len(pts) - 1))) for i in range(len(pts))]
+        """Long, nearly horizontal limbs that arch and droop at the tips; the
+        blossom sits on them as flat, wide shelves (layered crown)."""
+        pts = self.curve(start, direction, length, 9 if depth == 0 else 6,
+                         bend_up=0.06 if depth == 0 else 0.04, wobble=0.1,
+                         droop=0.16 if depth == 0 else 0.12)
+        radii = [radius * (1.0 - 0.65 * (i / (len(pts) - 1))) for i in range(len(pts))]
 
         def ridge(a, v, i):
-            return 1.0 + 0.08 * math.sin(a * 4.0 + v * 3.0 / self.s) if depth == 0 else 1.0
+            return 1.0 + 0.09 * math.sin(a * 4.0 + v * 3.0 / self.s) if depth == 0 else 1.0
 
-        self.sweep(pts, radii, 10 if depth == 0 else 7, ridge=ridge)
-        end = pts[-1]
-        # Extra blossom along the outer half of the branch (fuller crown).
-        if depth >= 1 or self.r.random() < 0.5:
-            mid = pts[int(len(pts) * 0.65)]
-            self.clumps.append((mid + Vector((0, 0, 0.3 * self.s)), self.r.uniform(0.55, 0.8) * self.s))
+        self.sweep(pts, radii, 11 if depth == 0 else 7, ridge=ridge)
+        # Blossom shelves along the outer part of the branch.
+        n = len(pts)
+        for at in ((0.5, 0.75) if depth == 0 else (0.6,)):
+            p = pts[int(n * at)]
+            self.add_clump(p + Vector((0, 0, 0.35 * self.s)), self.r.uniform(0.95, 1.35) * self.s, 0.55)
+        tip = pts[-1]
+        self.add_clump(tip + Vector((0, 0, 0.15 * self.s)), self.r.uniform(0.8, 1.15) * self.s, 0.6)
         if depth >= max_depth:
-            self.clumps.append((end + Vector((0, 0, 0.2 * self.s)), self.r.uniform(0.6, 0.85) * self.s))
             return
-        # A clump at the end of every limb, and smaller branches off its side.
-        self.clumps.append((end + Vector((0, 0, 0.25 * self.s)), self.r.uniform(0.85, 1.1) * self.s))
-        for k in range(self.r.choice([2, 2, 3])):
-            at = self.r.uniform(0.4, 0.75)
-            idx = int(at * (len(pts) - 1))
+        for k in range(self.r.choice([2, 3, 3]) if depth == 0 else 2):
+            at = self.r.uniform(0.3, 0.7)
+            idx = int(at * (n - 1))
             d_parent = (pts[idx + 1] - pts[idx]).normalized()
             sideways = d_parent.cross(Vector((0, 0, 1))).normalized() * (1 if k % 2 == 0 else -1)
-            nd = (d_parent * 0.5 + sideways * 0.8 + Vector((0, 0, 0.45))).normalized()
-            self.limb(pts[idx], nd, length * self.r.uniform(0.45, 0.6), radii[idx] * 0.6, depth + 1, max_depth)
+            nd = (d_parent * 0.55 + sideways * 0.75 + Vector((0, 0, 0.18))).normalized()
+            self.limb(pts[idx], nd, length * self.r.uniform(0.45, 0.62), radii[idx] * 0.62, depth + 1, max_depth)
+
+    def add_clump(self, centre, radius, squash):
+        self.clumps.append((centre, radius, squash))
 
     # ------------------------------------------------------------ blossoms
 
-    def clump(self, centre, radius, crown_centre, crown_top):
+    def clump(self, centre, radius, crown_centre, crown_top, squash=0.8):
         """A soft, fluffy ball of blossom (the stylized-tree technique): many
         overlapping blossom-picture cards inside a flattened sphere, plus a
         small core so you can't see through it. Their lighting normals all
         point out from the clump centre (apply_clump_normals), so the clump
         shades like ONE soft ball, while the card edges give a petal outline."""
-        squash = 0.8
         # Core: small, soft, slightly darker (fills the gaps between cards).
         bm, uv, col = self.b.bm, self.b.uv, self.b.col
         mat = self.b.mat_index(self.m["clump"])
@@ -185,7 +191,7 @@ class Tree:
                 d = Vector((self.r.uniform(-1, 1), self.r.uniform(-1, 1), self.r.uniform(-0.8, 1)))
                 if d.length <= 1.0:
                     break
-            p = centre + Vector((d.x * radius * 0.58, d.y * radius * 0.58, d.z * radius * 0.5))
+            p = centre + Vector((d.x * radius * 0.6, d.y * radius * 0.6, d.z * radius * squash * 0.6))
             size = radius * self.r.uniform(0.95, 1.3)
             n = Vector((self.r.uniform(-1, 1), self.r.uniform(-1, 1), self.r.uniform(-1, 1)))
             n = n.normalized() if n.length > 1e-3 else Vector((0, 0, 1))
@@ -203,9 +209,11 @@ class Tree:
         """Soft depth: a little darker deep inside the clump and the crown
         (the lighting itself does top / bottom, via the ball-shaped normals)."""
         inner = max(0.0, min(1.0, (p - centre).length / radius))
-        crown_out = max(0.0, min(1.0, (p - crown_centre).length / (5.5 * self.s)))
-        light = (0.84 + 0.12 * inner + 0.06 * crown_out) * extra
-        light = max(0.6, min(1.0, light))
+        up = max(-1.0, min(1.0, (p.z - centre.z) / max(radius * 0.5, 0.01)))
+        crown_out = max(0.0, min(1.0, (p - crown_centre).length / (7.0 * self.s)))
+        # Sunlit pale tops, deeper pink undersides and hollows (Ghost of Tsushima look).
+        light = (0.8 + 0.1 * inner + 0.12 * up + 0.05 * crown_out) * extra
+        light = max(0.58, min(1.0, light))
         # Nearly white tint: the blossom texture brings the pink, so the crown
         # reads pale pink / white with deeper pink in the shadows (like the
         # sakura of Ghost of Tsushima), not hot pink.
@@ -217,8 +225,11 @@ class Tree:
         return (0.86, 0.66, 0.72)
 
 
-def build(builder, mats, rng, scale=1.0, lean=(0.15, 0.0), trunk_height=2.4, trunk_radius=0.5, limbs=5,
-          limb_length=4.2, max_depth=2, lite=False):
+def build(builder, mats, rng, scale=1.0, lean=(0.15, 0.0), trunk_height=1.9, trunk_radius=0.75, limbs=7,
+          limb_length=5.5, max_depth=2, lite=False):
+    """Ghost-of-Tsushima-like sakura: short thick gnarled trunk that splits low
+    into long, nearly horizontal limbs; a wide, layered crown of blossom
+    shelves, much wider than tall, drooping at the edges."""
     t = Tree(builder, mats, rng, scale)
     t.lite = lite
     if not lite:
@@ -226,17 +237,19 @@ def build(builder, mats, rng, scale=1.0, lean=(0.15, 0.0), trunk_height=2.4, tru
     top, top_r, top_dir = t.trunk(trunk_height, trunk_radius, lean)
     base = t.r.uniform(0, TAU)
     for k in range(limbs):
-        ang = base + k / limbs * TAU + t.r.uniform(-0.35, 0.35)
+        ang = base + k / limbs * TAU + t.r.uniform(-0.3, 0.3)
         horiz = Vector((math.cos(ang), math.sin(ang), 0.0))
-        d = (horiz * 0.85 + Vector((0, 0, 0.55)) + top_dir * 0.2).normalized()
-        start = top - top_dir * t.r.uniform(0.0, 0.5) * scale
-        t.limb(start, d, limb_length * scale * t.r.uniform(0.8, 1.15), top_r * 0.62, 0, max_depth)
-    # One crowning clump on top so the crown reads as a dome.
-    t.clumps.append((top + Vector((0, 0, 1.6 * scale)), 1.05 * scale))
-    centre = sum((c for c, _ in t.clumps), Vector()) / len(t.clumps)
-    crown_top = max(c.z + r for c, r in t.clumps)
-    for c, r in t.clumps:
-        t.clump(c, r, centre, crown_top)
+        # Alternate steeper and flatter limbs: two layers of crown.
+        rise = 0.55 if k % 2 == 0 else 0.3
+        d = (horiz + Vector((0, 0, rise))).normalized()
+        start = top - top_dir * t.r.uniform(0.0, 0.7) * scale
+        t.limb(start, d, limb_length * scale * t.r.uniform(0.85, 1.15), top_r * 0.6, 0, max_depth)
+    # A low crowning shelf over the trunk so the middle isn't hollow.
+    t.add_clump(top + Vector((0, 0, 1.3 * scale)), 1.3 * scale, 0.55)
+    centre = sum((c for c, _r, _q in t.clumps), Vector()) / len(t.clumps)
+    crown_top = max(c.z + r for c, r, _q in t.clumps)
+    for c, r, q in t.clumps:
+        t.clump(c, r, centre, crown_top, q)
     builder.bm.faces.index_update()
     sphere = {f.index: (c.copy(), sq) for f, c, sq in t.sphere_faces}
     return len(t.clumps), sphere

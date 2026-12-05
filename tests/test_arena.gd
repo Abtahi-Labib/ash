@@ -184,7 +184,7 @@ func test_detailed_sakura_trees() -> void:
 		for mi: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
 			for s: int in mi.mesh.get_surface_count():
 				tris += mi.mesh.surface_get_array_index_len(s) / 3
-		assert_between(tris, 3000, 25000, path.get_file() + " detailed but within budget")
+		assert_between(tris, 3000, 35000, path.get_file() + " detailed but within budget")
 
 
 func test_far_tree_line_photos() -> void:
