@@ -212,6 +212,13 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
   `sway_speed`, `wind_dir`, `glow` / `glow_energy` (sunset warmth), `backlight` (light through petals), `alpha_cut`.
 - Bark: `M_Bark.tres` (texture + bump strength `normal_scale`).
 
+## Landscape (tools/blender/env_props.py)
+- Mountains: `layers` in `mountain_ranges()` (distance, depth, base height, peak height, haze); Fuji: the `fuji`
+  lines. Ground: `terrain_height()` (where hills start, how high), `FLAT_ZONES` (kept flat). Rocks / hill colours in
+  `boulder()`. Rebuild: `D:lender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models env`
+- Grass: `_build_grass()` in `scripts/arena/arena_sakura.gd` (count, ring 26-62 m, size); look: `grass.gdshader`
+  (`sway`, `tint`).
+
 ## Samurai characters (Blender model)
 - Shapes and clothes: `tools/blender/build_character.py`; animation clips: `tools/blender/anim_clips.py`
   (each clip is a small function — angles in degrees). Rebuild with Blender (MANUAL_STEPS E9).

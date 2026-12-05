@@ -24,6 +24,7 @@ MODELS = {
     "cliff": "res://assets/arena/models/cliff_waterfall.glb",
     "rocks": "res://assets/arena/models/rocks.glb",
     "mountains": "res://assets/arena/models/mountains.glb",
+    "terrain": "res://assets/arena/models/terrain.glb",
 }
 
 # name, model, position, rotation_y_degrees, scale
@@ -41,6 +42,7 @@ PLACEMENTS = [
     ("Torii", "torii", (0.0, 0, -15.5), 0, 1.0),
     ("Cliff", "cliff", (-3.0, 0, -54.0), 0, 1.0),
     ("Mountains", "mountains", (0, 0, 0), 0, 1.0),
+    ("Terrain", "terrain", (0, 0, 0), 0, 1.0),
     ("RocksA", "rocks", (-10.0, 0, 6.5), 30, 1.0),
     ("RocksB", "rocks", (11.0, 0, -9.5), 160, 1.0),
     ("RocksC", "rocks", (-15.5, 0, -11.0), 80, 1.2),

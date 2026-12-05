@@ -2,5 +2,5 @@
 
 [resource]
 resource_name = "M_Rock"
-albedo_color = Color(0.25, 0.22, 0.21, 1)
+vertex_color_use_as_albedo = true
 roughness = 0.95

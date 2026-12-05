@@ -5,7 +5,8 @@
 ## Blender (assets/arena/models/*.glb), sky, sun and spawn points. This script:
 ##  - swaps the models' preview materials ("M_*") for the real Godot ones
 ##  - adds lights / halos to the stone lanterns, mist cards, light shafts,
-##    dust motes, a distant line of small sakura trees and the railing collision
+##    dust motes, a distant line of sakura trees, grass on the hills and the
+##    railing collision
 ##  - applies the High or Low quality setup (CLAUDE.md section 11)
 ## Must keep: SpawnP1 / SpawnP2 markers (GameMode uses them).
 class_name ArenaSakura
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_setup_banners()
 	_setup_lanterns()
 	_build_far_tree_line()
+	_build_grass()
 	_build_mist()
 	_build_railing_collision()
 	if not low_quality:
@@ -131,6 +133,7 @@ func _build_far_tree_line() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
 	var spots: Array[Transform3D] = far_tree_spots(rng, 24 if low_quality else 48)
+	_put_on_ground(spots)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -154,6 +157,88 @@ func _build_far_tree_line() -> void:
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The cards move in the shader; give them a generous box so they never pop out.
 	inst.custom_aabb = AABB(Vector3(-90, -5, -90), Vector3(180, 40, 180))
+	add_child(inst)
+
+
+## Moves each spot onto the rolling ground (terrain.glb).
+func _put_on_ground(spots: Array[Transform3D]) -> void:
+	for i: int in spots.size():
+		spots[i].origin.y = ground_height(spots[i].origin.x, spots[i].origin.z) - 0.4
+
+
+## Height of the rolling ground at (x, z) (0 inside the courtyard). Uses a 2 m
+## grid made once from the terrain model's vertices.
+func ground_height(x: float, z: float) -> float:
+	if _ground_grid.is_empty():
+		_build_ground_grid()
+	var key := Vector2i(floori(x / GROUND_CELL), floori(z / GROUND_CELL))
+	for ring: int in 3:   # look a little further if this cell has no vertex
+		for dx: int in range(-ring, ring + 1):
+			for dz: int in range(-ring, ring + 1):
+				var k: Vector2i = key + Vector2i(dx, dz)
+				if _ground_grid.has(k):
+					return _ground_grid[k]
+	return 0.0
+
+
+const GROUND_CELL: float = 2.0
+var _ground_grid: Dictionary = {}
+
+
+func _build_ground_grid() -> void:
+	_ground_grid[Vector2i(0, 0)] = 0.0
+	var terrain: Node = get_node_or_null("Props/Terrain")
+	if terrain == null:
+		return
+	var sums: Dictionary = {}
+	for mi: MeshInstance3D in terrain.find_children("*", "MeshInstance3D", true, false):
+		var arrays: Array = mi.mesh.surface_get_arrays(0)
+		for v: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+			var w: Vector3 = mi.global_transform * v
+			var k := Vector2i(floori(w.x / GROUND_CELL), floori(w.z / GROUND_CELL))
+			var acc: Vector2 = sums.get(k, Vector2.ZERO)
+			sums[k] = acc + Vector2(w.y, 1.0)
+	for k: Vector2i in sums.keys():
+		var acc: Vector2 = sums[k]
+		_ground_grid[k] = acc.x / acc.y
+
+
+## Swaying grass tufts on the rolling ground (one MultiMesh). Starts where the
+## courtyard stones end; fewer on Low quality.
+func _build_grass() -> void:
+	var tex_path: String = "res://assets/arena/textures/grass.png"
+	if not ResourceLoader.exists(tex_path) or get_node_or_null("Props/Terrain") == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2024
+	var count: int = 900 if low_quality else 2600
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1, 1)
+	quad.center_offset = Vector3(0, 0.5, 0)   # stand on the ground
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://assets/arena/shaders/grass.gdshader")
+	mat.set_shader_parameter("blades", load(tex_path))
+	quad.material = mat
+	mm.mesh = quad
+	mm.instance_count = count
+	for i: int in count:
+		var a: float = rng.randf() * TAU
+		var r: float = lerpf(26.0, 62.0, pow(rng.randf(), 1.6))
+		var x: float = cos(a) * r
+		var z: float = sin(a) * r
+		var size: float = rng.randf_range(0.7, 1.3) * (1.0 + (r - 26.0) / 40.0)
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size * 1.3, size * 0.75, size))
+		mm.set_instance_transform(i, Transform3D(basis, Vector3(x, ground_height(x, z) - 0.05, z)))
+		var shade: float = rng.randf_range(0.8, 1.1)
+		mm.set_instance_color(i, Color(shade, shade, shade * 0.95))
+	var inst := MultiMeshInstance3D.new()
+	inst.name = "Grass"
+	inst.multimesh = mm
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.custom_aabb = AABB(Vector3(-70, -2, -70), Vector3(140, 20, 140))
 	add_child(inst)
 
 

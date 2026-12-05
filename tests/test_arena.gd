@@ -199,3 +199,17 @@ func test_far_tree_line_photos() -> void:
 		assert_between(flat, 30.0, 76.0, "outside the courtyard, before the mountains")
 		assert_almost_eq(t.origin.y, -0.3, 0.001, "standing on the ground")
 		assert_almost_eq(t.basis.x.length(), t.basis.y.length(), 0.001, "square card = undistorted photo")
+
+
+func test_landscape_terrain_and_grass() -> void:
+	var arena: ArenaSakura = (load("res://scenes/arena/arena_sakura.tscn") as PackedScene).instantiate()
+	arena.quality_override = 0
+	add_child_autofree(arena)
+	await wait_physics_frames(2)
+	assert_not_null(arena.get_node_or_null("Props/Terrain"), "rolling ground model")
+	assert_almost_eq(arena.ground_height(0.0, 0.0), 0.0, 0.01, "the courtyard stays flat")
+	assert_gt(arena.ground_height(0.0, 90.0), 1.0, "hills rise toward the mountains")
+	var grass: MultiMeshInstance3D = arena.get_node_or_null("Grass")
+	assert_not_null(grass, "grass tufts")
+	if grass != null:
+		assert_eq(grass.multimesh.instance_count, 900, "Low quality: fewer tufts")

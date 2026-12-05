@@ -9,6 +9,7 @@ shader = ExtResource("1_kf7tp")
 shader_parameter/tint = null
 shader_parameter/flower_scale = null
 shader_parameter/flower_amount = null
+shader_parameter/flower_contrast = null
 shader_parameter/glow = null
 shader_parameter/glow_energy = null
 shader_parameter/backlight = null

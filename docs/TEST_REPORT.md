@@ -418,3 +418,11 @@ Not checked: overdraw cost on a real phone (thousands of alpha-scissor cards) �
 | Performance 1280×720 AI vs AI | `perf_probe` | Low + touch: 314 FPS, 127 draw calls (max 139), 65k tris. High: 154 FPS, 236 draw calls, 236k tris |
 Honest note: the fluffy cards cost more (overlapping transparent cards): Low went from ~448 to ~314 FPS on this PC.
 On a weak phone, lowering the card count per clump (`count` in `Tree.clump`) is the first thing to try.
+
+## GoT-shaped trees + landscape (2026-12-05)
+| Check | Command / method | Result |
+|---|---|---|
+| All tests; scenes start clean | GUT, headless | ✅ 221/221 |
+| Visual: wide, side, back, under-the-tree views | recorded frames | ✅ after fixes (Fuji spike too tall, faceted slopes, dark rocks, horizon trees sunk into hills) |
+| Performance 1280×720 AI vs AI | `perf_probe` | Low + touch: 314 FPS, 122 draw calls, 144k tris. High: 120 FPS, 219 draw calls, 461k tris |
+Not checked on a phone. The mountains are still fairly low-poly up close (they are always far away in play).

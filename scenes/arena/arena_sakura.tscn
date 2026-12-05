@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://assets/arena/models/cliff_waterfall.glb" id="10_cliff"]
 [ext_resource type="PackedScene" path="res://assets/arena/models/rocks.glb" id="11_rocks"]
 [ext_resource type="PackedScene" path="res://assets/arena/models/mountains.glb" id="12_mountains"]
+[ext_resource type="PackedScene" path="res://assets/arena/models/terrain.glb" id="13_terrain"]
 [ext_resource type="Script" path="res://scripts/arena/arena_sakura.gd" id="s_arena"]
 [ext_resource type="Material" path="res://assets/arena/materials/Floor.tres" id="m_floor"]
 [ext_resource type="Script" path="res://scripts/fx/petal_wind.gd" id="s_petals"]
@@ -120,6 +121,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -15.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -54)
 
 [node name="Mountains" parent="Props" instance=ExtResource("12_mountains")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Terrain" parent="Props" instance=ExtResource("13_terrain")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
 
 [node name="RocksA" parent="Props" instance=ExtResource("11_rocks")]

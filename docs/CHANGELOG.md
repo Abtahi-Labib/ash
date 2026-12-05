@@ -230,3 +230,13 @@
 - Horizon: `tools/bake_tree_impostors.gd` photographs the 3 trees from 2 sides into `far_trees.png`; the arena shows
   48 (Low 24) camera-facing cards in loose groups (`far_trees.gdshader`, one draw call). Old flat blossom cards gone.
 - 1 new test (220 total).
+
+## 2026-12-05 — Ghost-of-Tsushima-style landscape
+- `tools/blender/env_props.py` (build with `build_arena_props.py -- assets/arena/models env`):
+  three layered mountain ranges with ridged peaks and a gentle Fuji-like summit (hazier further away), rolling
+  grassy terrain around the courtyard (flat under the pagoda hill and the waterfall), weathered mossy boulder
+  clusters, the pagoda hill as stacked rocky terraces. Replaces the pyramid mountains and blob rocks.
+- Materials M_Mountain / M_Rock / new M_Terrain use the meshes' colours.
+- Arena: swaying grass tufts on the hills (`grass.gdshader`, one MultiMesh, 2600 / Low 900), horizon trees placed on
+  the hills via `ArenaSakura.ground_height()`.
+- 1 new test (221 total).

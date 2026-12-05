@@ -19,6 +19,7 @@ func _init() -> void:
 	# with buds, mixed), used by tools/blender/sakura_tree.py.
 	_save(_atlas4([_blossom_cluster(512, 11, false, true), _blossom_cluster(512, 29, true),
 		_blossom_cluster(512, 47, false, true, true), _blossom_cluster(512, 83, true, true)]), "blossom_atlas.png")
+	_save(_grass(256), "grass.png")
 	var bark: Array[Image] = _bark(512)
 	_save(bark[0], "bark.png")
 	_save(bark[1], "bark_normal.png")
@@ -117,6 +118,32 @@ static func _draw_twig(img: Image, from: Vector2, to: Vector2, width: float) -> 
 					continue
 				if Vector2(ox, oy).length() <= w:
 					img.set_pixel(q.x, q.y, Color(0.18, 0.1, 0.08, 1.0))
+
+
+## A tuft of grass blades (dark at the root, light at the tips), for grass cards.
+static func _grass(size: int) -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	for b: int in 46:
+		var base_x: float = size * (0.2 + rng.randf() * 0.6)
+		var h: float = size * rng.randf_range(0.45, 0.95)
+		var lean: float = rng.randf_range(-0.35, 0.35) * size
+		var w: float = rng.randf_range(3.0, 6.0) * size / 256.0
+		var tint := Color(0.42, 0.5, 0.2).lerp(Color(0.62, 0.62, 0.3), rng.randf())
+		for i: int in int(h):
+			var t: float = i / h
+			var x: float = base_x + lean * t * t
+			var y: float = size - 1 - i
+			var half: float = w * (1.0 - t) + 0.5
+			for ox: int in range(-int(ceil(half)), int(ceil(half)) + 1):
+				var px: int = int(x) + ox
+				if px < 0 or px >= size or y < 0:
+					continue
+				var c: Color = tint.darkened(0.55 * (1.0 - t)).lerp(Color(0.85, 0.8, 0.5), t * t * 0.4)
+				img.set_pixel(px, int(y), Color(c.r, c.g, c.b, 1.0))
+	return img
 
 
 ## Four images in a 2x2 grid (tree cards pick one quarter).

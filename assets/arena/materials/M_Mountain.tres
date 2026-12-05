@@ -2,4 +2,4 @@
 
 [resource]
 resource_name = "M_Mountain"
-albedo_color = Color(0.36, 0.27, 0.33, 1)
+vertex_color_use_as_albedo = true

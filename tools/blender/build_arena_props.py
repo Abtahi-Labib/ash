@@ -10,6 +10,7 @@ Models: sakura_tree_big, sakura_tree_small_a/b, pagoda, torii, stone_lantern,
 banner, railing_ring, rock_hill, cliff_waterfall, rocks, mountains.
 Mobile-friendly. Real art can replace any of them later.
 Only the trees:  ... build_arena_props.py -- assets/arena/models trees
+Only the landscape (mountains, terrain, rocks, hill): ... -- assets/arena/models env
 """
 import math
 import os
@@ -336,6 +337,56 @@ def mountains():
     export_glb(out("mountains"))
 
 
+# ---------------------------------------------------------------- landscape v2
+# (tools/blender/env_props.py: layered mountain ranges, rolling terrain,
+# weathered boulders, terraced pagoda hill — the stylized look of the trees)
+
+def _env():
+    import importlib
+    import env_props
+    importlib.reload(env_props)
+    return env_props
+
+
+def mountains_v2():
+    reset()
+    b = Builder("Mountains")
+    _env().mountain_ranges(b, mats()["mountain"])
+    b.to_object()
+    export_glb(out("mountains"))
+
+
+def terrain_v2():
+    reset()
+    m = mats()
+    m["terrain"] = material("M_Terrain", (0.4, 0.4, 0.25))
+    b = Builder("Terrain")
+    _env().terrain(b, m["terrain"])
+    b.to_object()
+    export_glb(out("terrain"))
+
+
+def rocks_v2():
+    reset()
+    m = mats()
+    env = _env()
+    for i in range(3):
+        b = Builder("Rocks_%d" % i)
+        env.rock_cluster(b, m["rock"], 20 + i * 5, rng(20 + i))
+        ob = b.to_object()
+        ob.location.x = (i - 1) * 3.0
+    export_glb(out("rocks"))
+
+
+def rock_hill_v2():
+    reset()
+    m = mats()
+    b = Builder("RockHill")
+    _env().hill(b, m["rock"], rng(5))
+    b.to_object()
+    export_glb(out("rock_hill"))
+
+
 # ---------------------------------------------------------------- main
 
 if __name__ == "__main__":
@@ -345,6 +396,13 @@ if __name__ == "__main__":
     sakura_tree_v2("sakura_tree_small_b", seed=21, scale=0.95, limbs=7, lean=(-0.15, 0.05))
     # (The distant tree line uses pictures of these trees: tools/bake_tree_impostors.gd.)
     if "trees" in sys.argv:
+        print("ALL_DONE")
+        sys.exit(0)
+    if "env" in sys.argv:   # only the landscape: mountains, terrain, rocks, hill
+        mountains_v2()
+        terrain_v2()
+        rocks_v2()
+        rock_hill_v2()
         print("ALL_DONE")
         sys.exit(0)
     pagoda()

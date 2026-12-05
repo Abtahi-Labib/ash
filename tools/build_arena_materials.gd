@@ -37,7 +37,10 @@ func _init() -> void:
 	clump.shader = load(SH + "blossom_clump.gdshader")
 	_save("M_BlossomClump", clump)
 	_save("M_Stone", _lit(Color(0.47, 0.44, 0.41), 0.85, true))
-	_save("M_Rock", _lit(Color(0.25, 0.22, 0.21), 0.95))
+	# Rocks, mountains and the rolling ground carry their colours in the mesh
+	# (tools/blender/env_props.py: mossy tops, hazy far ranges, grass / petals).
+	_save("M_Rock", _lit(Color(1, 1, 1), 0.95, true))
+	_save("M_Terrain", _lit(Color(1, 1, 1), 1.0, true))
 	_save("M_Wood", _lit(Color(0.27, 0.16, 0.09), 0.8))
 	_save("M_WoodDark", _lit(Color(0.11, 0.07, 0.05), 0.8))
 	_save("M_LacquerRed", _lit(Color(0.55, 0.07, 0.05), 0.5))
@@ -52,7 +55,7 @@ func _init() -> void:
 	glow.emission = Color(1.0, 0.55, 0.2)
 	glow.emission_energy_multiplier = 3.0
 	_save("M_LanternGlow", glow)
-	var mountain := _lit(Color(0.36, 0.27, 0.33), 1.0)
+	var mountain := _lit(Color(1, 1, 1), 1.0, true)
 	_save("M_Mountain", mountain)
 	var water := _lit(Color(0.16, 0.16, 0.2), 0.08)
 	water.metallic = 0.3
