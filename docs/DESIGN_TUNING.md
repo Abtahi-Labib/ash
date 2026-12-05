@@ -197,6 +197,14 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
   tune their damage / speed / lunge there like any attack. Their **Requires Skill** field locks them.
   Light 3's combo window now also leads to the finale.
 
+## Sakura trees
+- Shape: `sakura_tree_v2(...)` calls in `tools/blender/build_arena_props.py` — `scale`, `depth_max` (branch levels),
+  `density` (blossom clusters; lower = cheaper on phones), `weeping` (hanging strands), `lean`. Rebuild only the trees:
+  `D:lender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models trees`
+- Look: `assets/arena/materials/M_Blossom.tres` (shader `blossom.gdshader`): `sway` (metres the crown moves),
+  `sway_speed`, `wind_dir`, `glow` / `glow_energy` (sunset warmth), `backlight` (light through petals), `alpha_cut`.
+- Bark: `M_Bark.tres` (texture + bump strength `normal_scale`).
+
 ## Samurai characters (Blender model)
 - Shapes and clothes: `tools/blender/build_character.py`; animation clips: `tools/blender/anim_clips.py`
   (each clip is a small function — angles in degrees). Rebuild with Blender (MANUAL_STEPS E9).

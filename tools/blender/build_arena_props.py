@@ -8,7 +8,8 @@ Run (no Blender window opens):
 
 Models: sakura_tree_big, sakura_tree_small_a/b, pagoda, torii, stone_lantern,
 banner, railing_ring, rock_hill, cliff_waterfall, rocks, mountains.
-All low-poly (mobile-friendly). Real art can replace any of them later.
+Mobile-friendly. Real art can replace any of them later.
+Only the trees:  ... build_arena_props.py -- assets/arena/models trees
 """
 import math
 import os
@@ -108,6 +109,23 @@ def sakura_tree(name, seed, scale=1.0, depth_max=4, cards_per_tip=(6, 9), card_s
     b.to_object()
     export_glb(out(name))
     return len(tips)
+
+
+def sakura_tree_v2(name, seed, scale=1.0, depth_max=5, lean=(0.28, 0.0), density=1.0, weeping=False,
+                   trunk_len=5.4, trunk_radius=0.75):
+    """Detailed tree (tools/blender/sakura_tree.py): smooth gnarled branches,
+    flared trunk, dense shaded blossom clusters, optional weeping strands."""
+    import importlib
+    import sakura_tree
+    importlib.reload(sakura_tree)
+    reset()
+    b = Builder(name)
+    cards = sakura_tree.build(b, mats(), rng(seed), scale=scale, depth_max=depth_max, lean=lean,
+                              trunk_len=trunk_len, trunk_radius=trunk_radius, density=density, weeping=weeping)
+    ob = b.to_object()
+    tris = sum(len(f.vertices) - 2 for f in ob.data.polygons)
+    print("TREE %-22s cards %4d  triangles %6d" % (name, cards, tris))
+    export_glb(out(name))
 
 
 # ---------------------------------------------------------------- pagoda
@@ -318,10 +336,14 @@ def mountains():
 # ---------------------------------------------------------------- main
 
 if __name__ == "__main__":
-    tips = sakura_tree("sakura_tree_big", seed=7, scale=1.0, depth_max=4)
-    print("big tree tips:", tips)
-    sakura_tree("sakura_tree_small_a", seed=13, scale=0.6, depth_max=3, cards_per_tip=(5, 7), lean=(0.1, 0.15))
-    sakura_tree("sakura_tree_small_b", seed=21, scale=0.7, depth_max=3, cards_per_tip=(5, 8), lean=(-0.15, 0.05))
+    # (The first, chunkier tree is still in sakura_tree() above for reference.)
+    sakura_tree_v2("sakura_tree_big", seed=7, scale=1.0, depth_max=5, weeping=True)
+    sakura_tree_v2("sakura_tree_small_a", seed=13, scale=0.62, depth_max=4, lean=(0.1, 0.15), density=0.9)
+    sakura_tree_v2("sakura_tree_small_b", seed=21, scale=0.7, depth_max=4, lean=(-0.15, 0.05), density=0.9,
+                   weeping=True)
+    if "trees" in sys.argv:
+        print("ALL_DONE")
+        sys.exit(0)
     pagoda()
     torii()
     stone_lantern()

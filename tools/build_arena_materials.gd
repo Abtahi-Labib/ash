@@ -19,15 +19,18 @@ func _init() -> void:
 	_force = "--force" in OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 
-	_save("M_Bark", _lit(Color(0.1, 0.07, 0.06), 0.95, true))
-	var blossom := _lit(Color(1, 1, 1), 1.0, true)
-	blossom.albedo_texture = load(TEX + "blossom_atlas.png")
-	blossom.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	blossom.alpha_scissor_threshold = 0.45
-	blossom.cull_mode = BaseMaterial3D.CULL_DISABLED
-	blossom.emission_enabled = true
-	blossom.emission = Color(0.45, 0.16, 0.2)   # sunset glow inside the canopy
-	blossom.emission_energy_multiplier = 0.6
+	# Cherry bark: texture with lenticel stripes + bump map, darkened near the
+	# ground by the trees' vertex colours.
+	var bark := _lit(Color(1, 1, 1), 0.95, true)
+	bark.albedo_texture = load(TEX + "bark.png")
+	bark.normal_enabled = true
+	bark.normal_texture = load(TEX + "bark_normal.png")
+	bark.normal_scale = 1.2
+	_save("M_Bark", bark)
+	# Canopy cards: wind sway, sunset glow and light through the petals.
+	var blossom := ShaderMaterial.new()
+	blossom.shader = load(SH + "blossom.gdshader")
+	blossom.set_shader_parameter("atlas", load(TEX + "blossom_atlas.png"))
 	_save("M_Blossom", blossom)
 	_save("M_Stone", _lit(Color(0.47, 0.44, 0.41), 0.85, true))
 	_save("M_Rock", _lit(Color(0.25, 0.22, 0.21), 0.95))

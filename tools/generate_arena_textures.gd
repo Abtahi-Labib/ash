@@ -15,7 +15,13 @@ func _init() -> void:
 	_save(_petal(64), "petal.png")
 	_save(_blossom_cluster(256, 11), "blossom_cluster.png")
 	_save(_blossom_cluster(256, 29, true), "blossom_cluster_dense.png")
-	_save(_atlas(_blossom_cluster(256, 11), _blossom_cluster(256, 29, true)), "blossom_atlas.png")
+	# Tree canopy cards: 2x2 atlas of 512 px clusters (sparse with twigs, dense,
+	# with buds, mixed), used by tools/blender/sakura_tree.py.
+	_save(_atlas4([_blossom_cluster(512, 11, false, true), _blossom_cluster(512, 29, true),
+		_blossom_cluster(512, 47, false, true, true), _blossom_cluster(512, 83, true, true)]), "blossom_atlas.png")
+	var bark: Array[Image] = _bark(512)
+	_save(bark[0], "bark.png")
+	_save(bark[1], "bark_normal.png")
 	_save(_mist(256, 128), "mist.png")
 	_save(_shaft(64, 256), "light_shaft.png")
 	_save(_glow(64), "glow.png")
@@ -63,25 +69,98 @@ static func _petal(size: int) -> Image:
 
 
 ## A cluster of 5-petal blossoms and loose petals, for canopy cards.
-static func _blossom_cluster(size: int, seed_value: int, dense: bool = false) -> Image:
+## twigs: thin dark twigs drawn first; buds: some closed deep-pink buds.
+static func _blossom_cluster(size: int, seed_value: int, dense: bool = false, twigs: bool = false,
+		buds: bool = false) -> Image:
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var count: int = 120 if dense else 70
+	var k: float = size / 256.0
+	if twigs:
+		for t: int in 5:
+			var a: float = rng.randf() * TAU
+			var from := Vector2(size * 0.5, size * 0.5) + Vector2(cos(a), sin(a)) * size * 0.05
+			var to := Vector2(size * 0.5, size * 0.5) + Vector2(cos(a + rng.randf_range(-0.4, 0.4)), sin(a)) * size * 0.4
+			_draw_twig(img, from, to, 2.2 * k)
+	var count: int = (220 if dense else 130) if size >= 512 else (120 if dense else 70)
 	for i: int in count:
 		# Keep blossoms inside a rough round cluster so card edges are invisible.
 		var ang: float = rng.randf() * TAU
 		var rad: float = sqrt(rng.randf()) * size * 0.42
 		var cx: float = size * 0.5 + cos(ang) * rad
 		var cy: float = size * 0.5 + sin(ang) * rad
-		var flower_r: float = rng.randf_range(9.0, 17.0)
+		var flower_r: float = rng.randf_range(9.0, 17.0) * k * (0.8 if size >= 512 else 1.0)
 		var pink := Color(1.0, rng.randf_range(0.62, 0.86), rng.randf_range(0.74, 0.9))
 		if rng.randf() < 0.25:
 			pink = Color(0.95, 0.52, 0.66)   # a few deeper pink blossoms
 		var rot: float = rng.randf() * TAU
-		_draw_flower(img, cx, cy, flower_r, rot, pink)
+		if buds and rng.randf() < 0.18:
+			_draw_flower(img, cx, cy, flower_r * 0.45, rot, Color(0.85, 0.3, 0.42))   # closed bud
+		else:
+			_draw_flower(img, cx, cy, flower_r, rot, pink)
 	return img
+
+
+## A thin, slightly bent dark twig (canopy cards show a little wood).
+static func _draw_twig(img: Image, from: Vector2, to: Vector2, width: float) -> void:
+	var steps: int = int(from.distance_to(to))
+	var bend := (to - from).orthogonal().normalized() * from.distance_to(to) * 0.12
+	for i: int in steps:
+		var t: float = i / float(maxi(steps, 1))
+		var p: Vector2 = from.lerp(to, t) + bend * sin(t * PI)
+		var w: float = width * (1.0 - t * 0.6)
+		for oy: int in range(-int(ceil(w)), int(ceil(w)) + 1):
+			for ox: int in range(-int(ceil(w)), int(ceil(w)) + 1):
+				var q := Vector2i(int(p.x) + ox, int(p.y) + oy)
+				if q.x < 0 or q.y < 0 or q.x >= img.get_width() or q.y >= img.get_height():
+					continue
+				if Vector2(ox, oy).length() <= w:
+					img.set_pixel(q.x, q.y, Color(0.18, 0.1, 0.08, 1.0))
+
+
+## Four images in a 2x2 grid (tree cards pick one quarter).
+static func _atlas4(list: Array) -> Image:
+	var w: int = (list[0] as Image).get_width()
+	var img := Image.create(w * 2, w * 2, false, Image.FORMAT_RGBA8)
+	for i: int in 4:
+		var src: Image = list[i]
+		img.blit_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), Vector2i((i % 2) * w, (i / 2) * w))
+	return img
+
+
+## Cherry bark: dark red-brown with the typical horizontal lenticel stripes
+## and rough vertical cracks. Tiles in both directions. Returns [albedo, normal].
+static func _bark(size: int) -> Array[Image]:
+	var height := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var albedo := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var cracks := FastNoiseLite.new()
+	cracks.seed = 5
+	cracks.frequency = 0.02
+	cracks.fractal_octaves = 4
+	var grain := FastNoiseLite.new()
+	grain.seed = 9
+	grain.frequency = 0.08
+	for py: int in size:
+		for px: int in size:
+			# Sample noise on a torus so the texture tiles.
+			var a: float = px / float(size) * TAU
+			var b: float = py / float(size) * TAU
+			var c: float = cracks.get_noise_3d(cos(a) * 45.0, sin(a) * 45.0, cos(b) * 8.0 + sin(b) * 8.0) * 0.5 + 0.5
+			var g: float = grain.get_noise_3d(cos(a) * 30.0, sin(a) * 30.0, cos(b) * 30.0 + sin(b) * 30.0) * 0.5 + 0.5
+			var crack: float = smoothstep(0.42, 0.26, c)          # long vertical cracks
+			# Lenticels: short horizontal light stripes.
+			var row: float = fmod(py * 0.11 + g * 1.5, 1.0)
+			var stripe: float = smoothstep(0.06, 0.0, absf(row - 0.5)) * smoothstep(0.45, 0.65, g)
+			var h: float = clampf(0.55 + 0.35 * c - 0.5 * crack + 0.15 * stripe, 0.0, 1.0)
+			height.set_pixel(px, py, Color(h, h, h))
+			var base := Color(0.17, 0.09, 0.08).lerp(Color(0.38, 0.23, 0.18), smoothstep(0.2, 0.8, g))
+			base = base.lerp(Color(0.05, 0.03, 0.03), crack * 0.8)
+			base = base.lerp(Color(0.5, 0.38, 0.32), stripe * 0.55)
+			albedo.set_pixel(px, py, base)
+	var normal: Image = height.duplicate()
+	normal.bump_map_to_normal_map(10.0)
+	return [albedo, normal]
 
 
 static func _draw_flower(img: Image, cx: float, cy: float, r: float, rot: float, col: Color) -> void:

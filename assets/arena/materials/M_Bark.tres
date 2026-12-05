@@ -1,7 +1,13 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/arena/textures/bark.png" id="1_a56iq"]
+[ext_resource type="Texture2D" path="res://assets/arena/textures/bark_normal.png" id="2_v61av"]
+
 [resource]
 resource_name = "M_Bark"
 vertex_color_use_as_albedo = true
-albedo_color = Color(0.1, 0.07, 0.06, 1)
+albedo_texture = ExtResource("1_a56iq")
 roughness = 0.95
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("2_v61av")

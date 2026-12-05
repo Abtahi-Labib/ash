@@ -204,3 +204,11 @@
   T-pose fits our A-pose; turned 180° for our facing), then plants the feet. Replaces idle (Sword_Idle), walk_f
   (Walk_Loop), run (Jog_Fwd_Loop), hit (Hit_Chest), hit_heavy (Hit_Head), death (Death01).
 - Clip speeds measured from their root-motion version: walk 0.96 m/s, jog 5.5 m/s (`SamuraiModel`).
+
+## 2026-12-05 — Detailed sakura trees
+- `tools/blender/sakura_tree.py`: smooth curved branches (swept tubes with bark UVs), lobed flared trunk, roots,
+  5 levels of branching, dense shaded blossom clusters along the outer branches, weeping strands (big tree and one
+  small tree). Big tree ~3,100 cards / 17k triangles, small ones ~700 cards / 6k.
+- Textures: 2x2 blossom atlas of 512 px clusters (twigs, buds), cherry bark with lenticel stripes + normal map.
+- `assets/arena/shaders/blossom.gdshader`: wind sway growing with height, sunset glow, light through the petals.
+- 1 new test (219 total).

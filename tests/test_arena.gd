@@ -166,3 +166,22 @@ func test_blob_shadow_only_on_low() -> void:
 	var g: Fighter = FIGHTER_SCENE.instantiate()
 	add_child_autofree(g)
 	assert_false(g.body.get_node("BlobShadow").visible)
+
+
+func test_detailed_sakura_trees() -> void:
+	# Blender trees (tools/blender/sakura_tree.py): textured bark + swaying blossom shader, within budget.
+	var bark: StandardMaterial3D = load("res://assets/arena/materials/M_Bark.tres")
+	assert_not_null(bark.albedo_texture, "bark texture")
+	assert_true(bark.normal_enabled, "bark bump map")
+	var blossom: ShaderMaterial = load("res://assets/arena/materials/M_Blossom.tres")
+	assert_eq(blossom.shader.resource_path, "res://assets/arena/shaders/blossom.gdshader")
+	assert_not_null(blossom.get_shader_parameter("atlas"))
+	for path: String in ["res://assets/arena/models/sakura_tree_big.glb",
+			"res://assets/arena/models/sakura_tree_small_a.glb"]:
+		var tree: Node = (load(path) as PackedScene).instantiate()
+		add_child_autofree(tree)
+		var tris: int = 0
+		for mi: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+			for s: int in mi.mesh.get_surface_count():
+				tris += mi.mesh.surface_get_array_index_len(s) / 3
+		assert_between(tris, 3000, 25000, path.get_file() + " detailed but within budget")

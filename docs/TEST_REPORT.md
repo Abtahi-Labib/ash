@@ -393,3 +393,12 @@ Not checked: how it feels by hand; foot sliding during lunges (the game moves th
 | Visual: Blender previews (walk, jog, hits, death) and a Normal AI duel from the side | recorded frames | ✅ after fixing the run (feet were forced down during the airborne moment) |
 | Performance High, 1280×720 | `perf_probe` | 188 FPS, 216 draw calls |
 Not checked: hand-play; diagonal moves blend a Quaternius walk with a code-made side step (different rhythms).
+
+## Detailed sakura trees (2026-12-05)
+| Check | Command / method | Result |
+|---|---|---|
+| All tests; scenes start clean | GUT, headless | ✅ 219/219 |
+| Visual: overview, close-up, under the canopy, gameplay view | recorded frames | ✅ |
+| Performance 1280×720 AI vs AI | `perf_probe` | Low + touch: 414 FPS, 120 draw calls, 51k triangles. High: 227 FPS, 233 draw calls, 155k triangles |
+Not checked: overdraw cost on a real phone (thousands of alpha-scissor cards) — if a phone struggles, lower the tree
+`density` in `build_arena_props.py` or add a Low tree variant.
