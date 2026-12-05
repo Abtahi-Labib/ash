@@ -196,3 +196,11 @@
 - `SamuraiModel`: attack one-shot synced so the step lands when the blade becomes dangerous; guard stance blended in
   while blocking / parrying; dodge clip by direction; heavy hits stagger harder. Sword swing and hit boxes unchanged.
 - 2 new tests (218 total).
+
+## 2026-12-05 — Quaternius animations retargeted
+- Downloaded the free Quaternius Universal Animation Library (Standard, 15 MB, CC0) into
+  `assets/characters/quaternius/` (not in Git).
+- `tools/blender/retarget_ual.py`: copies their motion onto our rig bone by bone (matching bone directions, so their
+  T-pose fits our A-pose; turned 180° for our facing), then plants the feet. Replaces idle (Sword_Idle), walk_f
+  (Walk_Loop), run (Jog_Fwd_Loop), hit (Hit_Chest), hit_heavy (Hit_Head), death (Death01).
+- Clip speeds measured from their root-motion version: walk 0.96 m/s, jog 5.5 m/s (`SamuraiModel`).

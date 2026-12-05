@@ -383,3 +383,13 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
 | Visual: Hard AI vs AI from the side — lunges, deep heavy stance, dodge crouch, guard, parry spark | recorded frames | ✅ |
 | Performance, Low + touch, 1280×720 | `perf_probe` | 425 FPS, 108 draw calls (no slowdown) |
 Not checked: how it feels by hand; foot sliding during lunges (the game moves the fighter, the clip only steps).
+
+## Quaternius animations retargeted (2026-12-05)
+| Check | Command / method | Result |
+|---|---|---|
+| Zip checked (only .glb / .fbx / .png / .txt), CC0 licence file present | `unzip -Z1`, License.txt | ✅ |
+| Retarget of 6 clips; speeds from the root-motion file (walk 0.97 m/s, jog 5.36 m/s before scaling) | Blender build + measurement script | ✅ |
+| All tests; scenes start clean; LAN two-process test | GUT, headless, `run_lan_test.sh` | ✅ 218/218, 13/13 |
+| Visual: Blender previews (walk, jog, hits, death) and a Normal AI duel from the side | recorded frames | ✅ after fixing the run (feet were forced down during the airborne moment) |
+| Performance High, 1280×720 | `perf_probe` | 188 FPS, 216 draw calls |
+Not checked: hand-play; diagonal moves blend a Quaternius walk with a code-made side step (different rhythms).

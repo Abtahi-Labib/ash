@@ -268,6 +268,10 @@ dying and celebrating look like real motion instead of code-made poses. The swor
    (it already exists; keep the `.gdignore` file that is in it).
 6. Tell Claude **"Quaternius animations done"**.
 
+**Status (2026-12-05):** done — the free pack is in that folder and the character build uses it
+automatically (idle, walk, run, hit, heavy hit and death come from it). If you ever delete the folder,
+the build falls back to the code-made clips.
+
 ## E10. Local multiplayer (LAN) — Milestone 10
 
 **How it works:** one player taps **Host**, the other taps **Join**. Both devices must be on the **same Wi-Fi**

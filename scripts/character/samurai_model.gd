@@ -18,10 +18,12 @@ extends Node3D
 const SCENE: PackedScene = preload("res://assets/characters/samurai.glb")
 const LOOPING: Array[StringName] = [&"idle", &"walk_f", &"walk_b", &"walk_l", &"walk_r", &"run",
 	&"broken", &"victory"]
-## Ground speed of the clips at play speed 1 (printed by anim_clips.py).
-const WALK_SPEED: float = 1.88
+## Ground speed of the clips at play speed 1 (printed by the Blender build:
+## walk_f / run come from Quaternius' Walk_Loop / Jog_Fwd_Loop, measured on
+## their root-motion version; the side steps are code-made).
+const WALK_SPEED: float = 0.96
 const SIDE_SPEED: float = 1.0
-const RUN_SPEED: float = 3.57
+const RUN_SPEED: float = 5.52
 const STATES: Array[String] = ["loco", "broken", "death", "bow", "victory"]
 ## Body clips for attacks; the strike lands at STRIKE_AT of each clip
 ## (tools/blender/anim_clips.py), so the clip is sped up / slowed down to

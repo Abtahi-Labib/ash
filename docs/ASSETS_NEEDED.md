@@ -10,7 +10,7 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 | Need | Suggested free source | License | Status |
 |---|---|---|---|
 | Humanoid base characters, Body A (masculine) and Body B (feminine), one shared skeleton | made in Blender by `tools/blender/build_character.py` (stylised, ~4.5k triangles per look) | own | 🟨 stylised, made by code |
-| Locomotion + sword animations (idle, walk, run, strafe, attacks, parry, block, dodge, hit, death) | 12 clips keyed by code in `tools/blender/anim_clips.py`; arm swings come from the combat code + IK. Motion-captured clips (Mixamo) would look more natural | own / Mixamo license | 🟨 keyed by code |
+| Locomotion + sword animations (idle, walk, run, strafe, attacks, parry, block, dodge, hit, death) | idle, walk, run, hit ×2, death: **Quaternius Universal Animation Library (free Standard)**, retargeted by `tools/blender/retarget_ual.py`. Strafe, back-step, dodges, kneel, bow, victory, attack bodies: code-made (`anim_clips.py`). The paid UAL Pro (8-direction strafing) would replace the rest | CC0 / own | ✅ partly real motion, 🟨 rest keyed by code |
 | Separate "Kage" (agile) style animation set | Mixamo sword packs | Mixamo license | ⬜ |
 | Finisher animation pairs (attacker + victim), 2 per weapon — katana needs `finisher_katana_iaido`, `finisher_katana_judgement` | Mixamo / custom | — | 🟨 procedural arm poses |
 | Bow (round start) and victory pose animations | `anim_clips.py` (bow, victory) | own | 🟨 keyed by code |

@@ -68,8 +68,10 @@ def apply_pose(rig, pose):
 def ground(rig, mode):
     """Move the hips so the body touches the floor (z = 0)."""
     pbs = rig.pose.bones
-    if mode == "feet":
+    if mode in ("feet", "lift"):
         dz = min(min(pbs[f"foot.{s}"].head.z - 0.09, pbs[f"foot.{s}"].tail.z - 0.02) for s in ("R", "L"))
+        if mode == "lift":
+            dz = min(dz, 0.0)   # only lift feet out of the floor; running has moments in the air
     else:   # lowest point of any leg / body bone, with a body radius
         pts = []
         for n in BODY_BONES + (ARM_BONES if mode == "all_arms" else []):

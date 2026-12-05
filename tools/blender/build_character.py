@@ -665,13 +665,21 @@ if __name__ == "__main__":
     rig, parts = build()
     triangle_report(parts)
     anim_clips.build_all(rig)
+    # Natural motion from Quaternius' free animation pack, if it was downloaded
+    # (MANUAL_STEPS E9b). Replaces idle, walk_f, run, hit, hit_heavy, death.
+    import retarget_ual
+    importlib.reload(retarget_ual)
+    if retarget_ual.available():
+        UAL_SPEEDS = retarget_ual.retarget_all(rig, anim_clips.ground)
+        print("UAL SPEEDS", {k: round(v, 2) for k, v in UAL_SPEEDS.items()})
+    else:
+        print("UAL pack not found - keeping the code-made clips")
     if PREVIEW_DIR:
         os.makedirs(PREVIEW_DIR, exist_ok=True)
         look = {"Body_A", "Top_robe_black_torn", "Hakama_robe_black_torn", "Obi_robe_black_torn", "Hair_topknot"}
-        for clip, frame, ang in (("atk_light", 13, 1.2), ("atk_heavy", 20, 1.2), ("atk_thrust", 15, 1.57),
-                                 ("atk_spin", 12, 0.6), ("atk_dash", 11, 1.57), ("guard", 0, 1.2),
-                                 ("dodge_b", 7, 1.57), ("dodge_r", 7, 0.2), ("hit_heavy", 4, 1.4)):
-            preview_pose(rig, parts, os.path.join(PREVIEW_DIR, "pose_%s.png" % clip), look, clip, frame, ang)
+        for clip, frame, ang in (("idle", 10, 0.9), ("run", 3, 1.57), ("run", 10, 1.57), ("run", 17, 1.57),
+                                 ("hit", 4, 1.4), ("hit_heavy", 5, 1.4), ("death", 20, 1.2), ("death", 57, 1.0)):
+            preview_pose(rig, parts, os.path.join(PREVIEW_DIR, "pose_%s_%d.png" % (clip, frame)), look, clip, frame, ang)
     if PREVIEW_DIR:
         os.makedirs(PREVIEW_DIR, exist_ok=True)
         preview(rig, parts, os.path.join(PREVIEW_DIR, "a_black.png"),
