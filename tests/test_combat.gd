@@ -56,9 +56,12 @@ func _record_attacks(f: Fighter) -> Array[StringName]:
 # ------------------------------------------------------------------ pure logic
 
 func test_katana_data_matches_design() -> void:
-	assert_eq(KATANA.attacks.size(), 6)
+	# 6 normal attacks + 3 skill-tree techniques (dash slash, finale, riposte).
+	assert_eq(KATANA.attacks.size(), 9)
 	assert_eq(KATANA.parry_window, 0.2)
 	for a: AttackData in KATANA.attacks:
+		if a.requires_skill != &"":
+			continue   # techniques have their own numbers (data/weapons/katana.tres)
 		if a.is_heavy():
 			assert_eq(a.damage, 25.0, a.id)
 		else:

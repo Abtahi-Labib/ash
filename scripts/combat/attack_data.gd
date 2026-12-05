@@ -47,6 +47,9 @@ enum Kind { LIGHT, HEAVY }
 @export var next_on_light: int = -1
 ## Same, for Heavy. -1 = chain ends.
 @export var next_on_heavy: int = -1
+## Skill-tree technique needed to use this attack (empty = everyone can).
+## See data/skills/skill_tree.tres.
+@export var requires_skill: StringName = &""
 
 @export_group("Motion")
 ## How far the fighter steps forward during the swing.

@@ -29,6 +29,10 @@ var stamina: float = 100.0
 var exhausted: bool = false
 var _regen_wait: float = 0.0
 
+## Skill-tree boosts (1 = normal): stamina regeneration and posture decay speed.
+var regen_mult: float = 1.0
+var posture_decay_mult: float = 1.0
+
 var max_posture: float = 100.0
 var posture: float = 0.0
 var _posture_wait: float = 0.0
@@ -121,7 +125,7 @@ func _tick_stamina(dt: float, blocking: bool) -> void:
 			exhausted = true
 	else:
 		var regen_time: float = _consume_wait(dt, "_regen_wait")
-		stamina = minf(stamina + tuning.stamina_regen_per_second * regen_time, max_stamina)
+		stamina = minf(stamina + tuning.stamina_regen_per_second * regen_mult * regen_time, max_stamina)
 	if exhausted and stamina >= tuning.exhausted_recover_at:
 		exhausted = false
 	if stamina != before:
@@ -156,7 +160,7 @@ func _tick_posture(dt: float) -> void:
 	var decay_time: float = _consume_wait(dt, "_posture_wait")
 	if decay_time <= 0.0:
 		return
-	posture = maxf(posture - tuning.posture_decay_per_second * decay_time, 0.0)
+	posture = maxf(posture - tuning.posture_decay_per_second * posture_decay_mult * decay_time, 0.0)
 	posture_changed.emit(posture, max_posture)
 
 

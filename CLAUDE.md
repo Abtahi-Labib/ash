@@ -181,6 +181,14 @@ Implemented as data, not separate classes: `fighting_style.gd` Resource containi
 ### 4.10 Match flow
 Best of 3 rounds. Round start: both fighters bow (2 s, input locked), "FIGHT" text, camera pulls in. Round end: slow-mo kill, score update. Match end: victory screen (winner pose, Rematch, Back to Menu).
 
+### 4.11 Skill tree "Way of the Blade" (added at the developer's request, 2026-12-05)
+- Small tree in `data/skills/skill_tree.tres`, two branches of 3: **Techniques** (new moves: Wind Step dash
+  slash from a dodge, Crescent Finale L-L-L-H ender, Riposte heavy after a perfect parry) and **Discipline**
+  (small boosts: stamina regen, posture decay, counter window).
+- Points only from beating the AI (Easy 1 / Normal 2 / Hard 3), saved in `user://progress.tres`.
+- **Fairness:** LAN duels give BOTH players every technique and NO boosts. Boosts work only vs AI and in Training.
+- Keep it small; no shop, no currency, no stat grinding beyond these boosts.
+
 ---
 
 ## 5. CHARACTERS AND CUSTOMIZATION

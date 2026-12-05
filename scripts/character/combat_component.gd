@@ -244,7 +244,7 @@ func puppet_set(index: int, t: float, counter: bool, age: float) -> void:
 ## before the server confirms it. Returns false if no attack can start.
 func puppet_predict(heavy: bool) -> bool:
 	var in_window: bool = _attack != null and _t >= _attack.combo_window_open 		and _t < _attack.combo_window_close
-	var next: int = next_attack_index(_fighter.weapon, _attack_index, heavy, in_window)
+	var next: int = next_attack_index(_fighter.weapon, _attack_index, heavy, in_window, _fighter.skills)
 	if next < 0 or (_attack != null and not in_window):
 		return false
 	_puppet_ended_index = -1
@@ -286,8 +286,10 @@ func _puppet_clear() -> void:
 ##  heavy: the press was Heavy (else Light)
 ##  in_window: the combo window is open
 ## Returns -1 if no attack may start now.
+## skills: the fighter's skill-tree techniques; a chain step that needs a
+## technique the fighter doesn't have ends the chain (null = no techniques).
 static func next_attack_index(weapon: WeaponData, current_index: int, heavy: bool,
-		in_window: bool) -> int:
+		in_window: bool, skills: SkillSet = null) -> int:
 	if current_index < 0:
 		return weapon.heavy_start if heavy else weapon.light_start
 	if not in_window:
@@ -295,7 +297,26 @@ static func next_attack_index(weapon: WeaponData, current_index: int, heavy: boo
 	var current: AttackData = weapon.get_attack(current_index)
 	if current == null:
 		return -1
-	return current.next_on_heavy if heavy else current.next_on_light
+	var next: int = current.next_on_heavy if heavy else current.next_on_light
+	var next_attack: AttackData = weapon.get_attack(next)
+	if next_attack != null and next_attack.requires_skill != &"" 			and (skills == null or not skills.allows(next_attack.requires_skill)):
+		return -1
+	return next
+
+
+## Skill-tree technique that starts outside a normal chain, or -1:
+##  Wind Step: Light pressed while dodging → dash slash
+##  Riposte:   Heavy pressed in the counter window after a perfect parry
+## Pure function so it can be unit tested.
+static func technique_attack(weapon: WeaponData, skills: SkillSet, heavy: bool, dodging: bool,
+		has_counter: bool) -> int:
+	if skills == null:
+		return -1
+	if not heavy and dodging and skills.has(SkillTree.WIND_STEP) and weapon.get_attack(weapon.dash_attack) != null:
+		return weapon.dash_attack
+	if heavy and has_counter and skills.has(SkillTree.RIPOSTE) and weapon.get_attack(weapon.riposte_attack) != null:
+		return weapon.riposte_attack
+	return -1
 
 
 func _try_consume_buffer(input: FighterInput) -> void:
@@ -310,11 +331,19 @@ func _try_consume_buffer(input: FighterInput) -> void:
 	if not _fighter.vitals.can_use_stamina():
 		return # exhausted: keep the press buffered in case stamina comes back
 	if _attack == null:
-		if CombatTypes.can_do(_fighter.state, action):
+		var dodging: bool = _fighter.state == CombatTypes.State.DODGING
+		var technique: int = technique_attack(_fighter.weapon, _fighter.skills, heavy, dodging,
+			_fighter.defense.has_counter())
+		if technique >= 0 and (dodging or CombatTypes.can_do(_fighter.state, action)):
+			next = technique
+			_chain_step = 0
+			if technique == _fighter.weapon.riposte_attack:
+				_fighter.defense.consume_counter()
+		elif CombatTypes.can_do(_fighter.state, action):
 			next = next_attack_index(_fighter.weapon, -1, heavy, false)
 			_chain_step = 0
 	elif _combo_open:
-		next = next_attack_index(_fighter.weapon, _attack_index, heavy, true)
+		next = next_attack_index(_fighter.weapon, _attack_index, heavy, true, _fighter.skills)
 		if next >= 0:
 			_chain_step += 1
 	if next >= 0:

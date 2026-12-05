@@ -100,6 +100,8 @@ func _ready() -> void:
 		f.took_hit.connect(_on_took_hit.bind(f))
 		feedback.watch(f)
 		finisher_director.watch(f)
+	# Your learned skills (techniques + boosts) work in Training too.
+	player.skills = SkillSet.from_progress(SkillTree.load_default(), SaveManager.get_progress(), true)
 	player.defense.parry_judged.connect(_on_parry_judged)
 	player.defense.parry_whiffed.connect(_on_parry_whiffed)
 	player.parried.connect(func(_a: Fighter, _p: Vector3) -> void: _last_event = "PARRY! Counter now (light attack)")

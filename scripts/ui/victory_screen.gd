@@ -28,6 +28,14 @@ func show_result(winner_index: int, wins: Array[int]) -> void:
 	_rematch.grab_focus()   # gamepad / keyboard can press it right away
 
 
+## Extra line under the score (skill points earned). "" hides it.
+func set_reward(text: String) -> void:
+	var label: Label = get_node_or_null("Center/Box/Reward")
+	if label != null:
+		label.text = text
+		label.visible = text != ""
+
+
 func hide_screen() -> void:
 	visible = false
 

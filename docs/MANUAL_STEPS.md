@@ -253,6 +253,21 @@ Then open the Godot editor. If the change doesn't show: close Godot, delete the 
 **Back to the old shape bodies** (for comparison): open `scenes/fighters/fighter.tscn`, click **Body**,
 untick **Use Skinned Model** in the Inspector.
 
+## E9b. Download the Quaternius animations (free, CC0) for smoother movement
+
+Claude retargets these onto our samurai (in Blender), so walking, running, rolling, getting hit,
+dying and celebrating look like real motion instead of code-made poses. The sword arms stay as they are.
+
+1. In your browser open **quaternius.com/packs/universalanimationlibrary.html**.
+2. Click the big **Download** button. It opens the **itch.io** page of the Universal Animation Library.
+3. On itch.io click **Download Now**. A box asks for money: click
+   **"No thanks, just take me to the downloads"** (the free part costs nothing).
+4. Download the **free / Standard** file (a .zip). If several are listed, take the one that is **not**
+   marked "Source" or "Pro" (those need Patreon).
+5. Open the zip and **extract everything** into the folder `D:\ash\assets\characters\quaternius`
+   (it already exists; keep the `.gdignore` file that is in it).
+6. Tell Claude **"Quaternius animations done"**.
+
 ## E10. Local multiplayer (LAN) — Milestone 10
 
 **How it works:** one player taps **Host**, the other taps **Join**. Both devices must be on the **same Wi-Fi**
@@ -383,6 +398,24 @@ You need three things. Claude cannot install them for you.
 **What to check on the phone** (and tell Claude): Is it smooth? (three-finger tap shows FPS; the goal is 30.)
 Are the buttons comfortable? Does parry feel on time? Does Local Multiplayer find the other device
 (if not, does Join by IP work)?
+
+## E12. Skills: "Way of the Blade"
+
+1. Main menu → **Skills**.
+2. Win duels against the AI to earn **skill points**: Easy +1, Normal +2, Hard +3 (shown on the victory screen).
+3. Click a skill to read it, then **Learn**. A skill needs the one above it first.
+4. The new moves:
+   - **Wind Step:** dodge, then press **Light attack** during the dodge → dash slash.
+     (Phone: tap DODGE, then tap ATTACK quickly.)
+   - **Crescent Finale:** Light, Light, Light, then **Heavy** right after the third hit → spinning finisher.
+     (Phone: tap, tap, tap, then hold ATTACK.)
+   - **Riposte:** after a **perfect parry**, press **Heavy** within about a second → heavy counter.
+5. Boosts (Deep Breath, Still Mind, Patient Blade) only work against the AI and in Training.
+   In LAN duels both players always have all three moves and no boosts.
+
+**Start over:** delete `progress.tres` in the user data folder (**Project** → **Open User Data Folder** in Godot).
+**Give yourself points for testing:** open `progress.tres` there with Godot and change **Points**.
+
 
 ## F. Change how movement or the camera feels (Milestone 2)
 

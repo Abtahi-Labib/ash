@@ -54,6 +54,11 @@ extends Resource
 @export var light_start: int = 0
 ## Index of the stand-alone heavy attack.
 @export var heavy_start: int = 3
+## Skill-tree techniques (index in `attacks`, -1 = this weapon has none):
+## Light pressed during a dodge (Wind Step).
+@export var dash_attack: int = -1
+## Heavy pressed in the counter window after a perfect parry (Riposte).
+@export var riposte_attack: int = -1
 
 @export_group("Finishers")
 ## Finishers this weapon can perform on a posture-broken opponent (min 2).

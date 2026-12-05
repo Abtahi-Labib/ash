@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="SkillTree" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/skill_tree.gd" id="1_tree"]
+[ext_resource type="Script" path="res://scripts/progression/skill_data.gd" id="2_skill"]
+
+[sub_resource type="Resource" id="Skill_0"]
+script = ExtResource("2_skill")
+id = &"wind_step"
+display_name = "Wind Step"
+description = "Press LIGHT ATTACK while dodging: a lunging dash slash that closes the distance. Good for catching an opponent who backs away."
+branch = 0
+cost = 1
+requires = &""
+value = 0.0
+
+[sub_resource type="Resource" id="Skill_1"]
+script = ExtResource("2_skill")
+id = &"crescent_finale"
+display_name = "Crescent Finale"
+description = "After Light - Light - Light, press HEAVY in time: a big spinning combo ender with heavy posture damage. It can be parried."
+branch = 0
+cost = 2
+requires = &"wind_step"
+value = 0.0
+
+[sub_resource type="Resource" id="Skill_2"]
+script = ExtResource("2_skill")
+id = &"riposte"
+display_name = "Riposte"
+description = "After a perfect parry, press HEAVY during the counter window: an instant heavy counter that wrecks posture."
+branch = 0
+cost = 2
+requires = &"crescent_finale"
+value = 0.0
+
+[sub_resource type="Resource" id="Skill_3"]
+script = ExtResource("2_skill")
+id = &"deep_breath"
+display_name = "Deep Breath"
+description = "Stamina comes back 15% faster. (Against the AI and in Training only - LAN duels stay equal.)"
+branch = 1
+cost = 1
+requires = &""
+value = 0.15
+
+[sub_resource type="Resource" id="Skill_4"]
+script = ExtResource("2_skill")
+id = &"still_mind"
+display_name = "Still Mind"
+description = "Your posture calms down 25% faster after blocking. (Against the AI and in Training only.)"
+branch = 1
+cost = 2
+requires = &"deep_breath"
+value = 0.25
+
+[sub_resource type="Resource" id="Skill_5"]
+script = ExtResource("2_skill")
+id = &"patient_blade"
+display_name = "Patient Blade"
+description = "The counter window after a perfect parry lasts 0.25 s longer. (Against the AI and in Training only.)"
+branch = 1
+cost = 2
+requires = &"still_mind"
+value = 0.25
+
+[resource]
+script = ExtResource("1_tree")
+skills = Array[ExtResource("2_skill")]([SubResource("Skill_0"), SubResource("Skill_1"), SubResource("Skill_2"), SubResource("Skill_3"), SubResource("Skill_4"), SubResource("Skill_5")])
+points_per_win = Array[int]([1, 2, 3])

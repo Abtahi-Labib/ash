@@ -185,7 +185,7 @@ func _try_late_parry(press_t: float, age: float) -> void:
 ## Called by the Fighter after a perfect parry: open the counter window.
 func on_parry_success() -> void:
 	_window_had_hit = true
-	_counter_left = _fighter.tuning.counter_window
+	_counter_left = _fighter.tuning.counter_window + _fighter.skills.counter_window_bonus
 
 
 # ------------------------------------------------------------------ dodge

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/arena/arena_sakura.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="3_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/lobby.tscn" id="4_lobby"]
+[ext_resource type="PackedScene" path="res://scenes/ui/skills_menu.tscn" id="5_skills"]
 
 [node name="MainMenu" type="Node3D"]
 script = ExtResource("1_menu")
@@ -25,7 +26,7 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 70.0
-offset_top = -320.0
+offset_top = -312.0
 offset_right = 470.0
 offset_bottom = 320.0
 grow_vertical = 2
@@ -51,35 +52,40 @@ layout_mode = 2
 
 [node name="Main" type="VBoxContainer" parent="UI/Left"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 7
 
 [node name="Play" type="Button" parent="UI/Left/Main"]
-custom_minimum_size = Vector2(360, 54)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 text = "Play vs AI"
 
 [node name="Training" type="Button" parent="UI/Left/Main"]
-custom_minimum_size = Vector2(360, 54)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 text = "Training"
 
 [node name="Lan" type="Button" parent="UI/Left/Main"]
-custom_minimum_size = Vector2(360, 54)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 text = "Local Multiplayer"
 
 [node name="Customize" type="Button" parent="UI/Left/Main"]
-custom_minimum_size = Vector2(360, 54)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 text = "Customize"
 
+[node name="Skills" type="Button" parent="UI/Left/Main"]
+custom_minimum_size = Vector2(360, 46)
+layout_mode = 2
+text = "Skills"
+
 [node name="Settings" type="Button" parent="UI/Left/Main"]
-custom_minimum_size = Vector2(360, 54)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 text = "Settings"
 
 [node name="Quit" type="Button" parent="UI/Left/Main"]
-custom_minimum_size = Vector2(360, 54)
+custom_minimum_size = Vector2(360, 46)
 layout_mode = 2
 text = "Quit"
 
@@ -162,3 +168,5 @@ horizontal_alignment = 2
 [node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
 
 [node name="Lobby" parent="." instance=ExtResource("4_lobby")]
+
+[node name="SkillsMenu" parent="." instance=ExtResource("5_skills")]

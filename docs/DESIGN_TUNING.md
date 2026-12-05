@@ -188,6 +188,15 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
 - UI look: `assets/ui/ash_theme.tres` (made by `tools/build_ui_theme.gd`).
 - Default looks (P1 black torn robe, P2 red kimono + kasa) are in `scripts/character/fighter_profile.gd`.
 
+## Skill tree (data/skills/skill_tree.tres)
+- Each skill: name, description, branch, **cost** (points), **requires** (skill before it), **value** (boost size:
+  Deep Breath 0.15 = +15% stamina regen, Still Mind 0.25 = +25% posture decay, Patient Blade 0.25 = +0.25 s
+  counter window).
+- `points_per_win`: points for beating Easy / Normal / Hard AI (1 / 2 / 3). Everything costs 10 points in total.
+- The technique moves are attacks 7–9 of each weapon in `data/weapons/*.tres` (dash slash, finale, riposte):
+  tune their damage / speed / lunge there like any attack. Their **Requires Skill** field locks them.
+  Light 3's combo window now also leads to the finale.
+
 ## Samurai characters (Blender model)
 - Shapes and clothes: `tools/blender/build_character.py`; animation clips: `tools/blender/anim_clips.py`
   (each clip is a small function — angles in degrees). Rebuild with Blender (MANUAL_STEPS E9).

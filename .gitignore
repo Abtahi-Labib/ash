@@ -10,3 +10,7 @@ Thumbs.db
 .DS_Store
 __pycache__/
 *.pyc
+
+# Downloaded Quaternius source pack (CC0, large; the retargeted clips go into samurai.glb)
+assets/characters/quaternius/*
+!assets/characters/quaternius/.gdignore

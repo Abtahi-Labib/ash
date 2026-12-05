@@ -1,6 +1,6 @@
 ## main_menu.gd
 ## The main menu (CLAUDE.md section 7.4): Play vs AI (Easy / Normal / Hard),
-## Training, Local Multiplayer (Host / Join, see Lobby), Customize,
+## Training, Local Multiplayer (Host / Join, see Lobby), Customize, Skills,
 ## Settings, Quit. Background: the sakura arena with a slowly drifting camera
 ## and falling petals.
 class_name MainMenu
@@ -20,6 +20,7 @@ var _camera: Camera3D
 @onready var _lan_box: Control = $UI/Left/LanBox
 @onready var _settings: SettingsMenu = $SettingsMenu
 @onready var _lobby: Lobby = $Lobby
+@onready var _skills: SkillsMenu = $SkillsMenu
 @onready var _lan_note: Label = $UI/Left/LanBox/Note
 
 
@@ -34,6 +35,7 @@ func _ready() -> void:
 	$UI/Left/Main/Training.pressed.connect(_on_training)
 	$UI/Left/Main/Lan.pressed.connect(_show.bind(_lan_box))
 	$UI/Left/Main/Customize.pressed.connect(_on_customize)
+	$UI/Left/Main/Skills.pressed.connect(_on_skills)
 	$UI/Left/Main/Settings.pressed.connect(_on_settings)
 	$UI/Left/Main/Quit.pressed.connect(func() -> void: get_tree().quit())
 	$UI/Left/PlayBox/Easy.pressed.connect(_on_duel.bind(0))
@@ -44,6 +46,9 @@ func _ready() -> void:
 	$UI/Left/LanBox/Join.pressed.connect(_open_lobby.bind(false))
 	$UI/Left/LanBox/Back.pressed.connect(_show.bind(_main))
 	_lobby.closed.connect(_on_lobby_closed)
+	_skills.closed.connect(func() -> void:
+		_main.visible = true
+		$UI/Left/Main/Skills.grab_focus())
 	_settings.closed.connect(func() -> void: $UI/Left/Main/Settings.grab_focus())
 
 	var p: FighterProfile = SaveManager.get_player_profile()
@@ -65,7 +70,7 @@ func _ready() -> void:
 ## Esc / phone back: from a sub-menu back to the main buttons. On a phone,
 ## back on the main buttons closes the game.
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel") or _settings.visible or _lobby.visible:
+	if not event.is_action_pressed("ui_cancel") or _settings.visible or _lobby.visible or _skills.visible:
 		return
 	if not _main.visible:
 		_show(_main)
@@ -116,6 +121,11 @@ func _on_lobby_closed() -> void:
 
 func _on_customize() -> void:
 	Screens.goto(get_tree(), &"goto_customize")
+
+
+func _on_skills() -> void:
+	_main.visible = false
+	_skills.open()
 
 
 func _on_settings() -> void:

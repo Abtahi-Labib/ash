@@ -71,7 +71,9 @@ func test_design_table() -> void:
 func test_every_weapon_has_full_moveset_and_two_finishers() -> void:
 	for id: StringName in WeaponCatalog.IDS:
 		var w: WeaponData = _w(id)
-		assert_eq(w.attacks.size(), 6, "%s: L1 L2 L3 H L-H L-L-H" % id)
+		var base: Array = w.attacks.filter(func(a: AttackData) -> bool: return a.requires_skill == &"")
+		assert_eq(base.size(), 6, "%s: L1 L2 L3 H L-H L-L-H" % id)
+		assert_eq(w.attacks.size() - base.size(), 3, "%s: 3 skill-tree techniques" % id)
 		assert_gte(w.finishers.size(), 2, "%s finishers" % id)
 		assert_not_null(w.model, "%s model" % id)
 		var unparryable: int = 0

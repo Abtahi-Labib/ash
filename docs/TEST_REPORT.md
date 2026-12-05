@@ -356,3 +356,21 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
 - Hands are simple mitts and their rotation isn't aligned to the handle yet.
 - Cloth sway was not checked frame by frame (only that it is set up and nothing explodes).
 - Not seen on a phone.
+
+## Skill tree "Way of the Blade" (2026-12-05)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| All tests | GUT | ✅ 216/216 (14 new in `test_skills.gd`; 2 design tests updated to skip the technique attacks) |
+| Tree data (2 branches of 3, valid requirements), unlock rules (points, order, once), progress save / load | tests | ✅ |
+| Skill sets: player with / without boosts, LAN = all techniques no boosts, AI by difficulty | tests | ✅ |
+| Real fights: Light during a dodge = dash slash (not without the skill), L-L-L-H = finale, Heavy in the counter window = riposte (uses up the counter), boosts change regen / decay / counter window | physics tests | ✅ |
+| Points: Hard win +3, a loss +0; LAN fighters get all techniques and no boosts; Easy AI none | tests | ✅ |
+| Skills screen learns a skill and saves it; the next one stays locked without points | test | ✅ |
+| Scenes start clean; LAN two-process test | headless + `run_lan_test.sh` | ✅ 13/13 |
+| Visuals: Skills screen, victory screen "+2 skill points", main menu with Skills button at 648 px height | recorded frames | ✅ after fixes (menu and Skills screen were too tall) |
+
+### Not tested
+- The new moves were not hand-played (feel, balance); the technique attack numbers are first guesses.
+- The AI uses its techniques only by chance (it doesn't plan dash slashes or ripostes on purpose).

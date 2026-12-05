@@ -146,6 +146,7 @@ func _ready() -> void:
 		if touch != null:
 			touch.hidden_when = func() -> bool: return pause.visible or phase == Phase.MATCH_END
 
+	_assign_skills()
 	if net != null:
 		net.bind()
 	if net_role == NetRole.OFFLINE:
@@ -156,6 +157,21 @@ func _ready() -> void:
 		for f: Fighter in fighters:
 			f.input_locked = true
 		camera.snap_behind(fighters[local_index])
+
+
+## Skill tree (data/skills/skill_tree.tres): LAN = every technique for both
+## players and no boosts (fair PvP); vs AI = the player's learned skills with
+## boosts, the AI gets techniques by difficulty (never boosts).
+func _assign_skills() -> void:
+	var tree: SkillTree = SkillTree.load_default()
+	if net_role != NetRole.OFFLINE:
+		for f: Fighter in fighters:
+			f.skills = SkillSet.all_techniques(tree)
+		return
+	if p1_controller_override == null or p1_controller_override is PlayerController:
+		fighters[0].skills = SkillSet.from_progress(tree, SaveManager.get_progress(), true)
+	if fighters[1].controller is AIController:
+		fighters[1].skills = SkillSet.for_ai(tree, GameState.ai_difficulty)
 
 
 ## LAN role for a GameState mode (only if a LAN session is really open).
@@ -301,10 +317,26 @@ func _end_match(w: int) -> void:
 		fighters[w].pose_override_sharpness = 6.0
 	if fighters[w].is_alive():
 		fighters[w].body.play_victory()
+	var reward: String = _award_points(w)
 	if victory_screen != null:
 		# The victory screen speaks from this device's point of view.
 		victory_screen.show_result(0 if w == local_index else 1, GameState.round_wins)
+		victory_screen.set_reward(reward)
 	match_ended.emit(w)
+
+
+## Beating the AI earns skill points (Easy 1, Normal 2, Hard 3). Returns the
+## text for the victory screen ("" when nothing was earned).
+func _award_points(winner: int) -> String:
+	if net_role != NetRole.OFFLINE or GameState.mode != GameState.Mode.OFFLINE_AI or winner != 0:
+		return ""
+	if not fighters[1].controller is AIController:
+		return ""
+	var tree: SkillTree = SkillTree.load_default()
+	var progress: PlayerProgress = SaveManager.get_progress()
+	var gained: int = progress.add_win(tree, GameState.ai_difficulty)
+	SaveManager.save_progress()
+	return "+%d skill point%s  (%d to spend in Skills)" % [gained, "" if gained == 1 else "s", progress.points]
 
 
 # ------------------------------------------------------------------ LAN client round flow

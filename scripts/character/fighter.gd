@@ -64,6 +64,14 @@ var pose_override_sharpness: float = 40.0
 ## puppet copies it from snapshots (see scripts/net/net_puppet.gd). null = we
 ## are the authority (offline games, and the host in LAN games).
 var puppet: NetPuppet = null
+## Skill-tree techniques and boosts for this match (set by GameMode; empty =
+## none). See scripts/progression/skill_set.gd.
+var skills: SkillSet = SkillSet.new():
+	set(v):
+		skills = v if v != null else SkillSet.new()
+		if is_node_ready():
+			vitals.regen_mult = skills.stamina_regen_mult
+			vitals.posture_decay_mult = skills.posture_decay_mult
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -83,6 +91,8 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	# Children are ready before their parent, so the body's blade exists now.
 	vitals.setup(tuning)
+	vitals.regen_mult = skills.stamina_regen_mult
+	vitals.posture_decay_mult = skills.posture_decay_mult
 	vitals.posture_broken.connect(_on_posture_broken)
 	combat.setup(self)
 	defense.setup(self)

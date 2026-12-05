@@ -1,6 +1,7 @@
 ## SaveManager (autoload)
 ## Saves and loads the player's FighterProfile (look, fighting style and
-## weapon) to user://profile.tres — slot name "AshProfile".
+## weapon) to user://profile.tres — slot name "AshProfile" — and their
+## skill-tree progress (points, learned skills) to user://progress.tres.
 ## Everything else (settings) is saved by the Settings autoload.
 extends Node
 
@@ -10,6 +11,9 @@ const SLOT_NAME: String = "AshProfile"
 var profile_path: String = "user://profile.tres"
 
 var _profile: FighterProfile = null
+## Where the skill progress lives. Tests point this somewhere else.
+var progress_path: String = "user://progress.tres"
+var _progress: PlayerProgress = null
 
 
 ## Returns true if a saved profile exists on this device.
@@ -44,6 +48,21 @@ func load_profile() -> Resource:
 	return ResourceLoader.load(profile_path, "", ResourceLoader.CACHE_MODE_IGNORE)
 
 
-## Forget the in-memory copy (next get_player_profile() reads the file again).
+## Forget the in-memory copies (the next get_...() reads the files again).
 func reload() -> void:
 	_profile = null
+	_progress = null
+
+
+## Skill points and learned skills (empty progress if nothing saved yet).
+func get_progress() -> PlayerProgress:
+	if _progress == null:
+		var loaded: Resource = null
+		if FileAccess.file_exists(progress_path):
+			loaded = ResourceLoader.load(progress_path, "", ResourceLoader.CACHE_MODE_IGNORE)
+		_progress = loaded as PlayerProgress if loaded is PlayerProgress else PlayerProgress.new()
+	return _progress
+
+
+func save_progress() -> Error:
+	return ResourceSaver.save(get_progress(), progress_path)

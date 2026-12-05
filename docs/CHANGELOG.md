@@ -178,3 +178,14 @@
 - `TorsoFollowModifier`: the sword follows the animated chest; shoulders twist into swings; lean into movement.
 - `PlaceholderBody` uses the model by default (`use_skinned_model`), shape body kept as fallback. Victory pose at
   match end. 8 new tests (202 total). `tools/contact_sheet.gd` for checking renders.
+
+## 2026-12-05 — Skill tree "Way of the Blade"
+- `SkillData` / `SkillTree` (`data/skills/skill_tree.tres`), `PlayerProgress` (saved to `user://progress.tres`),
+  `SkillSet` (what a fighter may use in this match).
+- Techniques: Wind Step (Light during a dodge → dash slash), Crescent Finale (L-L-L-H ender), Riposte (Heavy after a
+  perfect parry) — new attacks 7–9 for katana, sword and spear (`AttackData.requires_skill`, `WeaponData.dash_attack`
+  / `riposte_attack`). Discipline boosts: stamina regen, posture decay, counter window (vs AI / Training only).
+- Points from beating the AI (1/2/3), shown on the victory screen. LAN: everyone has all techniques, no boosts.
+  AI: techniques by difficulty.
+- Skills screen in the main menu. CLAUDE.md section 4.11 records the feature. 14 new tests (216 total).
+- Quaternius download steps (MANUAL_STEPS E9b) and an ignored folder for the pack.
