@@ -402,3 +402,10 @@ Not checked: hand-play; diagonal moves blend a Quaternius walk with a code-made 
 | Performance 1280×720 AI vs AI | `perf_probe` | Low + touch: 414 FPS, 120 draw calls, 51k triangles. High: 227 FPS, 233 draw calls, 155k triangles |
 Not checked: overdraw cost on a real phone (thousands of alpha-scissor cards) — if a phone struggles, lower the tree
 `density` in `build_arena_props.py` or add a Low tree variant.
+
+## Stylized sakura trees (2026-12-05)
+| Check | Command / method | Result |
+|---|---|---|
+| All tests; scenes start clean | GUT, headless | ✅ 219/219 |
+| Visual: 5 pictures at 1600×900 (wide, low angle, into the crown, trunk, fighters under the tree), compared with the developer's reference | recorded frames | ✅ after 5 iterations (too big clumps, claw roots, white then dark-red colour, shaded side too dark) |
+| Performance Low + touch, 1280×720 | `perf_probe` | 448 FPS, 125 draw calls, 47k triangles |

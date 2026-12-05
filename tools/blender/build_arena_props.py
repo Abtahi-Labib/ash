@@ -33,6 +33,7 @@ def mats():
     return dict(
         bark=material("M_Bark", (0.09, 0.06, 0.05)),
         blossom=material("M_Blossom", (1.0, 0.72, 0.8)),
+        clump=material("M_BlossomClump", (1.0, 0.62, 0.72)),
         stone=material("M_Stone", (0.42, 0.40, 0.38)),
         rock=material("M_Rock", (0.24, 0.21, 0.2)),
         wood=material("M_Wood", (0.24, 0.14, 0.08)),
@@ -111,20 +112,20 @@ def sakura_tree(name, seed, scale=1.0, depth_max=4, cards_per_tip=(6, 9), card_s
     return len(tips)
 
 
-def sakura_tree_v2(name, seed, scale=1.0, depth_max=5, lean=(0.28, 0.0), density=1.0, weeping=False,
-                   trunk_len=5.4, trunk_radius=0.75):
-    """Detailed tree (tools/blender/sakura_tree.py): smooth gnarled branches,
-    flared trunk, dense shaded blossom clusters, optional weeping strands."""
+def sakura_tree_v2(name, seed, scale=1.0, lean=(0.15, 0.0), limbs=5, limb_length=4.2, trunk_height=2.4,
+                   trunk_radius=0.5):
+    """Stylized tree (tools/blender/sakura_tree.py): twisted trunk, spreading
+    limbs, soft rounded blossom clumps with petal fringes."""
     import importlib
     import sakura_tree
     importlib.reload(sakura_tree)
     reset()
     b = Builder(name)
-    cards = sakura_tree.build(b, mats(), rng(seed), scale=scale, depth_max=depth_max, lean=lean,
-                              trunk_len=trunk_len, trunk_radius=trunk_radius, density=density, weeping=weeping)
+    clumps = sakura_tree.build(b, mats(), rng(seed), scale=scale, lean=lean, limbs=limbs,
+                               limb_length=limb_length, trunk_height=trunk_height, trunk_radius=trunk_radius)
     ob = b.to_object()
     tris = sum(len(f.vertices) - 2 for f in ob.data.polygons)
-    print("TREE %-22s cards %4d  triangles %6d" % (name, cards, tris))
+    print("TREE %-22s clumps %3d  triangles %6d" % (name, clumps, tris))
     export_glb(out(name))
 
 
@@ -337,10 +338,9 @@ def mountains():
 
 if __name__ == "__main__":
     # (The first, chunkier tree is still in sakura_tree() above for reference.)
-    sakura_tree_v2("sakura_tree_big", seed=7, scale=1.0, depth_max=5, weeping=True)
-    sakura_tree_v2("sakura_tree_small_a", seed=13, scale=0.62, depth_max=4, lean=(0.1, 0.15), density=0.9)
-    sakura_tree_v2("sakura_tree_small_b", seed=21, scale=0.7, depth_max=4, lean=(-0.15, 0.05), density=0.9,
-                   weeping=True)
+    sakura_tree_v2("sakura_tree_big", seed=7, scale=1.3, limbs=6, lean=(0.25, 0.05))
+    sakura_tree_v2("sakura_tree_small_a", seed=13, scale=0.8, limbs=4, lean=(0.1, 0.15))
+    sakura_tree_v2("sakura_tree_small_b", seed=21, scale=0.9, limbs=5, lean=(-0.15, 0.05))
     if "trees" in sys.argv:
         print("ALL_DONE")
         sys.exit(0)

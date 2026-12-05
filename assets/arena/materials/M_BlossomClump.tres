@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/arena/shaders/blossom_clump.gdshader" id="1_kf7tp"]
+
+[resource]
+resource_name = "M_BlossomClump"
+render_priority = 0
+shader = ExtResource("1_kf7tp")
+shader_parameter/tint = null
+shader_parameter/flower_scale = null
+shader_parameter/flower_amount = null
+shader_parameter/glow = null
+shader_parameter/glow_energy = null
+shader_parameter/backlight = null
+shader_parameter/sway = null
+shader_parameter/sway_speed = null
+shader_parameter/wind_dir = null

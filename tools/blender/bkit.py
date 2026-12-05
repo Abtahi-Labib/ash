@@ -161,16 +161,22 @@ class Builder:
         bpy.context.scene.collection.objects.link(obj)
         if mesh.color_attributes:
             mesh.color_attributes.active_color = mesh.color_attributes[0]
+            mesh.color_attributes.render_color_index = 0
         return obj
 
 
 def export_glb(path):
-    """Export everything in the scene as one .glb (with vertex colours)."""
+    """Export everything in the scene as one .glb (with vertex colours).
+    The colours are exported BY NAME ("Col", made by Builder): the 'ACTIVE'
+    mode writes plain white when no render colour is set (the colours were
+    silently lost before 2026-12-05)."""
     kwargs = dict(filepath=path, export_format='GLB', export_apply=True, export_yup=True)
-    try:
-        bpy.ops.export_scene.gltf(export_vertex_color='ACTIVE', **kwargs)
-    except TypeError:
-        bpy.ops.export_scene.gltf(export_colors=True, **kwargs)
+    known = bpy.ops.export_scene.gltf.get_rna_type().properties.keys()
+    if "export_vertex_color" in known:
+        kwargs.update(export_vertex_color='NAME', export_vertex_color_name='Col', export_all_vertex_colors=False)
+    else:
+        kwargs.update(export_colors=True)
+    bpy.ops.export_scene.gltf(**kwargs)
     print("EXPORTED", path)
 
 

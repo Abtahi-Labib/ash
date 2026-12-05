@@ -9,14 +9,14 @@ render_mode cull_disabled, diffuse_burley;
 uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform float alpha_cut : hint_range(0.05, 0.95) = 0.45;
 // Warm glow inside the canopy (sunset).
-uniform vec3 glow : source_color = vec3(0.45, 0.16, 0.2);
-uniform float glow_energy = 0.6;
+uniform vec3 glow : source_color = vec3(0.95, 0.58, 0.68);
+uniform float glow_energy = 0.55;
 // Wind: how far the top of the crown moves (metres), how fast, which way.
 uniform float sway = 0.07;
 uniform float sway_speed = 1.2;
 uniform vec3 wind_dir = vec3(1.0, 0.0, 0.35);
 // Light through the petals when the sun is behind them (0 = off).
-uniform float backlight = 0.4;
+uniform float backlight = 0.6;
 
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

@@ -32,6 +32,10 @@ func _init() -> void:
 	blossom.shader = load(SH + "blossom.gdshader")
 	blossom.set_shader_parameter("atlas", load(TEX + "blossom_atlas.png"))
 	_save("M_Blossom", blossom)
+	# Rounded blossom clumps of the stylized trees.
+	var clump := ShaderMaterial.new()
+	clump.shader = load(SH + "blossom_clump.gdshader")
+	_save("M_BlossomClump", clump)
 	_save("M_Stone", _lit(Color(0.47, 0.44, 0.41), 0.85, true))
 	_save("M_Rock", _lit(Color(0.25, 0.22, 0.21), 0.95))
 	_save("M_Wood", _lit(Color(0.27, 0.16, 0.09), 0.8))

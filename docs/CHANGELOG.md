@@ -212,3 +212,12 @@
 - Textures: 2x2 blossom atlas of 512 px clusters (twigs, buds), cherry bark with lenticel stripes + normal map.
 - `assets/arena/shaders/blossom.gdshader`: wind sway growing with height, sunset glow, light through the petals.
 - 1 new test (219 total).
+
+## 2026-12-05 — Stylized sakura trees (developer's reference picture 4)
+- `sakura_tree.py` rewritten: short twisted trunk with spiral ridges and short rooted base, wide spreading limbs,
+  the crown built from rounded lumpy blossom clumps (+ petal-card fringes) with gaps so the branches show.
+- New `blossom_clump.gdshader` / `M_BlossomClump`: soft wrapped light, fine blossom pattern, pink inner glow and
+  backlight (the sunset sun is behind the big tree in most views), wind sway matching the petal cards.
+- Fix: `bkit.export_glb` exported vertex colours as white ("ACTIVE" mode) — arena tree shading / tints never reached
+  the game before. Now exported by name. (Other arena props pick this up the next time they are rebuilt.)
+- `build/.gdignore` so Godot doesn't import screenshots.

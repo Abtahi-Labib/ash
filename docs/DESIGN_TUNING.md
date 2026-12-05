@@ -198,10 +198,14 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
   Light 3's combo window now also leads to the finale.
 
 ## Sakura trees
-- Shape: `sakura_tree_v2(...)` calls in `tools/blender/build_arena_props.py` — `scale`, `depth_max` (branch levels),
-  `density` (blossom clusters; lower = cheaper on phones), `weeping` (hanging strands), `lean`. Rebuild only the trees:
+- Shape: `sakura_tree_v2(...)` calls in `tools/blender/build_arena_props.py` — `scale`, `limbs` (main branches),
+  `limb_length`, `trunk_height`, `trunk_radius`, `lean`. Clump colours: `Tree.shade()` in `sakura_tree.py`.
+  Rebuild only the trees:
   `D:lender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models trees`
-- Look: `assets/arena/materials/M_Blossom.tres` (shader `blossom.gdshader`): `sway` (metres the crown moves),
+- Clumps: `M_BlossomClump.tres` (shader `blossom_clump.gdshader`): `tint`, `flower_scale` / `flower_amount` /
+  `flower_contrast` (little blossoms on the surface), `glow` + `glow_energy` (keeps the shaded side pink),
+  `backlight`, `sway`.
+- Petal cards: `assets/arena/materials/M_Blossom.tres` (shader `blossom.gdshader`): `sway` (metres the crown moves),
   `sway_speed`, `wind_dir`, `glow` / `glow_energy` (sunset warmth), `backlight` (light through petals), `alpha_cut`.
 - Bark: `M_Bark.tres` (texture + bump strength `normal_scale`).
 
