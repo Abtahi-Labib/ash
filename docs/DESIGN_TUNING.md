@@ -209,6 +209,10 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
     gravity (how much it hangs) for sleeves, coat panels and ponytail.
 - `scripts/character/torso_follow_modifier.gd`: `twist` 0.45 = how much the shoulders turn with sword swings.
 - Combat is unchanged: the sword is still swung by the attack data; the body follows it.
+- Attack body clips (`atk_*` in `anim_clips.py`): the step lands at `STRIKE_AT` (0.42) of the clip, and the game
+  speeds the clip up / down to match each attack's wind-up. Change step size / lean / hip twist in `attack_body()`.
+- Which clip an attack uses: `SamuraiModel.attack_clip()` (dash → atk_dash, thrust → atk_thrust, big sideways
+  swing → atk_spin, heavy → atk_heavy, else atk_light).
 
 ## Phones and touch (Milestone 11)
 - In the game's **Settings** screen (saved per device): touch controls Auto / On / Off, button size (0.7–1.4),

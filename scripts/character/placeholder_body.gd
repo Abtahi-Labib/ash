@@ -138,7 +138,7 @@ func _process_model(delta: float, dt: float) -> void:
 	_dodge = move_toward(_dodge, 0.0, dt * 3.0)
 	var dodge_lean := Vector2(_dodge_dir_local.z, -_dodge_dir_local.x) * _dodge * 0.3
 	model.torso_follow.extra_lean = Vector3(_lean.x + dodge_lean.x + _recoil * 0.25, 0.0, _lean.y + dodge_lean.y)
-	model.tick(dt, local_vel, _fighter.state)
+	model.tick(dt, local_vel, _fighter.state, _fighter.combat.is_busy())
 	if _flash > 0.0:
 		_flash = move_toward(_flash, 0.0, delta * 6.0)
 		model.flash = _flash
@@ -173,6 +173,12 @@ func play_bow(duration: float) -> void:
 		model.play_bow(duration)
 
 
+## The whole body moves with each attack (skinned model only).
+func _on_attack_started(attack: AttackData) -> void:
+	if model != null:
+		model.play_attack(attack, _fighter.combat.time_until_active())
+
+
 ## Winner's pose at the end of a match (skinned model only).
 func play_victory() -> void:
 	if model != null:
@@ -193,7 +199,7 @@ func play_dodge(world_dir: Vector3) -> void:
 	_dodge = 1.0
 	_dodge_dir_local = _fighter.global_transform.basis.inverse() * world_dir
 	if model != null:
-		model.play_dodge()
+		model.play_dodge(_dodge_dir_local)
 
 
 ## Red glowing blade = unparryable attack coming (dodge it!).
@@ -204,11 +210,11 @@ func set_telegraph(on: bool) -> void:
 
 
 ## Brief white flash and lean back when hit. strength 0..1 (block = small).
-func play_hit_reaction(strength: float = 1.0) -> void:
+func play_hit_reaction(strength: float = 1.0, heavy: bool = false) -> void:
 	_flash = maxf(_flash, strength)
 	_recoil = maxf(_recoil, strength)
 	if model != null and strength >= 0.6:
-		model.play_hit()
+		model.play_hit(heavy)
 
 
 # ------------------------------------------------------------------ building (once)
@@ -241,6 +247,8 @@ func _build() -> void:
 		model.name = "Model"
 		add_child(model)
 		model.setup(_torso, arms_pivot, _sword, skin_color)
+		if _fighter != null:
+			(_fighter.get_node("Combat") as CombatComponent).attack_started.connect(_on_attack_started)
 	_build_blob_shadow()
 	apply_loadout(loadout)
 

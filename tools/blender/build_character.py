@@ -668,9 +668,9 @@ if __name__ == "__main__":
     if PREVIEW_DIR:
         os.makedirs(PREVIEW_DIR, exist_ok=True)
         look = {"Body_A", "Top_robe_black_torn", "Hakama_robe_black_torn", "Obi_robe_black_torn", "Hair_topknot"}
-        for clip, frame, ang in (("idle", 0, 0.9), ("walk_f", 6, 1.57), ("walk_r", 6, 0.3), ("run", 5, 1.57),
-                                 ("dodge", 7, 1.2), ("hit", 4, 1.4), ("broken", 0, 1.2), ("death", 48, 1.0),
-                                 ("bow", 24, 1.57)):
+        for clip, frame, ang in (("atk_light", 13, 1.2), ("atk_heavy", 20, 1.2), ("atk_thrust", 15, 1.57),
+                                 ("atk_spin", 12, 0.6), ("atk_dash", 11, 1.57), ("guard", 0, 1.2),
+                                 ("dodge_b", 7, 1.57), ("dodge_r", 7, 0.2), ("hit_heavy", 4, 1.4)):
             preview_pose(rig, parts, os.path.join(PREVIEW_DIR, "pose_%s.png" % clip), look, clip, frame, ang)
     if PREVIEW_DIR:
         os.makedirs(PREVIEW_DIR, exist_ok=True)

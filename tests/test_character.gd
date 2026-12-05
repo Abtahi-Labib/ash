@@ -5,8 +5,9 @@
 extends GutTest
 
 const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighters/fighter.tscn")
-const CLIPS: Array[String] = ["bow", "broken", "death", "dodge", "hit", "idle", "run", "victory",
-	"walk_b", "walk_f", "walk_l", "walk_r"]
+const CLIPS: Array[String] = ["atk_dash", "atk_heavy", "atk_light", "atk_spin", "atk_thrust", "bow",
+	"broken", "death", "dodge", "dodge_b", "dodge_f", "dodge_l", "dodge_r", "guard", "hit", "hit_heavy", "idle",
+	"run", "victory", "walk_b", "walk_f", "walk_l", "walk_r"]
 
 var _world: Node3D
 
@@ -146,3 +147,38 @@ func test_placeholder_fallback_still_works() -> void:
 	assert_null(f.body.model)
 	assert_true(f.body.get_node("Torso/ArmsPivot/Limbs").visible)
 	assert_gt(f.body.get_node("Torso/LookUpper").get_child_count(), 0, "shape look built")
+
+
+func test_attack_and_dodge_clip_choice() -> void:
+	var k: WeaponData = WeaponCatalog.load_weapon(&"katana")
+	assert_eq(SamuraiModel.attack_clip(k.get_attack(0)), "atk_light")
+	assert_eq(SamuraiModel.attack_clip(k.get_attack(k.heavy_start)), "atk_heavy")
+	assert_eq(SamuraiModel.attack_clip(k.get_attack(5)), "atk_spin", "Whirlwind spins")
+	assert_eq(SamuraiModel.attack_clip(k.get_attack(k.dash_attack)), "atk_dash")
+	var sp: WeaponData = WeaponCatalog.load_weapon(&"spear")
+	assert_eq(SamuraiModel.attack_clip(sp.get_attack(0)), "atk_thrust", "spear thrusts lunge")
+	assert_eq(SamuraiModel.dodge_clip(Vector3(0, 0, 1)), "dodge_b")
+	assert_eq(SamuraiModel.dodge_clip(Vector3(0, 0, -1)), "dodge_f")
+	assert_eq(SamuraiModel.dodge_clip(Vector3(1, 0, 0.2)), "dodge_r")
+	assert_eq(SamuraiModel.dodge_clip(Vector3(-1, 0, 0)), "dodge_l")
+
+
+func test_attack_and_guard_move_the_body() -> void:
+	var f: Fighter = _spawn()
+	var c := ScriptedController.new()
+	_world.add_child(c)
+	f.controller = c
+	await wait_physics_frames(3)
+	var tree: AnimationTree = f.body.model.tree
+	c.press("light")
+	await wait_physics_frames(3)
+	assert_true(tree.get(&"parameters/attack_shot/active"), "attack body clip plays")
+	assert_eq(tree.get(&"parameters/attack_kind/current_state"), "atk_light")
+	var speed: float = tree.get(&"parameters/attack_speed/scale")
+	assert_between(speed, 0.4, 3.0, "synced to the attack's wind-up")
+	await wait_seconds(1.2)
+	c.hold_parry = true
+	c.press("parry")
+	await wait_seconds(0.6)
+	assert_gt(float(tree.get(&"parameters/guard_blend/blend_amount")), 0.5, "guard stance while blocking")
+

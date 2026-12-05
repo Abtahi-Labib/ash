@@ -374,3 +374,12 @@ Machine: Windows 11, AMD Radeon integrated graphics (OpenGL 3.3, Compatibility r
 ### Not tested
 - The new moves were not hand-played (feel, balance); the technique attack numbers are first guesses.
 - The AI uses its techniques only by chance (it doesn't plan dash slashes or ripostes on purpose).
+
+## Full-body combat animation (2026-12-05)
+| Check | Command / method | Result |
+|---|---|---|
+| All tests (incl. reach, parry-feel, hit detection unchanged) | GUT | ✅ 218/218 (2 new: clip choice; attack + guard play on the body) |
+| Scenes start clean; LAN two-process test | headless + `run_lan_test.sh` | ✅ 13/13 |
+| Visual: Hard AI vs AI from the side — lunges, deep heavy stance, dodge crouch, guard, parry spark | recorded frames | ✅ |
+| Performance, Low + touch, 1280×720 | `perf_probe` | 425 FPS, 108 draw calls (no slowdown) |
+Not checked: how it feels by hand; foot sliding during lunges (the game moves the fighter, the clip only steps).

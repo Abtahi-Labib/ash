@@ -23,6 +23,12 @@ const WALK_SPEED: float = 1.88
 const SIDE_SPEED: float = 1.0
 const RUN_SPEED: float = 3.57
 const STATES: Array[String] = ["loco", "broken", "death", "bow", "victory"]
+## Body clips for attacks; the strike lands at STRIKE_AT of each clip
+## (tools/blender/anim_clips.py), so the clip is sped up / slowed down to
+## put that moment exactly where the blade becomes dangerous.
+const ATTACK_CLIPS: Array[String] = ["atk_light", "atk_heavy", "atk_thrust", "atk_spin", "atk_dash"]
+const DODGE_CLIPS: Array[String] = ["dodge_f", "dodge_b", "dodge_l", "dodge_r"]
+const STRIKE_AT: float = 0.42
 
 var skeleton: Skeleton3D
 var tree: AnimationTree
@@ -44,6 +50,9 @@ var _crests: Array[MeshInstance3D] = []
 var _state: String = "loco"
 var _bow_left: float = 0.0
 var _victory: bool = false
+var _clip_length: Dictionary = {}     # clip name -> seconds
+var _attack_playing: bool = false
+var _guard: float = 0.0
 
 
 ## Builds the model. torso / arms_pivot / sword come from the PlaceholderBody.
@@ -171,7 +180,9 @@ func _build_tree(scene: Node3D) -> void:
 	var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
 	for n: StringName in player.get_animation_list():
 		player.get_animation(n).loop_mode = Animation.LOOP_LINEAR if n in LOOPING else Animation.LOOP_NONE
+		_clip_length[n] = player.get_animation(n).length
 	var bt := AnimationNodeBlendTree.new()
+	# Footwork / run.
 	var bs := AnimationNodeBlendSpace2D.new()
 	bs.min_space = Vector2(-1.2, -1.2)
 	bs.max_space = Vector2(1.2, 2.2)
@@ -181,25 +192,30 @@ func _build_tree(scene: Node3D) -> void:
 	bt.add_node(&"loco", bs)
 	bt.add_node(&"loco_speed", AnimationNodeTimeScale.new())
 	bt.connect_node(&"loco_speed", 0, &"loco")
+	# Low guard stance while blocking / parrying (blended in).
+	bt.add_node(&"guard", _anim(&"guard"))
+	bt.add_node(&"guard_blend", AnimationNodeBlend2.new())
+	bt.connect_node(&"guard_blend", 0, &"loco_speed")
+	bt.connect_node(&"guard_blend", 1, &"guard")
+	# Whole-body states.
 	var tr := AnimationNodeTransition.new()
 	tr.xfade_time = 0.18
-	for s: String in STATES:
-		tr.add_input(s)
+	for st: String in STATES:
+		tr.add_input(st)
 	for i: int in STATES.size():
 		tr.set_input_reset(i, true)
 	bt.add_node(&"state", tr)
-	bt.connect_node(&"state", 0, &"loco_speed")
+	bt.connect_node(&"state", 0, &"guard_blend")
 	for i: int in range(1, STATES.size()):
 		bt.add_node(StringName(STATES[i]), _anim(StringName(STATES[i])))
 		bt.connect_node(&"state", i, StringName(STATES[i]))
-	for shot: String in ["hit", "dodge"]:
-		var one := AnimationNodeOneShot.new()
-		one.fadein_time = 0.05
-		one.fadeout_time = 0.15
-		bt.add_node(StringName(shot + "_shot"), one)
-		bt.add_node(StringName(shot), _anim(StringName(shot)))
-		bt.connect_node(StringName(shot + "_shot"), 1, StringName(shot))
-	bt.connect_node(&"hit_shot", 0, &"state")
+	# One-shots on top: attack body, hit reaction, dodge. Each picks its clip
+	# with a small Transition ("kind") right before it fires.
+	_add_shot(bt, "attack", ATTACK_CLIPS, 0.08, 0.2, true)
+	_add_shot(bt, "hit", ["hit", "hit_heavy"], 0.05, 0.15, false)
+	_add_shot(bt, "dodge", DODGE_CLIPS, 0.05, 0.15, false)
+	bt.connect_node(&"attack_shot", 0, &"state")
+	bt.connect_node(&"hit_shot", 0, &"attack_shot")
 	bt.connect_node(&"dodge_shot", 0, &"hit_shot")
 	bt.connect_node(&"output", 0, &"dodge_shot")
 	tree = AnimationTree.new()
@@ -212,6 +228,29 @@ func _build_tree(scene: Node3D) -> void:
 	tree.set(&"parameters/state/transition_request", "loco")
 
 
+## shot_name_shot (OneShot) ← shot_name_speed (TimeScale, optional) ← shot_name_kind (Transition of clips).
+func _add_shot(bt: AnimationNodeBlendTree, shot_name: String, clips: Array, fade_in: float, fade_out: float,
+		with_speed: bool) -> void:
+	var kind := AnimationNodeTransition.new()
+	kind.xfade_time = 0.0
+	for c: String in clips:
+		kind.add_input(c)
+		bt.add_node(StringName(shot_name + "_" + c), _anim(StringName(c)))
+	bt.add_node(StringName(shot_name + "_kind"), kind)
+	for i: int in clips.size():
+		bt.connect_node(StringName(shot_name + "_kind"), i, StringName(shot_name + "_" + clips[i]))
+	var src: StringName = StringName(shot_name + "_kind")
+	if with_speed:
+		bt.add_node(StringName(shot_name + "_speed"), AnimationNodeTimeScale.new())
+		bt.connect_node(StringName(shot_name + "_speed"), 0, src)
+		src = StringName(shot_name + "_speed")
+	var one := AnimationNodeOneShot.new()
+	one.fadein_time = fade_in
+	one.fadeout_time = fade_out
+	bt.add_node(StringName(shot_name + "_shot"), one)
+	bt.connect_node(StringName(shot_name + "_shot"), 1, src)
+
+
 static func _anim(n: StringName) -> AnimationNodeAnimation:
 	var a := AnimationNodeAnimation.new()
 	a.animation = n
@@ -220,7 +259,15 @@ static func _anim(n: StringName) -> AnimationNodeAnimation:
 
 ## Every frame. dt = the fighter's time-scaled delta. `local_vel` = velocity
 ## in the fighter's own space (x right, -z forward). state = CombatTypes.State.
-func tick(dt: float, local_vel: Vector3, state: int) -> void:
+## attacking = the combat code is in an attack (ends the attack clip early
+## when the attack is interrupted).
+func tick(dt: float, local_vel: Vector3, state: int, attacking: bool = false) -> void:
+	var guarding: bool = state == CombatTypes.State.BLOCKING or state == CombatTypes.State.PARRY_WINDOW
+	_guard = move_toward(_guard, 1.0 if guarding else 0.0, dt * 6.0)
+	tree.set(&"parameters/guard_blend/blend_amount", _guard)
+	if _attack_playing and not attacking:
+		_attack_playing = false
+		tree.set(&"parameters/attack_shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	var wanted: String = "loco"
 	if state == CombatTypes.State.DEAD:
 		wanted = "death"
@@ -269,12 +316,45 @@ func play_victory(on: bool) -> void:
 	_victory = on
 
 
-func play_hit() -> void:
+func play_hit(heavy: bool = false) -> void:
+	tree.set(&"parameters/hit_kind/transition_request", "hit_heavy" if heavy else "hit")
 	tree.set(&"parameters/hit_shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
-func play_dodge() -> void:
+## local_dir: dash direction in the fighter's own space (x right, -z forward).
+func play_dodge(local_dir: Vector3 = Vector3.BACK) -> void:
+	tree.set(&"parameters/dodge_kind/transition_request", dodge_clip(local_dir))
 	tree.set(&"parameters/dodge_shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+## The body motion of an attack. time_to_strike = seconds until the blade
+## becomes dangerous (already including speed bonuses).
+func play_attack(attack: AttackData, time_to_strike: float) -> void:
+	var clip: String = attack_clip(attack)
+	var speed: float = clampf(_clip_length.get(StringName(clip), 0.7) * STRIKE_AT / maxf(time_to_strike, 0.04), 0.4, 3.0)
+	tree.set(&"parameters/attack_kind/transition_request", clip)
+	tree.set(&"parameters/attack_speed/scale", speed)
+	tree.set(&"parameters/attack_shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	_attack_playing = true
+
+
+## Which body clip fits an attack (pure, unit tested).
+static func attack_clip(attack: AttackData) -> String:
+	var id: String = String(attack.id)
+	if id.ends_with("_dash"):
+		return "atk_dash"
+	if attack.thrust_distance > 0.0:
+		return "atk_thrust"
+	if absf(attack.swing_to.y - attack.swing_from.y) > 200.0:
+		return "atk_spin"
+	return "atk_heavy" if attack.is_heavy() else "atk_light"
+
+
+## Which dodge clip fits a dash direction (pure, unit tested).
+static func dodge_clip(local_dir: Vector3) -> String:
+	if absf(local_dir.x) > absf(local_dir.z):
+		return "dodge_r" if local_dir.x > 0.0 else "dodge_l"
+	return "dodge_f" if local_dir.z < 0.0 else "dodge_b"
 
 
 ## Round restart: back to standing, no one-shots.

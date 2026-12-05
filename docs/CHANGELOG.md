@@ -189,3 +189,10 @@
   AI: techniques by difficulty.
 - Skills screen in the main menu. CLAUDE.md section 4.11 records the feature. 14 new tests (216 total).
 - Quaternius download steps (MANUAL_STEPS E9b) and an ignored folder for the pack.
+
+## 2026-12-05 — Full-body combat animation
+- 11 new Blender clips (`anim_clips.py`): attack bodies (light step-in, heavy deep stance, thrust lunge, spin,
+  dash), low guard stance, dodges forward / back / left / right, heavy-hit stagger (23 clips in total).
+- `SamuraiModel`: attack one-shot synced so the step lands when the blade becomes dangerous; guard stance blended in
+  while blocking / parrying; dodge clip by direction; heavy hits stagger harder. Sword swing and hit boxes unchanged.
+- 2 new tests (218 total).

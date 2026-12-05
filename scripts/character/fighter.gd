@@ -187,7 +187,7 @@ func receive_hit(attacker: Fighter, attack: AttackData, damage: float) -> void:
 	elif state != CombatTypes.State.POSTURE_BROKEN:
 		_stun_left = attack.hit_stun
 		set_state(CombatTypes.State.HIT_STUN)
-	body.play_hit_reaction(1.0)
+	body.play_hit_reaction(1.0, attack.is_heavy())
 	took_hit.emit(attacker, attack, damage)
 
 

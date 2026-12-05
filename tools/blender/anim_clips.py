@@ -23,6 +23,10 @@ broken               yes   2.0      down on one knee (posture broken / finisher 
 death                no    1.6      knees give way, falls forward
 bow                  no    1.6      bow at the start of a round
 victory              yes   2.0      standing tall
+atk_light/heavy/thrust/spin/dash  no  body of an attack (strike at p = 0.42)
+guard                yes   2.0      low guard while blocking / parrying
+dodge_f/b/l/r        no    0.45     dash in each direction
+hit_heavy            no    0.6      big stagger from heavy hits
 Speeds (metres per second at speed 1.0) are printed so Godot can match the
 play speed to how fast the fighter really moves.
 """
@@ -283,6 +287,103 @@ def victory(p):
                   "chest": [(X, 6)], "neck": [(X, -4)], "head": [(X, 8)]}, breathe(p, 2.5))
 
 
+# ---------------------------------------------------------------- combat body motion
+# The sword itself is swung by the game (attack data + arm IK); these clips
+# move the LEGS, HIPS and SPINE so every attack, guard and dodge uses the whole
+# body. The game plays them in step with the attack: the strike happens at
+# p = STRIKE_AT of each attack clip.
+
+STRIKE_AT = 0.42
+
+
+def _phase_mix(p, rest, coil, hit):
+    """rest -> coil (wind-up) -> hit (strike, held) -> back to rest."""
+    if p < 0.35:
+        return mix(rest, coil, ease(p / 0.35))
+    if p < 0.5:
+        return mix(coil, hit, ease((p - 0.35) / 0.15))
+    if p < 0.7:
+        return hit
+    return mix(hit, rest, ease((p - 0.7) / 0.3))
+
+
+def attack_body(p, step, depth, lean, twist, counter=0.6):
+    rest = legs_stance()
+    coil = merge(legs_stance(), {"hips": [(Z, twist)], "chest": [(Z, -twist * counter)], "spine": [(X, 3)],
+                                 "thigh.L": [(X, -4)], "shin.L": [(X, -10)], "foot.L": [(X, 8)]})
+    hit = merge(legs_stance(), {
+        "thigh.R": [(X, step)], "shin.R": [(X, -step * 1.1)], "foot.R": [(X, step * 0.3)],
+        "thigh.L": [(X, -step * 0.6)], "shin.L": [(X, -depth)], "foot.L": [(X, depth * 0.8 + step * 0.3)],
+        "hips": [(Z, -twist)], "chest": [(Z, twist * counter)], "spine": [(X, -lean)], "neck": [(X, lean * 0.6)]})
+    return _phase_mix(p, rest, coil, hit)
+
+
+def atk_light(p):
+    return attack_body(p, 12, 10, 5, 12)
+
+
+def atk_heavy(p):
+    return attack_body(p, 22, 24, 9, 18)
+
+
+def atk_thrust(p):
+    return attack_body(p, 30, 16, 10, 4)
+
+
+def atk_spin(p):
+    return attack_body(p, 10, 18, 4, 40, counter=0.8)
+
+
+def atk_dash(p):
+    return attack_body(p, 40, 32, 13, 8)
+
+
+def guard(p):
+    return merge(legs_stance(), {"thigh.R": [(X, 6)], "shin.R": [(X, -14)], "thigh.L": [(X, 4)], "shin.L": [(X, -16)],
+                                 "spine": [(X, 3)], "hips": [(Z, -6)]}, breathe(p, 1.0))
+
+
+def _hold(p, a=0.25, b=0.55):
+    return ease(p / a) if p < a else (1.0 if p < b else 1.0 - ease((p - b) / (1.0 - b)))
+
+
+def dodge_dir(p, d):
+    """Low dash in a direction: d = (side, forward), e.g. (0, -1) = back."""
+    side, fwd = d
+    pose = {
+        "thigh.R": [(X, 30 + 15 * fwd), (Y, -18 * side)], "shin.R": [(X, -70)], "foot.R": [(X, 30)],
+        "thigh.L": [(X, 10 - 25 * max(0, -fwd)), (Y, -18 * side)], "shin.L": [(X, -75)], "foot.L": [(X, 45)],
+        "hips": [(Y, 8 * side), (Z, -6)], "spine": [(X, -14 * max(fwd, 0) + 8 * max(-fwd, 0)), (Y, -10 * side)],
+        "neck": [(X, 10)],
+    }
+    return mix(legs_stance(), merge(legs_stance(), pose), _hold(p))
+
+
+def dodge_f(p):
+    return dodge_dir(p, (0, 1))
+
+
+def dodge_b(p):
+    return dodge_dir(p, (0, -1))
+
+
+def dodge_l(p):
+    return dodge_dir(p, (-1, 0))
+
+
+def dodge_r(p):
+    return dodge_dir(p, (1, 0))
+
+
+def hit_heavy(p):
+    t = ease(p / 0.18) if p < 0.18 else 1.0 - ease((p - 0.18) / 0.82)
+    knocked = merge(legs_stance(), {
+        "spine": [(X, 26)], "chest": [(X, 14), (Z, -12)], "neck": [(X, -24)], "head": [(Y, -10)],
+        "thigh.L": [(X, -22)], "shin.L": [(X, -30)], "foot.L": [(X, 30)],
+        "thigh.R": [(X, 10)], "shin.R": [(X, -25)]})
+    return mix(legs_stance(), knocked, t)
+
+
 CLIPS = [
     # name, seconds, fn, ground, loop, arms
     ("idle", 2.0, idle, "feet", True, False),
@@ -297,6 +398,17 @@ CLIPS = [
     ("death", 1.6, death, "all_arms", False, True),
     ("bow", 1.6, bow, "feet", False, False),
     ("victory", 2.0, victory, "feet", True, False),
+    ("atk_light", 0.7, atk_light, "feet", False, False),
+    ("atk_heavy", 1.1, atk_heavy, "feet", False, False),
+    ("atk_thrust", 0.8, atk_thrust, "feet", False, False),
+    ("atk_spin", 1.0, atk_spin, "feet", False, False),
+    ("atk_dash", 0.6, atk_dash, "feet", False, False),
+    ("guard", 2.0, guard, "feet", True, False),
+    ("dodge_f", 0.45, dodge_f, "feet", False, False),
+    ("dodge_b", 0.45, dodge_b, "feet", False, False),
+    ("dodge_l", 0.45, dodge_l, "feet", False, False),
+    ("dodge_r", 0.45, dodge_r, "feet", False, False),
+    ("hit_heavy", 0.6, hit_heavy, "feet", False, False),
 ]
 
 
