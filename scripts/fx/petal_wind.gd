@@ -113,6 +113,9 @@ func _build_air(n: int) -> void:
 	_air.name = "AirPetals"
 	_air.multimesh = mm
 	_air.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Petals are moved every rendered frame (in _process), so physics
+	# interpolation must stay off for them (else Godot warns and may stutter).
+	_air.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_air)
 	if n > 0:
 		_write_buffer()
@@ -148,6 +151,7 @@ func _build_ground(n: int) -> void:
 	_ground.name = "GroundPetals"
 	_ground.multimesh = mm
 	_ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ground.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # never moves
 	add_child(_ground)
 
 

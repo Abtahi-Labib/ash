@@ -27,6 +27,8 @@ var _camera: Camera3D
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = false
+	AudioDirector.play_music(AudioCue.Sfx.MUSIC_MENU)
+	AudioDirector.set_ambience(true)
 	_camera = $Arena.get_node("OverviewCamera")
 	_camera.make_current()
 	$Arena.set_banner_crest(SaveManager.get_player_profile())

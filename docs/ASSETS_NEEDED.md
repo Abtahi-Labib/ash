@@ -31,8 +31,8 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 | Parry clang (3 variations), block, flesh hit, katana swings, dodge whoosh, posture break | Freesound.org (filter CC0) | CC0 | 🟨 generated placeholders in `assets/audio/placeholders/` (`tools/generate_placeholder_audio.py`) |
 | Finisher blade sound (deep), round-start taiko hit | Freesound.org | CC0 | 🟨 generated placeholders |
 | Weapon-specific swings: heavy sword whoosh, spear thrust and sweep | Freesound.org | CC0 | 🟨 generated placeholders |
-| Wind, temple bell, petal rustle ambience | Freesound.org | CC0 | ⬜ |
-| Taiko / shakuhachi music, calm + tense layers | Pixabay Music / OpenGameArt | Pixabay / CC | ⬜ |
+| Wind loop, temple bell, petal rustle, stone footsteps, UI click | Freesound.org (filter CC0) or Kenney "Impact Sounds" / "RPG Audio" (CC0, steps in MANUAL_STEPS E9c) | CC0 | 🟨 generated placeholders (Milestone 12) |
+| Taiko / shakuhachi / koto music: menu track + duel calm + duel tense layers (same length + tempo) | Pixabay Music / OpenGameArt / Incompetech (CC BY, credit needed) | Pixabay / CC0 / CC BY | 🟨 generated placeholder loops (koto plucks on a Japanese scale, drone, taiko) — clearly synthetic |
 
 ## UI (Milestone 9)
 | Need | Suggested free source | License | Status |

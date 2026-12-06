@@ -112,6 +112,18 @@ Each entry is one sound category. Expand **Cues**, click one, and drag a real `.
 its **Stream** (or into the AudioStreamRandomizer's list for several variations). `volume_db`
 changes loudness. The parry clang has 3 variations that never repeat twice in a row.
 
+**Background sound (Milestone 12)** — all in the same catalog:
+- `MUSIC_MENU` (menu), `MUSIC_DUEL` (calm duel layer) and `MUSIC_DUEL_TENSE` (tense layer: taiko heartbeat and a
+  restless low line). The two duel layers start together; the tense one fades in over 2 s when either fighter is
+  below **30 % health** (`TENSE_HEALTH` in `autoload/audio_director.gd`) and out again after a new round.
+  **Rule for real music:** both duel layers must be the same length and tempo, and their **Loop Mode** must be
+  **Forward** (select the file → **Import** tab → Loop Mode → Reimport).
+- `AMBIENT_WIND` (loop) plays in the menu, duels and Training; `AMBIENT_TEMPLE_BELL` rings every 25–50 s
+  (`BELL_MIN` / `BELL_MAX`) and when you learn a skill.
+- `FOOTSTEP_STONE` (3 variations, one per stride: `PlaceholderBody.step_length`), `PETAL_RUSTLE` (dodges and
+  perfect parries), `UI_CLICK` (every button in the game, automatically).
+- Loudness per group: the **Music / SFX** sliders in Settings (UI clicks follow Master).
+
 ## AI — `data/ai/ai_difficulty_easy / normal / hard.tres` (Milestone 6)
 | Value | Easy | Normal | Hard | What it does |
 |---|---|---|---|---|

@@ -61,6 +61,7 @@ var _weapon: WeaponData = null
 ## The skinned samurai (null when use_skinned_model is off).
 var model: SamuraiModel = null
 var _limbs: Node3D   # placeholder arms + fist (hidden when the skinned model is used)
+var _stride: float = 0.0   # metres walked since the last footstep sound
 
 
 ## Old preset names (still used by tests and the training scene).
@@ -80,6 +81,7 @@ func _process(delta: float) -> void:
 		return
 	var anim_speed: float = _fighter.style.placeholder_anim_speed
 	var dt: float = delta * _fighter.local_time_scale * anim_speed
+	_footsteps(dt)
 	if model != null:
 		_process_model(delta, dt)
 		return
@@ -126,6 +128,25 @@ func _process(delta: float) -> void:
 	var dead: bool = _fighter.state == CombatTypes.State.DEAD
 	_fall = move_toward(_fall, 1.0 if dead else 0.0, delta * (2.5 if dead else 4.0))
 	rotation.x = smoothstep(0.0, 1.0, _fall) * 1.45
+
+
+## A footstep sound every stride while moving on the ground (longer strides
+## when running).
+func _footsteps(dt: float) -> void:
+	var v: Vector3 = _fighter.get_move_velocity()
+	var speed: float = Vector2(v.x, v.z).length()
+	if speed < 0.4 or not _fighter.is_on_floor() or _fighter.state == CombatTypes.State.DEAD:
+		_stride = 0.0
+		return
+	_stride += speed * dt
+	if _stride >= step_length(speed):
+		_stride = 0.0
+		AudioDirector.play(AudioCue.Sfx.FOOTSTEP_STONE, _fighter.global_position)
+
+
+## Metres between footsteps at a ground speed (pure, unit tested).
+static func step_length(speed: float) -> float:
+	return clampf(0.55 + speed * 0.12, 0.6, 1.3)
 
 
 ## Skinned samurai: the clips do the walking, bowing, kneeling and falling;

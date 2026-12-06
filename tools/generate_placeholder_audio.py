@@ -195,6 +195,126 @@ def taiko(seed):
     return mix(body, gain(skin, 0.5))
 
 
+# ----------------------------------------------------------------- Milestone 12: world, UI and music
+
+def footstep(seed):
+    """Sandal on stone: a short gritty scrape plus a tiny low knock."""
+    rng = random.Random(seed)
+    grit = envelope(lowpass(highpass(noise(0.09, rng), 1400), 5200), 0.002, 2.5)
+    knock = thud(150 + rng.uniform(-15, 15), 80, 0.07, 0.6)
+    return mix(gain(grit, 0.8), knock)
+
+
+def petal_rustle(seed):
+    """Soft papery rustle (petals kicked up)."""
+    rng = random.Random(seed)
+    n = noise(0.7, rng)
+    flutter = [x * (0.55 + 0.45 * math.sin(i / RATE * 2 * math.pi * 23.0) ** 2) for i, x in enumerate(n)]
+    return envelope(highpass(lowpass(flutter, 7000), 2800), 0.15, 1.6)
+
+
+def ui_click(seed):
+    """Short wooden 'tok' for menu buttons."""
+    rng = random.Random(seed)
+    tok = mix(sine_partial(1850, 0.8, 0.012, 0.07), sine_partial(920, 0.6, 0.02, 0.07))
+    tick = envelope(highpass(noise(0.012, rng), 2500), 0.0005, 3.0)
+    return mix(tok, gain(tick, 0.4))
+
+
+def temple_bell(seed):
+    """Distant bonsho: deep inharmonic partials, two slightly detuned (beating), long decay."""
+    rng = random.Random(seed)
+    base = 98.0
+    parts = [(0.5, 0.5, 4.5), (1.0, 1.0, 3.8), (1.006, 0.7, 3.8), (1.19, 0.45, 2.6), (1.56, 0.35, 2.0),
+             (2.0, 0.3, 1.6), (2.66, 0.22, 1.1), (3.01, 0.15, 0.8)]
+    out = mix(*[sine_partial(base * r, a, d, 7.0, rng.uniform(0, 6.28)) for r, a, d in parts])
+    strike = envelope(lowpass(noise(0.05, rng), 900), 0.001, 3.0)
+    return lowpass(mix(out, gain(strike, 0.3)), 2500)
+
+
+def seamless(samples, loop_len, fade):
+    """Takes a buffer longer than loop_len and crossfades its tail into its
+    start, so the first loop_len samples loop without a click."""
+    out = samples[:loop_len]
+    for i in range(fade):
+        w = i / fade
+        out[i] = samples[i] * w + samples[loop_len + i] * (1.0 - w)
+    return out
+
+
+def wind_loop(seed, seconds=16.0):
+    """Soft wind for the arena: low-passed noise with slow gusts (loops)."""
+    rng = random.Random(seed)
+    L = int(seconds * RATE)
+    fade = int(1.5 * RATE)
+    n = noise((L + fade) / RATE, rng)
+    gust = lambda t: 0.55 + 0.25 * math.sin(2 * math.pi * t * 3 / seconds) + 0.2 * math.sin(2 * math.pi * t * 7 / seconds + 1.3)
+    body = lowpass(n, lambda f: 380 + 260 * gust(f * (L + fade) / RATE))
+    whistle = highpass(lowpass(n, 1400), 700)
+    out = [(b * 1.0 + w * 0.12) * gust(i / RATE) for i, (b, w) in enumerate(zip(body, whistle))]
+    return seamless(out, L, fade)
+
+
+# Japanese "in" scale on D (D Eb G A Bb), Hz.
+IN_SCALE = [146.83, 155.56, 196.0, 220.0, 233.08]
+
+
+def scale_note(step):
+    octave, k = divmod(step, len(IN_SCALE))
+    return IN_SCALE[k] * (2 ** octave)
+
+
+def koto(freq, amp, length=2.2, seed=0):
+    """Plucked koto-like string: bright attack, harmonics fading at different speeds."""
+    rng = random.Random(seed)
+    body = mix(sine_partial(freq, amp, 0.9, length), sine_partial(freq * 2.0, amp * 0.45, 0.5, length),
+               sine_partial(freq * 3.0, amp * 0.22, 0.3, length), sine_partial(freq * 4.13, amp * 0.1, 0.15, length))
+    pluck = envelope(highpass(noise(0.015, rng), 2000), 0.0005, 2.0)
+    return mix(body, gain(pluck, amp * 0.25))
+
+
+def place(buf, sound, start):
+    """Adds `sound` into the looping buffer starting at sample `start` (wraps around)."""
+    L = len(buf)
+    for i, v in enumerate(sound):
+        buf[(start + i) % L] += v
+
+
+def drone(seconds, freq, amp):
+    n = int(seconds * RATE)
+    w = 2 * math.pi / RATE
+    return [amp * (0.75 + 0.25 * math.sin(2 * math.pi * i / n * 2)) *
+            (math.sin(w * freq * i) + 0.3 * math.sin(w * freq * 2 * i) + 0.12 * math.sin(w * freq * 3.01 * i))
+            for i in range(n)]
+
+
+def music(seed, bpm, beats, melody_every, tense=False, sparse=False):
+    """One looping music layer (all layers of the duel share tempo and length
+    so they can play together in sync)."""
+    rng = random.Random(seed)
+    beat = 60.0 / bpm
+    L = int(beats * beat * RATE)
+    buf = [0.0] * L
+    place(buf, drone(L / RATE, 73.42, 0.16 if not tense else 0.2), 0)          # low D
+    place(buf, drone(L / RATE, 110.0, 0.06), 0)                                 # A above it
+    step = 7
+    for b in range(0, beats, melody_every):
+        if sparse and rng.random() < 0.35:
+            continue
+        step = max(3, min(12, step + rng.choice([-2, -1, -1, 1, 1, 2, 0])))
+        place(buf, koto(scale_note(step), 0.32, seed=seed + b), int(b * beat * RATE))
+        if rng.random() < 0.3:   # a grace note just after
+            place(buf, koto(scale_note(step + 1), 0.16, 1.2, seed + b + 99), int((b + 0.5) * beat * RATE))
+    if tense:
+        for b in range(beats):
+            if b % 4 in (0, 2) or (b % 8 == 7):   # taiko heartbeat
+                place(buf, gain(taiko(seed + b), 0.55 if b % 4 == 0 else 0.35), int(b * beat * RATE))
+            for half in (0, 1):                    # restless low ostinato in eighths
+                f = scale_note(0) / 2 if (b * 2 + half) % 4 != 3 else scale_note(1) / 2
+                place(buf, koto(f, 0.12, 0.6, seed + b * 2 + half), int((b + half * 0.5) * beat * RATE))
+    return buf
+
+
 def main():
     write_wav("parry_clang_1.wav", parry_clang(11, 1180))
     write_wav("parry_clang_2.wav", parry_clang(22, 1290))
@@ -212,6 +332,16 @@ def main():
     write_wav("sword_swing_heavy.wav", swish(132, 0.55, 300, 1700))
     write_wav("spear_thrust.wav", swish(133, 0.16, 1400, 5200))
     write_wav("spear_sweep.wav", swish(134, 0.45, 600, 3000))
+    # Milestone 12: footsteps, petals, UI, ambience, music (the last four loop).
+    for k in range(3):
+        write_wav("footstep_stone_%d.wav" % (k + 1), footstep(140 + k))
+    write_wav("petal_rustle.wav", petal_rustle(150))
+    write_wav("ui_click.wav", ui_click(151))
+    write_wav("temple_bell.wav", temple_bell(152))
+    write_wav("ambient_wind_loop.wav", wind_loop(153))
+    write_wav("music_menu_loop.wav", music(160, 60, 24, 2, sparse=True))
+    write_wav("music_duel_calm_loop.wav", music(170, 80, 32, 2))
+    write_wav("music_duel_tense_loop.wav", music(180, 80, 32, 4, tense=True))
 
 
 if __name__ == "__main__":

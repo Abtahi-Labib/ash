@@ -44,6 +44,8 @@ const DEMO_PLAN: Array[String] = ["parry", "block", "parry", "dodge", "parry", "
 
 
 func _ready() -> void:
+	AudioDirector.play_music(AudioCue.Sfx.MUSIC_DUEL)
+	AudioDirector.set_ambience(true)
 	var arena: Node3D = ARENA_SCENE.instantiate()
 	add_child(arena)
 

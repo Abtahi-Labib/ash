@@ -86,7 +86,7 @@ func _on_learn() -> void:
 	var progress: PlayerProgress = SaveManager.get_progress()
 	if progress.unlock(tree, _selected):
 		SaveManager.save_progress()
-		AudioDirector.play(AudioCue.Sfx.UI_CLICK)
+		AudioDirector.play(AudioCue.Sfx.AMBIENT_TEMPLE_BELL)   # (every button already clicks)
 	_refresh()
 
 

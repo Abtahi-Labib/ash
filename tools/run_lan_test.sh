@@ -4,7 +4,7 @@
 # Usage (Git Bash, from the project folder):  sh tools/run_lan_test.sh [seconds]
 # GODOT can point to the Godot console exe; default: "godot" on PATH.
 GODOT="${GODOT:-godot}"
-SECS="${1:-60}"
+SECS="${1:-75}"   # a best-of-3 plus rematch needs about 60-70 s
 mkdir -p build
 "$GODOT" --headless --path . -s tools/lan_test.gd -- host "$((SECS + 20))" > build/lan_host.log 2>&1 &
 HOST_PID=$!

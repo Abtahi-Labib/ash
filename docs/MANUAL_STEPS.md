@@ -272,6 +272,19 @@ dying and celebrating look like real motion instead of code-made poses. The swor
 automatically (idle, walk, run, hit, heavy hit and death come from it). If you ever delete the folder,
 the build falls back to the code-made clips.
 
+## E9c. Download real sound effects (free, CC0)
+
+The game's sounds are made by code and sound artificial. These two free packs have real recordings
+(licence CC0: free for any use, no credit needed).
+
+1. In your browser open **kenney.nl/assets/impact-sounds**.
+2. Click **Download**. A box asks for a donation: click **Continue without donating...** (it is free).
+   A zip file downloads (kenney_impact-sounds.zip).
+3. Open **kenney.nl/assets/rpg-audio** and do the same (kenney_rpg-audio.zip).
+4. Unzip BOTH zips into the folder D:\ash\assets\audio\kenney (it already exists; keep the .gdignore file in it).
+   You should then have two folders inside it, one per pack.
+5. Tell Claude **sounds done**.
+
 ## E10. Local multiplayer (LAN) — Milestone 10
 
 **How it works:** one player taps **Host**, the other taps **Join**. Both devices must be on the **same Wi-Fi**
@@ -420,6 +433,45 @@ Are the buttons comfortable? Does parry feel on time? Does Local Multiplayer fin
 **Start over:** delete `progress.tres` in the user data folder (**Project** → **Open User Data Folder** in Godot).
 **Give yourself points for testing:** open `progress.tres` there with Godot and change **Points**.
 
+
+## E13. Sound and music (Milestone 12)
+
+**What you should hear:** calm koto music + soft wind in the menu; in a duel a different calm track, which gets a
+drum heartbeat when someone is below 30 % health; a temple bell now and then; footsteps on stone; a click on every
+button; a petal rustle on dodges and perfect parries. All of these are **placeholders made by code**
+(`tools/generate_placeholder_audio.py`) — they sound synthetic.
+
+**Change loudness:** Settings → Master / Music / SFX volume.
+
+**Use real sounds instead (no code):**
+1. Copy the new `.wav` or `.ogg` file into `assets/audio/` (any sub-folder).
+2. For music or the wind (they must loop): click the file in the **FileSystem** panel → **Import** tab (top left,
+   next to Scene) → **Loop Mode: Forward** (for `.ogg`: tick **Loop**) → **Reimport**.
+3. Double-click `data/audio/audio_catalog.tres` → in the Inspector open **Cues** → open the one you want
+   (the **Category** field says which) → drag your file onto **Stream**.
+   For sounds with variations (parry, footsteps) the Stream is an *AudioStreamRandomizer*: open it and drag your
+   files into its **Streams** list instead.
+4. Save (**Ctrl + S**) and press **F5**.
+
+## E14. The finished build (Milestone 12)
+
+**Play the release on Windows:** double-click `D:\ash\build\windows\Ash.exe` (one file, about 120 MB; copy it
+anywhere, no install needed). To make it again: **Project → Export… → Windows Desktop → Export Project…**, or ask
+Claude to export.
+
+**Android APK — still blocked on your PC:** Java (JDK 17), the SDK command-line tools and Godot's export templates
+are installed, but two SDK parts are missing: **Build-Tools** and an **Android platform** (about 150 MB from Google).
+Install them with this PowerShell command (copy it exactly, with the quotes):
+
+1. ```
+   & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" "build-tools;37.0.0" "platforms;android-36"
+   ```
+   If it asks to accept a licence, type **y** and press Enter.
+2. Tell Claude **"Android tools installed"**; Claude makes `build/ash.apk` and checks it.
+   (Or tell Claude "install the Android tools" and Claude runs step 1 for you.)
+
+**The release tag:** Git has a tag `v1.0` on the finished version. To go back to it later:
+`git checkout v1.0` (and `git checkout main` to come back).
 
 ## F. Change how movement or the camera feels (Milestone 2)
 

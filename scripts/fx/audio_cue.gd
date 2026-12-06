@@ -11,6 +11,8 @@ enum Sfx {
 	PARRY_PERFECT, BLOCK, HIT_FLESH, SWING_LIGHT, SWING_HEAVY, DODGE,
 	FOOTSTEP_STONE, PETAL_RUSTLE, FINISHER, UI_CLICK, ROUND_START,
 	AMBIENT_WIND, AMBIENT_TEMPLE_BELL, MUSIC_MENU, MUSIC_DUEL, POSTURE_BREAK,
+	## The duel's second music layer, faded in when a fighter is below 30% health.
+	MUSIC_DUEL_TENSE,
 }
 
 @export var category: Sfx = Sfx.PARRY_PERFECT

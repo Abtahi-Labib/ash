@@ -70,6 +70,8 @@ func _ready() -> void:
 	if not _net_role_set:
 		net_role = role_for_mode(GameState.mode, SessionManager.is_active())
 	local_index = 1 if net_role == NetRole.CLIENT else 0
+	AudioDirector.play_music(AudioCue.Sfx.MUSIC_DUEL)
+	AudioDirector.set_ambience(true)
 
 	var arena: Node3D = arena_scene.instantiate()
 	add_child(arena)
@@ -274,6 +276,11 @@ func _begin_fight() -> void:
 
 
 func _process(delta: float) -> void:
+	# Music: the tense layer comes in when either fighter is below 30% health.
+	var shares: Array[float] = []
+	for f: Fighter in fighters:
+		shares.append(f.vitals.health / maxf(f.vitals.max_health, 1.0))
+	AudioDirector.set_tension(AudioDirector.tension_for(shares))
 	if net_role == NetRole.CLIENT:
 		return   # the host drives the round flow (net_* functions below)
 	match phase:

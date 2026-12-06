@@ -426,3 +426,56 @@ On a weak phone, lowering the card count per clump (`count` in `Tree.clump`) is 
 | Visual: wide, side, back, under-the-tree views | recorded frames | ✅ after fixes (Fuji spike too tall, faceted slopes, dark rocks, horizon trees sunk into hills) |
 | Performance 1280×720 AI vs AI | `perf_probe` | Low + touch: 314 FPS, 122 draw calls, 144k tris. High: 120 FPS, 219 draw calls, 461k tris |
 Not checked on a phone. The mountains are still fairly low-poly up close (they are always far away in play).
+
+## New outfits (2026-12-06)
+| Check | Command / method | Result |
+|---|---|---|
+| Blender build of the 2 outfits + 2 headwear into `samurai.glb` | `build_character.py` headless | ✅ |
+| All tests incl. new-outfit test and budget over all 5 robes | GUT | ✅ (heaviest look 13.9k triangles, ≤ 3 materials) |
+| Visual: 4 fighters front + back in Godot; Blender poses (run, heavy attack, dodge, guard, kneel) | recorded frames | ✅ after fixes (fur collar drawn inside-out, colours too dark, legs through the skirt panels) |
+Not checked: the cloth sway of the new panels frame by frame in a real duel; how the outfits look on a phone.
+
+---
+
+## Milestone 12 — Polish and handoff (2026-12-06)
+
+### Ran and passed
+| Check | Command / method | Result |
+|---|---|---|
+| All tests | GUT, `res://tests` | ✅ 229/229, 1279 asserts (7 new in `test_audio.gd`) |
+| Every sound category has a sound; music + wind are plain WAVs set to loop forward; duel layers same length; UI click on the UI bus | tests | ✅ |
+| Tension rule (tense below 30 %), music switching, ambience on/off, duel scene starts duel music, every Button gets the click, footstep stride | tests | ✅ |
+| Headless start: main menu, duel, Training, Training `--demo`, Customize | `--headless --quit-after 300/600` | ✅ no errors, warnings or leaks |
+| Same scenes with a real window and the real audio driver (WASAPI) | `--quit-after 400` | ✅ no errors; probe: menu music playing at −9 dB, wind playing |
+| LAN two-instance test | `tools/run_lan_test.sh 75` | ✅ 13/13 (a 50 s run failed only the rematch check because the match had not finished in time → default now 75 s) |
+| Windows release export | `--export-release "Windows Desktop" build/windows/Ash.exe` | ✅ 119 MB single exe; it starts, prints "main scene ready", no errors, exits cleanly |
+| Performance, 1280×720, AI vs AI | `tools/perf_probe.gd` | High: 113 FPS (1 % low 89), 228 draw calls, 487k tris, 1500 petals. Low + touch: 290–311 FPS, 123–130 draw calls (max 136), 143–155k tris, 300 petals |
+
+### Bugs found and fixed
+- MultiMesh physics-interpolation warning (petals, grass, far trees) → interpolation off for those nodes.
+- Legs poking through hanging outfit panels → panels partly follow the thighs.
+- LAN test script time limit too tight for a full match + rematch.
+
+### Not done / blocked / honest limits
+- **Android APK not built:** the Android SDK on this PC has no Build-Tools and no platform yet
+  (`Missing 'build-tools' directory`). One command fixes it (MANUAL_STEPS E14); it needs a ~150 MB download from
+  Google, so it waits for the developer's OK. No real phone has been tested at all.
+- **Audio not listened to:** I cannot hear. The sounds are checked by tests and the music/wind players are verified
+  to be playing, but how good the placeholder music and footsteps *sound* (and their loudness balance) is unchecked.
+  They are synthetic placeholders; real recordings are listed in ASSETS_NEEDED.
+- **No human playtest of the whole game by me:** feel, balance and fun need the developer's playtest.
+- High quality draws 487k triangles at 1280×720 (fine on this PC at 113 FPS); the ≤ 300k triangle target is for
+  the Low/phone path, which is at ~150k.
+
+### Definition of Done (CLAUDE.md section 15)
+| Item | Status |
+|---|---|
+| Runs with zero script errors and opens straight into the main menu on PC | ✅ (editor run and exported `Ash.exe`) |
+| Offline duel vs AI fully playable, best of 3, all weapons, parry feel excellent | ✅ playable and tested by code; "excellent feel" needs the developer's verdict |
+| Training mode works with the parry timing readout | ✅ |
+| LAN host/join between two instances (documented for two phones on a hotspot) | ✅ two instances on one PC (13/13); phones documented, not tried |
+| Android APK exports, runs at 30 FPS on a mid-range phone, comfortable touch controls | ⛔ blocked: SDK Build-Tools / platform missing; no phone tested |
+| Arena matches the visual target on PC, lighter version on Android | ✅ PC (High) and Low path checked on PC; not seen on a phone |
+| Customisation (bodies, hair, robes, hat/mask, colours, crest) works and saves | ✅ |
+| All tuning in Resources and documented | ✅ (DESIGN_TUNING.md; network constants are in code on purpose) |
+| Docs complete and honest | ✅ MANUAL_STEPS, ASSETS_NEEDED, DESIGN_TUNING, TEST_REPORT, CHANGELOG |

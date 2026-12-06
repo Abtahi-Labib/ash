@@ -49,6 +49,7 @@ func _on_parried(attacker: Fighter, point: Vector3, defender: Fighter) -> void:
 	var clash: Vector3 = _clash_point(defender, attacker, point)
 	SparkFx.spawn(_parent(), clash, SparkFx.Kind.PARRY)
 	AudioDirector.play(AudioCue.Sfx.PARRY_PERFECT, clash)
+	AudioDirector.play(AudioCue.Sfx.PETAL_RUSTLE, clash)   # the petal burst
 	if camera != null and _involves_local(defender, attacker):
 		camera.effects.shake(t.parry_shake_strength, t.parry_shake_time)
 		camera.effects.fov_punch(t.parry_fov_punch, t.parry_fov_punch_time)
@@ -95,6 +96,7 @@ func _on_dodged_attack(_attacker: Fighter, _attack: AttackData, _f: Fighter) -> 
 
 func _on_dodge_started(_dir: Vector3, f: Fighter) -> void:
 	AudioDirector.play(AudioCue.Sfx.DODGE, f.global_position + Vector3.UP)
+	AudioDirector.play(AudioCue.Sfx.PETAL_RUSTLE, f.global_position)   # petals kicked up
 
 
 func _on_swing_active(attack: AttackData, f: Fighter) -> void:

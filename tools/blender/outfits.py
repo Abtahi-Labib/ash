@@ -263,9 +263,14 @@ def rigid(bc, bones):
     return lambda p: bc.distance_weights(p, bones)
 
 
-def torso_then_sway(bc, sway_fn=None):
+LEG_SHARE = 0.45   # how much of a hanging panel's hem follows the thigh behind it
+
+
+def torso_then_sway(bc, sway_fn=None, leg_share=LEG_SHARE):
     """Torso bones above the hips; below z 0.98 more and more on the sway
-    bones (the same rule as the long coats)."""
+    bones (the same rule as the long coats) AND on the thighs, so skirt
+    panels, capes and sashes move with the legs instead of letting the legs
+    poke through them when running or lunging."""
     def fn(p):
         w = bc.distance_weights(p, TORSO_BONES)
         if p.z >= 0.98:
@@ -276,9 +281,15 @@ def torso_then_sway(bc, sway_fn=None):
         else:
             ang = math.atan2(p.x, p.y)
             bone = "coat.B" if abs(ang) > math.pi * 0.55 else ("coat.F.R" if p.x > 0 else "coat.F.L")
+        right = min(1.0, max(0.0, (p.x + 0.07) / 0.14))   # 0 = left leg, 1 = right leg, blended in the middle
+        right = right * right * (3.0 - 2.0 * right)
+        legs = fall * leg_share
+        rest = fall - legs
         out = {k: v * (1.0 - fall) for k, v in w.items()}
-        out["hips"] = out.get("hips", 0.0) + fall * 0.35
-        out[bone] = out.get(bone, 0.0) + fall * 0.65
+        out["hips"] = out.get("hips", 0.0) + rest * 0.35
+        out[bone] = out.get(bone, 0.0) + rest * 0.65
+        out["thigh.R"] = out.get("thigh.R", 0.0) + legs * right
+        out["thigh.L"] = out.get("thigh.L", 0.0) + legs * (1.0 - right)
         return out
     return fn
 

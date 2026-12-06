@@ -155,6 +155,7 @@ func _build_far_tree_line() -> void:
 	inst.name = "FarTreeLine"
 	inst.multimesh = mm
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # static (moves only in its shader)
 	# The cards move in the shader; give them a generous box so they never pop out.
 	inst.custom_aabb = AABB(Vector3(-90, -5, -90), Vector3(180, 40, 180))
 	add_child(inst)
@@ -238,6 +239,7 @@ func _build_grass() -> void:
 	inst.name = "Grass"
 	inst.multimesh = mm
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # static (moves only in its shader)
 	inst.custom_aabb = AABB(Vector3(-70, -2, -70), Vector3(140, 20, 140))
 	add_child(inst)
 

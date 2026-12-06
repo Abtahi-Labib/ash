@@ -256,3 +256,24 @@
 - `SamuraiModel`: any `Hat_<id>` headwear, a pattern colour per patterned robe, crest positions per outfit.
 - Catalog: 2 robes + 2 headwear (21 parts), 2 robe colour presets; the AI's random looks can use them.
 - Tests: new-outfit test + budget test over all 5 robes (222 total).
+
+## 2026-12-06 — Milestone 12: polish and handoff
+- **Outfit fix:** the hanging panels of the new outfits (vest skirt, armoured skirt, fur cape, sash) now follow the
+  thighs partly (`LEG_SHARE` in `outfits.py`), so the legs no longer poke through them when running or lunging.
+- **Audio, all 17 categories hooked up** (placeholders made by `tools/generate_placeholder_audio.py`):
+  - new sounds: 3 stone footsteps, petal rustle, UI click, temple bell, wind loop;
+  - music: menu loop, duel calm loop + duel tense loop (same tempo and length, koto on a Japanese "in" scale,
+    drone, taiko heartbeat on the tense layer). New category `MUSIC_DUEL_TENSE`.
+  - `AudioDirector`: `play_music()` cross-fades tracks, `set_tension()` fades the tense layer in when a fighter is
+    below 30 % health, `set_ambience()` = wind + a bell every 25–50 s, every Button clicks automatically, music keeps
+    playing in the pause menu.
+  - Footsteps every stride (`PlaceholderBody.step_length`), petal rustle on dodges and perfect parries, the skill
+    screen rings the bell when you learn a skill.
+- **Bug pass:** petal / grass / far-tree MultiMeshes had physics interpolation on while being updated every frame
+  ("MultiMesh interpolation triggered from outside physics process" warning) → turned off for them.
+  `run_lan_test.sh` default raised to 75 s (a 50 s run could end before the rematch check).
+- **Windows release export:** `build/windows/Ash.exe` (one file, 119 MB) built and started cleanly.
+- **Android export:** still blocked — the SDK is missing Build-Tools and a platform (steps in MANUAL_STEPS E14).
+- Docs: MANUAL_STEPS E13 (sound) + E14 (release build, Android fix), ASSETS_NEEDED audio rows, DESIGN_TUNING
+  background-sound section, final TEST_REPORT with the Definition of Done checklist.
+- Tests: `test_audio.gd` (7 new, 229 total). Git tag `v1.0`.

@@ -14,3 +14,7 @@ __pycache__/
 # Downloaded Quaternius source pack (CC0, large; the retargeted clips go into samurai.glb)
 assets/characters/quaternius/*
 !assets/characters/quaternius/.gdignore
+
+# Downloaded Kenney sound packs (CC0); the sounds actually used are copied to assets/audio/sfx/
+assets/audio/kenney/*
+!assets/audio/kenney/.gdignore
