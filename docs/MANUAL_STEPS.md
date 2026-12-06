@@ -459,7 +459,7 @@ button; a petal rustle on dodges and perfect parries. All of these are **placeho
 anywhere, no install needed). To make it again: **Project → Export… → Windows Desktop → Export Project…**, or ask
 Claude to export.
 
-**Android APK:** `D:shuildsh.apk` (about 38 MB, version 1.0, for 64-bit phones, Android 7 or newer).
+**Android APK:** `D:\ash\build\ash.apk` (about 38 MB, version 1.0, for 64-bit phones, Android 7 or newer).
 Put it on your phone as in **E11 → "Put the APK on your phone"**. To make it again after changes:
 **Project → Export… → Android → Export Project…** (keep **Export With Debug** ticked), or ask Claude.
 (All Android tools are installed now: JDK 17, SDK command-line tools, Platform-Tools, Build-Tools 37.0.0,
