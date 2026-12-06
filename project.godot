@@ -14,7 +14,10 @@ config/name="Ash"
 run/main_scene="res://scenes/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.93, 0.87, 0.78, 1)
+boot_splash/image="res://assets/ui/branding/splash.png"
+boot_splash/minimum_display_time=1200
 
 [autoload]
 

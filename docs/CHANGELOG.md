@@ -279,3 +279,15 @@
 - Docs: MANUAL_STEPS E13 (sound) + E14 (release build, Android fix), ASSETS_NEEDED audio rows, DESIGN_TUNING
   background-sound section, final TEST_REPORT with the Definition of Done checklist.
 - Tests: `test_audio.gd` (7 new, 229 total). Git tag `v1.0`.
+
+## 2026-12-06 — Logo, app icons, start screen, loading screen
+- `tools/make_branding.gd` draws Ash's own logo with code: a sunset sun inside an ink-brush circle (ensō), a katana
+  crossing it and sakura petals, on rice paper. Outputs `icon.png` (1024², project + Windows .exe icon),
+  `assets/ui/branding/splash.png` (start screen with "ASH", "The way of the parry" and a red 灰 seal) and the
+  Android launcher set (192 px icon, adaptive foreground / background, monochrome themed icon).
+- Project: icon → `icon.png` (old Godot `icon.svg` removed), boot splash = the start screen (paper colour, shown
+  at least 1.2 s). Export presets: Windows icon + file/product version 1.0.0.0; Android launcher icons.
+- `LoadingScreen` (`scripts/ui/loading_screen.gd`): menu → duel / Training / Customize and back now go through a
+  loading screen with the start-screen art, a turning ink ring and a random gameplay tip. A background-thread load
+  was tried first but left 3 objects leaked at exit, so it draws first, then loads normally.
+- Tests: `test_branding.gd` (3) + main-scene test updated (232 total). Both builds re-exported and uploaded.

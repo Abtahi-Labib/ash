@@ -99,6 +99,11 @@ func _setup_autoloads() -> void:
 
 func _setup_platform() -> void:
 	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/main.tscn")
+	# Logo and start screen (made by tools/make_branding.gd).
+	ProjectSettings.set_setting("application/config/icon", "res://icon.png")
+	ProjectSettings.set_setting("application/boot_splash/image", "res://assets/ui/branding/splash.png")
+	ProjectSettings.set_setting("application/boot_splash/bg_color", Color(0.93, 0.87, 0.78))
+	ProjectSettings.set_setting("application/boot_splash/minimum_display_time", 1200)
 	# Landscape only on phones. 4 = DisplayServer.SCREEN_SENSOR_LANDSCAPE
 	# (either landscape side, never portrait).
 	ProjectSettings.set_setting("display/window/handheld/orientation",

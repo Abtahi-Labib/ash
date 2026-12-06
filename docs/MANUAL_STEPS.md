@@ -468,6 +468,17 @@ Android platform 36, Godot export templates, debug key.)
 **The release tag:** Git has a tag `v1.0` on the finished version. To go back to it later:
 `git checkout v1.0` (and `git checkout main` to come back).
 
+## E15. Logo, icons and start screen
+
+All made by code: `tools/make_branding.gd`. To change colours or text, edit the colours at the top of that file
+(or the words in `_title`), then run it **with a window** (not headless) from PowerShell in `D:\ash`:
+
+1. ```
+   godot --path . -s tools/make_branding.gd
+   ```
+2. It saves `icon.png`, `assets/ui/branding/splash.png` and the Android icons. Export again (E14) so the
+   builds pick them up.
+
 ## F. Change how movement or the camera feels (Milestone 2)
 
 1. In the **FileSystem** panel (bottom left), open `data` → `combat`.

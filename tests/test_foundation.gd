@@ -47,7 +47,10 @@ func test_main_scene_loads_and_instantiates() -> void:
 	assert_not_null(packed, "main scene failed to load")
 	var main: Node = packed.instantiate()
 	add_child_autofree(main)
-	assert_eq(main.get_child_count(), 1, "main should have loaded one screen (the test arena)")
+	# One screen (the main menu) + the hidden loading screen.
+	assert_eq(main.get_child_count(), 2, "main should have loaded one screen and its loading screen")
+	assert_not_null(main.get_node_or_null("LoadingScreen"))
+	assert_false((main.get_node("LoadingScreen") as CanvasLayer).visible, "no loading screen at start")
 
 
 func test_private_ipv4_detection() -> void:

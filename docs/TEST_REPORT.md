@@ -489,3 +489,14 @@ Not checked: the cloth sway of the new panels frame by frame in a real duel; how
 | Runs on a phone | — | ⬜ no device connected (`adb devices` empty), no emulator |
 Note: a harmless build warning about a missing themed-icon XML (Godot's default monochrome icon); the normal icon is present.
 A release (Play Store) APK needs your own release keystore — not needed for installing on your own phones.
+
+## Logo, icons, start and loading screens (2026-12-06)
+| Check | Command / method | Result |
+|---|---|---|
+| All tests | GUT | ✅ 232/232 |
+| Logo / splash / Android icon renders | looked at the PNGs | ✅ after one redo (black ink on a dark background was invisible → rice paper) |
+| Loading screen during a real menu → Training switch, at 1280×720 and 1100×500 | recorded frames | ✅ after fixes (tip cut off, tip over the subtitle); switch takes ~0.7 s on this PC |
+| No leaks at exit after a switch | windowed run × 2 | ✅ (the background-thread version leaked 3 objects → replaced) |
+| Windows exe has the icon + version info | System.Drawing icon extract, file properties | ✅ icon is the logo; Product "Ash", version 1.0.0.0 |
+| APK has the icons | unzip `res/mipmap/*`, `splash_icon.webp` | ✅ launcher, adaptive foreground, monochrome, Android 12 splash icon |
+Not seen: the boot splash on a real phone or in the exported exe at start-up (the setting and image are checked by test).

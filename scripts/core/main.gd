@@ -1,6 +1,8 @@
 ## main.gd
 ## Entry point of the game (res://scenes/main.tscn). Owns the currently
 ## loaded "screen" (arena, menu, ...) and swaps it with change_screen().
+## goto_*() switch behind a loading screen (LoadingScreen: start-screen art,
+## spinner, a tip) while the next scene loads.
 ## Starts on the main menu.
 ## Other scripts switch screens with Screens.goto(get_tree(), &"goto_menu") —
 ## through the "main" group, so no script has to name this class (naming it
@@ -17,6 +19,7 @@ const CUSTOMIZE_SCENE: String = "res://scenes/menu/customize.tscn"
 @export var start_screen: PackedScene = preload("res://scenes/menu/main_menu.tscn")
 
 var _current_screen: Node = null
+var _loading: LoadingScreen = null
 
 
 const GROUP: StringName = &"main"
@@ -27,22 +30,37 @@ func _enter_tree() -> void:
 
 
 func goto_menu() -> void:
-	change_screen(load(MENU_SCENE))
+	_switch(MENU_SCENE)
 
 
 func goto_duel() -> void:
-	change_screen(load(DUEL_SCENE))
+	_switch(DUEL_SCENE)
 
 
 func goto_training() -> void:
-	change_screen(load(TRAINING_SCENE))
+	_switch(TRAINING_SCENE)
 
 
 func goto_customize() -> void:
-	change_screen(load(CUSTOMIZE_SCENE))
+	_switch(CUSTOMIZE_SCENE)
+
+
+## Shows the loading screen, loads the scene behind it, then swaps.
+func _switch(path: String) -> void:
+	if _loading.is_busy():
+		return   # already switching (e.g. a double click)
+	_loading.load_scene(path, change_screen)
+
+
+## The loading screen (true while it is showing).
+func is_loading() -> bool:
+	return _loading != null and _loading.is_busy()
 
 
 func _ready() -> void:
+	_loading = LoadingScreen.new()
+	_loading.name = "LoadingScreen"
+	add_child(_loading)
 	change_screen(start_screen)
 	print("Ash: main scene ready (", Engine.get_version_info()["string"], ", renderer: ",
 		ProjectSettings.get_setting("rendering/renderer/rendering_method"), ")")
