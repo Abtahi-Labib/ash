@@ -6,7 +6,11 @@ Two warriors, a sakura courtyard at sunset, best of 3 rounds.
 
 ## Download and play
 
-Go to **[Releases](../../releases/latest)** and download:
+Scan with your phone camera:
+
+![QR codes: phone APK, Windows EXE, download page](docs/qr/ash_qr_card.png)
+
+Or go to **[Releases](../../releases/latest)** and download:
 
 | Device | File | How to run |
 |---|---|---|
