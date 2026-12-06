@@ -220,7 +220,7 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
   After rebuilding the trees, re-take the horizon photos: `godot --path . -s tools/bake_tree_impostors.gd`.
   Horizon layout: `ArenaSakura.far_tree_spots()` (groups, distance, size).
   Rebuild only the trees:
-  `D:blender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models trees`
+  `D:\blender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models trees`
 - Clumps: `M_BlossomClump.tres` (shader `blossom_clump.gdshader`): `tint`, `flower_scale` / `flower_amount` /
   `flower_contrast` (little blossoms on the surface), `glow` + `glow_energy` (keeps the shaded side pink),
   `backlight`, `sway`.
@@ -231,7 +231,7 @@ sheath) are in `assets/weapons/materials/*.tres`; the customisation screen will 
 ## Landscape (tools/blender/env_props.py)
 - Mountains: `layers` in `mountain_ranges()` (distance, depth, base height, peak height, haze); Fuji: the `fuji`
   lines. Ground: `terrain_height()` (where hills start, how high), `FLAT_ZONES` (kept flat). Rocks / hill colours in
-  `boulder()`. Rebuild: `D:blender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models env`
+  `boulder()`. Rebuild: `D:\blender.exe --background --factory-startup --python tools/blender/build_arena_props.py -- assets/arena/models env`
 - Grass: `_build_grass()` in `scripts/arena/arena_sakura.gd` (count, ring 26-62 m, size); look: `grass.gdshader`
   (`sway`, `tint`).
 
