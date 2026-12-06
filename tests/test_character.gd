@@ -117,13 +117,14 @@ func test_budget_per_look() -> void:
 	var f: Fighter = _spawn()
 	await wait_physics_frames(2)
 	var worst: int = 0
-	for robe: StringName in [&"robe_black_torn", &"robe_red_patterned", &"robe_travel"]:
+	for robe: StringName in [&"robe_black_torn", &"robe_red_patterned", &"robe_travel", &"robe_ronin_armor",
+			&"robe_wanderer_fur"]:
 		for hair: StringName in [&"topknot", &"long_tail", &"high_bun"]:
 			var p := FighterProfile.default_p1()
 			p.body = &"body_b"
 			p.robe = robe
 			p.hair = hair
-			p.headwear = &"kasa"
+			p.headwear = &"menpo" if hair == &"high_bun" else &"kasa"
 			f.apply_profile(p)
 			var tris: int = 0
 			var mats: Dictionary = {}
@@ -182,3 +183,38 @@ func test_attack_and_guard_move_the_body() -> void:
 	await wait_seconds(0.6)
 	assert_gt(float(tree.get(&"parameters/guard_blend/blend_amount")), 0.5, "guard stance while blocking")
 
+
+
+func test_new_outfits_and_headwear() -> void:
+	# The armoured / fur-collar outfits and the headband / face guard
+	# (tools/blender/outfits.py): every catalog id has its meshes in the .glb,
+	# and dressing shows exactly them, with the crests moved onto the outfit.
+	var catalog: CosmeticCatalog = load(PlaceholderBody.CATALOG_PATH)
+	var f: Fighter = _spawn()
+	await wait_physics_frames(2)
+	var model: SamuraiModel = f.body.model
+	var names: Array[String] = []
+	for mi: Node in model.skeleton.find_children("*", "MeshInstance3D", false, false):
+		names.append(String(mi.name))
+	for robe: CosmeticPart in catalog.of_slot(CosmeticPart.Slot.ROBE):
+		for prefix: String in ["Top_", "Hakama_", "Obi_"]:
+			assert_has(names, prefix + String(robe.id))
+	for hat: CosmeticPart in catalog.of_slot(CosmeticPart.Slot.HEADWEAR):
+		if hat.id != &"none":
+			assert_has(names, "Hat_" + String(hat.id))
+	var p := FighterProfile.default_p1()
+	p.robe = &"robe_ronin_armor"
+	p.headwear = &"headband"
+	f.apply_profile(p)
+	assert_eq(model.visible_parts(), ["Body_A", "Hair_topknot", "Hakama_robe_ronin_armor", "Hat_headband",
+		"Obi_robe_ronin_armor", "Top_robe_ronin_armor"] as Array[String])
+	var back: MeshInstance3D = model.skeleton.get_node("ChestAttachment/CrestBack")
+	var spot: Vector3 = SamuraiModel.CREST_SPOTS[&"robe_ronin_armor"][1]
+	var rest: Transform3D = model.skeleton.get_bone_global_rest(model.skeleton.find_bone("chest"))
+	assert_almost_eq((rest * back.transform).origin.distance_to(spot), 0.0, 0.001, "back crest sits on the vest")
+	p.robe = &"robe_wanderer_fur"
+	p.headwear = &"menpo"
+	f.apply_profile(p)
+	assert_has(model.visible_parts(), "Hat_menpo")
+	assert_has(model.visible_parts(), "Top_robe_wanderer_fur")
+	assert_true(model._pattern_mat != null, "the fur-collar kimono uses the pattern shader")

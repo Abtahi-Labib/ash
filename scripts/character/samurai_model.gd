@@ -31,6 +31,18 @@ const STATES: Array[String] = ["loco", "broken", "death", "bow", "victory"]
 const ATTACK_CLIPS: Array[String] = ["atk_light", "atk_heavy", "atk_thrust", "atk_spin", "atk_dash"]
 const DODGE_CLIPS: Array[String] = ["dodge_f", "dodge_b", "dodge_l", "dodge_r"]
 const STRIKE_AT: float = 0.42
+## Robes drawn with the kimono pattern shader, and the colour of their pattern.
+const PATTERNED: Dictionary = {
+	&"robe_red_patterned": Color(0.9, 0.65, 0.3),
+	&"robe_wanderer_fur": Color(0.36, 0.22, 0.07),
+}
+## Where the crests sit (skeleton space: x right, -z front): [chest, back].
+## Outfits with thicker layers (vest, fur mantle, cape) move them.
+const CREST_SPOTS: Dictionary = {
+	&"default": [Vector3(-0.085, 1.375, -0.142), Vector3(0.0, 1.29, 0.14)],
+	&"robe_ronin_armor": [Vector3(-0.1, 1.37, -0.156), Vector3(-0.05, 1.3, 0.166)],
+	&"robe_wanderer_fur": [Vector3(-0.085, 1.29, -0.135), Vector3(0.045, 1.235, 0.142)],
+}
 
 var skeleton: Skeleton3D
 var tree: AnimationTree
@@ -49,6 +61,7 @@ var _robe_mat: StandardMaterial3D
 var _trim_mat: StandardMaterial3D
 var _pattern_mat: ShaderMaterial
 var _crests: Array[MeshInstance3D] = []
+var _chest_rest: Transform3D = Transform3D.IDENTITY
 var _state: String = "loco"
 var _bow_left: float = 0.0
 var _victory: bool = false
@@ -80,19 +93,18 @@ func dress(p: FighterProfile, crest_texture: Texture2D, robe_shader: Shader) -> 
 		"Top_" + String(p.robe), "Hakama_" + String(p.robe), "Obi_" + String(p.robe),
 		"Hair_" + String(p.hair),
 	]
-	if p.headwear == &"kasa":
-		want.append("Hat_kasa")
-	elif p.headwear == &"mask":
-		want.append("Hat_mask")
+	if p.headwear != &"none":
+		want.append("Hat_" + String(p.headwear))   # Hat_kasa, Hat_mask, Hat_headband, Hat_menpo
 	for n: String in _meshes.keys():
 		(_meshes[n] as MeshInstance3D).visible = n in want
 	var robe: Material = _robe_mat
 	_robe_mat.albedo_color = p.robe_color
 	_pattern_mat = null
-	if p.robe == &"robe_red_patterned":
+	if PATTERNED.has(p.robe):
 		_pattern_mat = ShaderMaterial.new()
 		_pattern_mat.shader = robe_shader
 		_pattern_mat.set_shader_parameter("base_color", p.robe_color)
+		_pattern_mat.set_shader_parameter("pattern_color", PATTERNED[p.robe])
 		robe = _pattern_mat
 	for mi: MeshInstance3D in _meshes.values():
 		for s: int in mi.mesh.get_surface_count():
@@ -102,7 +114,11 @@ func dress(p: FighterProfile, crest_texture: Texture2D, robe_shader: Shader) -> 
 				"M_Skin": mi.set_surface_override_material(s, _skin_mat)
 				"M_Robe": mi.set_surface_override_material(s, robe)
 				_: mi.set_surface_override_material(s, _trim_mat)
-	for c: MeshInstance3D in _crests:
+	var spots: Array = CREST_SPOTS.get(p.robe, CREST_SPOTS[&"default"])
+	for i: int in _crests.size():
+		var c: MeshInstance3D = _crests[i]
+		var turn: Basis = Basis(Vector3.UP, PI) if i == 0 else Basis.IDENTITY   # QuadMesh faces +Z
+		c.transform = _chest_rest.affine_inverse() * Transform3D(turn, spots[i])
 		c.visible = crest_texture != null
 		if crest_texture != null:
 			var m := c.material_override as StandardMaterial3D
@@ -160,10 +176,12 @@ func _build_crest() -> void:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	var chest_rest: Transform3D = skeleton.get_bone_global_rest(skeleton.find_bone("chest"))
-	# name, size, wanted rest placement in skeleton space (QuadMesh faces +Z)
-	for spec: Array in [["Crest", 0.085, Transform3D(Basis(Vector3.UP, PI), Vector3(-0.085, 1.375, -0.142))],
-			["CrestBack", 0.19, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.29, 0.14))]]:
+	_chest_rest = skeleton.get_bone_global_rest(skeleton.find_bone("chest"))
+	var spots: Array = CREST_SPOTS[&"default"]
+	# name, size, wanted rest placement in skeleton space (QuadMesh faces +Z);
+	# dress() moves them to fit the outfit.
+	for spec: Array in [["Crest", 0.085, Transform3D(Basis(Vector3.UP, PI), spots[0])],
+			["CrestBack", 0.19, Transform3D(Basis.IDENTITY, spots[1])]]:
 		var mi := MeshInstance3D.new()
 		mi.name = spec[0]
 		var quad := QuadMesh.new()
@@ -172,7 +190,7 @@ func _build_crest() -> void:
 		mi.material_override = m
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		att.add_child(mi)
-		mi.transform = chest_rest.affine_inverse() * (spec[2] as Transform3D)
+		mi.transform = _chest_rest.affine_inverse() * (spec[2] as Transform3D)
 		_crests.append(mi)
 
 

@@ -240,3 +240,19 @@
 - Arena: swaying grass tufts on the hills (`grass.gdshader`, one MultiMesh, 2600 / Low 900), horizon trees placed on
   the hills via `ArenaSakura.ground_height()`.
 - 1 new test (221 total).
+
+## 2026-12-06 — Two new outfits + headband and face guard (from the developer's mood board)
+- `tools/blender/outfits.py` (called by `build_character.py`), original designs, not copies of the references:
+  - **Wanderer's armour** (`robe_ronin_armor`): dark inner kimono, sleeveless vest in the player's robe colour,
+    lacquered lamellar shoulder guards with rust lacing and brass edges, forearm guards, chest plate, armoured
+    skirt panels, shin guards over leg wraps, a rope across the chest and rope wraps at the waist and shins.
+  - **Fur-collar kimono** (`robe_wanderer_fur`): patterned kimono (robe colour, brown wave pattern), grey fur
+    mantle, dark half-cape at the back-left, wide navy hakama with a pale hem band, cream obi with a long sash
+    (abstract brush marks) and a gourd on the hip.
+  - **Headband (hachigane)**: red cloth band with a steel forehead plate; its tails swing on the ponytail bones.
+  - **Face guard (menpo)**: dark red lacquer lower-face guard with a throat guard.
+- Same skeleton, same 3 materials, heaviest look 13.9k triangles (limit 20k). Armour plates are rigid on their bone;
+  vest panels, skirt panels, cape and sash ride the existing sway bones.
+- `SamuraiModel`: any `Hat_<id>` headwear, a pattern colour per patterned robe, crest positions per outfit.
+- Catalog: 2 robes + 2 headwear (21 parts), 2 robe colour presets; the AI's random looks can use them.
+- Tests: new-outfit test + budget test over all 5 robes (222 total).

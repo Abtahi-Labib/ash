@@ -26,9 +26,13 @@ func _init() -> void:
 	_part(c, &"robe_black_torn", "Black torn robe", S.ROBE, Color(0.07, 0.07, 0.08))
 	_part(c, &"robe_red_patterned", "Red patterned kimono", S.ROBE, Color(0.62, 0.08, 0.07))
 	_part(c, &"robe_travel", "Traveller's robe", S.ROBE, Color(0.32, 0.36, 0.42))
+	_part(c, &"robe_ronin_armor", "Wanderer's armour", S.ROBE, Color(0.17, 0.25, 0.27))
+	_part(c, &"robe_wanderer_fur", "Fur-collar kimono", S.ROBE, Color(0.7, 0.48, 0.12))
 	_part(c, &"none", "None", S.HEADWEAR)
 	_part(c, &"kasa", "Kasa (straw hat)", S.HEADWEAR)
 	_part(c, &"mask", "Oni mask", S.HEADWEAR)
+	_part(c, &"headband", "Headband (hachigane)", S.HEADWEAR)
+	_part(c, &"menpo", "Face guard (menpo)", S.HEADWEAR)
 	_part(c, &"crest_sakura", "Sakura", S.CREST, Color.WHITE, TEX + "crest.png")
 	_part(c, &"crest_tomoe", "Mitsu-tomoe", S.CREST, Color.WHITE, TEX + "crest_tomoe.png")
 	_part(c, &"crest_bishi", "Takeda-bishi", S.CREST, Color.WHITE, TEX + "crest_bishi.png")
@@ -36,7 +40,7 @@ func _init() -> void:
 	c.robe_color_presets = [
 		Color(0.07, 0.07, 0.08), Color(0.62, 0.08, 0.07), Color(0.32, 0.36, 0.42),
 		Color(0.12, 0.16, 0.3), Color(0.85, 0.82, 0.75), Color(0.22, 0.28, 0.16),
-		Color(0.4, 0.2, 0.35), Color(0.55, 0.38, 0.2),
+		Color(0.4, 0.2, 0.35), Color(0.55, 0.38, 0.2), Color(0.17, 0.25, 0.27), Color(0.7, 0.48, 0.12),
 	]
 	c.handle_color_presets = [
 		Color(0.07, 0.05, 0.05), Color(0.5, 0.08, 0.06), Color(0.12, 0.18, 0.35),

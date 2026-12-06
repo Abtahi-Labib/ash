@@ -27,10 +27,12 @@ static func random_opponent(rng: RandomNumberGenerator) -> FighterProfile:
 	p.body = &"body_a" if rng.randf() < 0.6 else &"body_b"
 	p.hair = _pick(catalog, CosmeticPart.Slot.HAIR, rng)
 	p.crest = _pick(catalog, CosmeticPart.Slot.CREST, rng)
-	var robes: Array[StringName] = [&"robe_red_patterned", &"robe_red_patterned", &"robe_travel"]
+	var robes: Array[StringName] = [&"robe_red_patterned", &"robe_red_patterned", &"robe_travel",
+		&"robe_ronin_armor", &"robe_wanderer_fur"]
 	p.robe = robes[rng.randi_range(0, robes.size() - 1)]
 	p.robe_color = catalog.find(CosmeticPart.Slot.ROBE, p.robe).default_color
-	p.headwear = [&"kasa", &"kasa", &"mask", &"none"][rng.randi_range(0, 3)]
+	var hats: Array[StringName] = [&"kasa", &"kasa", &"mask", &"none", &"headband", &"menpo"]
+	p.headwear = hats[rng.randi_range(0, hats.size() - 1)]
 	p.weapon = WeaponCatalog.random_id(rng)
 	return p
 

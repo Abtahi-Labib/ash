@@ -67,44 +67,70 @@ default_color = Color(0.32, 0.36, 0.42, 1)
 
 [sub_resource type="Resource" id="Resource_leqma"]
 script = ExtResource("1_y0fib")
+id = &"robe_ronin_armor"
+display_name = "Wanderer's armour"
+slot = 2
+default_color = Color(0.17, 0.25, 0.27, 1)
+
+[sub_resource type="Resource" id="Resource_51nfn"]
+script = ExtResource("1_y0fib")
+id = &"robe_wanderer_fur"
+display_name = "Fur-collar kimono"
+slot = 2
+default_color = Color(0.7, 0.48, 0.12, 1)
+
+[sub_resource type="Resource" id="Resource_vu0m2"]
+script = ExtResource("1_y0fib")
 id = &"none"
 display_name = "None"
 slot = 3
 
-[sub_resource type="Resource" id="Resource_51nfn"]
+[sub_resource type="Resource" id="Resource_kt7mq"]
 script = ExtResource("1_y0fib")
 id = &"kasa"
 display_name = "Kasa (straw hat)"
 slot = 3
 
-[sub_resource type="Resource" id="Resource_vu0m2"]
+[sub_resource type="Resource" id="Resource_7qmwf"]
 script = ExtResource("1_y0fib")
 id = &"mask"
 display_name = "Oni mask"
 slot = 3
 
-[sub_resource type="Resource" id="Resource_kt7mq"]
+[sub_resource type="Resource" id="Resource_3n5gi"]
+script = ExtResource("1_y0fib")
+id = &"headband"
+display_name = "Headband (hachigane)"
+slot = 3
+
+[sub_resource type="Resource" id="Resource_snvvr"]
+script = ExtResource("1_y0fib")
+id = &"menpo"
+display_name = "Face guard (menpo)"
+slot = 3
+
+[sub_resource type="Resource" id="Resource_7385w"]
 script = ExtResource("1_y0fib")
 id = &"crest_sakura"
 display_name = "Sakura"
 slot = 4
 texture = ExtResource("2_hl8wm")
 
-[sub_resource type="Resource" id="Resource_7qmwf"]
+[sub_resource type="Resource" id="Resource_mhpy0"]
 script = ExtResource("1_y0fib")
 id = &"crest_tomoe"
 display_name = "Mitsu-tomoe"
 slot = 4
 texture = ExtResource("3_vd1w1")
 
-[sub_resource type="Resource" id="Resource_3n5gi"]
+[sub_resource type="Resource" id="Resource_slk6c"]
 script = ExtResource("1_y0fib")
 id = &"crest_bishi"
 display_name = "Takeda-bishi"
 slot = 4
 texture = ExtResource("4_8xinv")
 
-[sub_resource type="Resource" id="Resource_snvvr"]
+[sub_resource type="Resource" id="Resource_80uty"]
 script = ExtResource("1_y0fib")
 id = &"crest_kikyo"
 display_name = "Kikyo"
@@ -113,7 +139,7 @@ texture = ExtResource("5_10q8d")
 
 [resource]
 script = ExtResource("6_6qyov")
-parts = Array[ExtResource("1_y0fib")]([SubResource("Resource_l6541"), SubResource("Resource_1fldq"), SubResource("Resource_tlk7k"), SubResource("Resource_tuop8"), SubResource("Resource_hpfvj"), SubResource("Resource_nmjlh"), SubResource("Resource_rfje1"), SubResource("Resource_lbrhh"), SubResource("Resource_nrns0"), SubResource("Resource_a8fjd"), SubResource("Resource_leqma"), SubResource("Resource_51nfn"), SubResource("Resource_vu0m2"), SubResource("Resource_kt7mq"), SubResource("Resource_7qmwf"), SubResource("Resource_3n5gi"), SubResource("Resource_snvvr")])
-robe_color_presets = Array[Color]([Color(0.07, 0.07, 0.08, 1), Color(0.62, 0.08, 0.07, 1), Color(0.32, 0.36, 0.42, 1), Color(0.12, 0.16, 0.3, 1), Color(0.85, 0.82, 0.75, 1), Color(0.22, 0.28, 0.16, 1), Color(0.4, 0.2, 0.35, 1), Color(0.55, 0.38, 0.2, 1)])
+parts = Array[ExtResource("1_y0fib")]([SubResource("Resource_l6541"), SubResource("Resource_1fldq"), SubResource("Resource_tlk7k"), SubResource("Resource_tuop8"), SubResource("Resource_hpfvj"), SubResource("Resource_nmjlh"), SubResource("Resource_rfje1"), SubResource("Resource_lbrhh"), SubResource("Resource_nrns0"), SubResource("Resource_a8fjd"), SubResource("Resource_leqma"), SubResource("Resource_51nfn"), SubResource("Resource_vu0m2"), SubResource("Resource_kt7mq"), SubResource("Resource_7qmwf"), SubResource("Resource_3n5gi"), SubResource("Resource_snvvr"), SubResource("Resource_7385w"), SubResource("Resource_mhpy0"), SubResource("Resource_slk6c"), SubResource("Resource_80uty")])
+robe_color_presets = Array[Color]([Color(0.07, 0.07, 0.08, 1), Color(0.62, 0.08, 0.07, 1), Color(0.32, 0.36, 0.42, 1), Color(0.12, 0.16, 0.3, 1), Color(0.85, 0.82, 0.75, 1), Color(0.22, 0.28, 0.16, 1), Color(0.4, 0.2, 0.35, 1), Color(0.55, 0.38, 0.2, 1), Color(0.17, 0.25, 0.27, 1), Color(0.7, 0.48, 0.12, 1)])
 handle_color_presets = Array[Color]([Color(0.07, 0.05, 0.05, 1), Color(0.5, 0.08, 0.06, 1), Color(0.12, 0.18, 0.35, 1), Color(0.85, 0.82, 0.75, 1), Color(0.6, 0.45, 0.2, 1), Color(0.2, 0.28, 0.18, 1)])
 sheath_color_presets = Array[Color]([Color(0.05, 0.04, 0.04, 1), Color(0.35, 0.05, 0.04, 1), Color(0.1, 0.14, 0.28, 1), Color(0.85, 0.82, 0.75, 1), Color(0.45, 0.3, 0.12, 1), Color(0.18, 0.24, 0.15, 1)])

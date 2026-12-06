@@ -596,6 +596,11 @@ def build():
     for ob in (build_kasa(mats), build_mask(mats)):
         skin_to(rig, ob, lambda p: {"head": 1.0})
         parts.append(ob)
+    # The armoured and fur-collar outfits + headband and face guard (outfits.py).
+    import importlib
+    import outfits
+    importlib.reload(outfits)
+    parts += outfits.build_all(sys.modules[__name__], mats, rig)
     return rig, parts
 
 
@@ -608,6 +613,12 @@ def triangle_report(parts):
 def preview(rig, parts, path, show, angle=0.6):
     """Workbench render of one combination of parts (for checking shapes)."""
     scene = bpy.context.scene
+    if rig.animation_data is None or rig.animation_data.action is None:
+        for pb in rig.pose.bones:   # back to the rest pose (an earlier clip may have left a pose)
+            pb.location = (0, 0, 0)
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.rotation_euler = (0, 0, 0)
+            pb.scale = (1, 1, 1)
     scene.render.engine = 'BLENDER_WORKBENCH'
     scene.display.shading.light = 'STUDIO'
     scene.display.shading.color_type = 'VERTEX'
@@ -691,6 +702,13 @@ if __name__ == "__main__":
                 {"Body_A", "Top_robe_travel", "Hakama_robe_travel", "Obi_robe_travel", "Hair_short_crop", "Hat_mask"},
                 angle=0.25)
         preview(rig, parts, os.path.join(PREVIEW_DIR, "b_bare.png"), {"Body_B", "Hair_high_bun"}, angle=0.4)
+        armor = {"Body_A", "Top_robe_ronin_armor", "Hakama_robe_ronin_armor", "Obi_robe_ronin_armor",
+                 "Hair_topknot", "Hat_headband"}
+        fur = {"Body_B", "Top_robe_wanderer_fur", "Hakama_robe_wanderer_fur", "Obi_robe_wanderer_fur",
+               "Hair_long_tail", "Hat_menpo"}
+        for tag, look in (("armor", armor), ("fur", fur)):
+            for k, ang in enumerate((0.5, 2.0, 3.6)):
+                preview(rig, parts, os.path.join(PREVIEW_DIR, "%s_%d.png" % (tag, k)), look, angle=ang)
     os.makedirs(OUT_DIR, exist_ok=True)
     export(rig, parts, os.path.abspath(os.path.join(OUT_DIR, "samurai.glb")))
     # A normal Blender file too, for opening and tweaking by hand (not used by the game).

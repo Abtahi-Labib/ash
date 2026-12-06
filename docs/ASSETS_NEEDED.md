@@ -15,7 +15,7 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 | Finisher animation pairs (attacker + victim), 2 per weapon — katana needs `finisher_katana_iaido`, `finisher_katana_judgement` | Mixamo / custom | — | 🟨 procedural arm poses |
 | Bow (round start) and victory pose animations | `anim_clips.py` (bow, victory) | own | 🟨 keyed by code |
 | Katana, sword, spear meshes (+ sheaths) | Quaternius / Kenney / Poly Pizza, or improve `tools/blender/build_weapons.py` | CC0 / CC-BY | 🟨 generated low-poly models (`assets/weapons/models/`) |
-| Robes, hair (4+), hats (kasa, mask), clan crests (4+) | `build_character.py` (3 robes, 5 hair, kasa, oni mask); crests are textures | own | 🟨 made by code |
+| Robes, hair (4+), hats (kasa, mask), clan crests (4+) | `build_character.py` + `outfits.py` (5 robes incl. armour and fur-collar, 5 hair, kasa, oni mask, headband, face guard); crests are textures | own | 🟨 made by code |
 
 ## Arena (Milestone 7)
 | Need | Suggested free source | License | Status |
@@ -38,5 +38,5 @@ Status key: ⬜ not started · 🟨 placeholder in game · ✅ final asset in ga
 | Need | Suggested free source | License | Status |
 |---|---|---|---|
 | Calligraphic Japanese-feel font (Latin) | Google Fonts (e.g. "Yuji Syuku", "Shippori Mincho") — put the .ttf in `assets/fonts/` and set it as the theme's Default Font | OFL | ⬜ (Godot's default font for now) |
-| Customisation parts as real meshes: 5 hair styles, 3 robes (black torn, red patterned, traveller), kasa, oni mask, Body A / B — all on the shared skeleton | `assets/characters/samurai.glb` (Blender script) | own | 🟨 stylised, made by code |
+| Customisation parts as real meshes: 5 hair styles, 5 robes (black torn, red patterned, traveller, wanderer's armour, fur-collar kimono), kasa, oni mask, headband, face guard, Body A / B — all on the shared skeleton | `assets/characters/samurai.glb` (Blender script) | own | 🟨 stylised, made by code |
 | Touch control icons | Kenney "Input Prompts" | CC0 | ⬜ |
