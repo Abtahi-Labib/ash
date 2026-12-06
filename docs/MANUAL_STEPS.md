@@ -459,16 +459,11 @@ button; a petal rustle on dodges and perfect parries. All of these are **placeho
 anywhere, no install needed). To make it again: **Project → Export… → Windows Desktop → Export Project…**, or ask
 Claude to export.
 
-**Android APK — still blocked on your PC:** Java (JDK 17), the SDK command-line tools and Godot's export templates
-are installed, but two SDK parts are missing: **Build-Tools** and an **Android platform** (about 150 MB from Google).
-Install them with this PowerShell command (copy it exactly, with the quotes):
-
-1. ```
-   & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" "build-tools;37.0.0" "platforms;android-36"
-   ```
-   If it asks to accept a licence, type **y** and press Enter.
-2. Tell Claude **"Android tools installed"**; Claude makes `build/ash.apk` and checks it.
-   (Or tell Claude "install the Android tools" and Claude runs step 1 for you.)
+**Android APK:** `D:shuildsh.apk` (about 38 MB, version 1.0, for 64-bit phones, Android 7 or newer).
+Put it on your phone as in **E11 → "Put the APK on your phone"**. To make it again after changes:
+**Project → Export… → Android → Export Project…** (keep **Export With Debug** ticked), or ask Claude.
+(All Android tools are installed now: JDK 17, SDK command-line tools, Platform-Tools, Build-Tools 37.0.0,
+Android platform 36, Godot export templates, debug key.)
 
 **The release tag:** Git has a tag `v1.0` on the finished version. To go back to it later:
 `git checkout v1.0` (and `git checkout main` to come back).

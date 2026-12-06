@@ -273,7 +273,9 @@
   ("MultiMesh interpolation triggered from outside physics process" warning) → turned off for them.
   `run_lan_test.sh` default raised to 75 s (a 50 s run could end before the rematch check).
 - **Windows release export:** `build/windows/Ash.exe` (one file, 119 MB) built and started cleanly.
-- **Android export:** still blocked — the SDK is missing Build-Tools and a platform (steps in MANUAL_STEPS E14).
+- **Android export:** with the developer's OK, installed Build-Tools 37.0.0 + platform android-36 (sdkmanager), then
+  built `build/ash.apk` (38 MB, v1.0, arm64-v8a, signed, verified). Not run on a phone yet (none connected).
+  Export version name set to 1.0.
 - Docs: MANUAL_STEPS E13 (sound) + E14 (release build, Android fix), ASSETS_NEEDED audio rows, DESIGN_TUNING
   background-sound section, final TEST_REPORT with the Definition of Done checklist.
 - Tests: `test_audio.gd` (7 new, 229 total). Git tag `v1.0`.

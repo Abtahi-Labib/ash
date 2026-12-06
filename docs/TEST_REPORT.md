@@ -457,9 +457,9 @@ Not checked: the cloth sway of the new panels frame by frame in a real duel; how
 - LAN test script time limit too tight for a full match + rematch.
 
 ### Not done / blocked / honest limits
-- **Android APK not built:** the Android SDK on this PC has no Build-Tools and no platform yet
-  (`Missing 'build-tools' directory`). One command fixes it (MANUAL_STEPS E14); it needs a ~150 MB download from
-  Google, so it waits for the developer's OK. No real phone has been tested at all.
+- **Android APK built, but never run on a phone:** after the developer's OK, Build-Tools 37.0.0 and platform
+  android-36 were installed; `--export-debug "Android" build/ash.apk` then succeeded (see the next section). No phone
+  or emulator was available (`adb devices` empty), so start-up, 30 FPS, touch comfort and LAN on a phone are untested.
 - **Audio not listened to:** I cannot hear. The sounds are checked by tests and the music/wind players are verified
   to be playing, but how good the placeholder music and footsteps *sound* (and their loudness balance) is unchecked.
   They are synthetic placeholders; real recordings are listed in ASSETS_NEEDED.
@@ -474,8 +474,18 @@ Not checked: the cloth sway of the new panels frame by frame in a real duel; how
 | Offline duel vs AI fully playable, best of 3, all weapons, parry feel excellent | ✅ playable and tested by code; "excellent feel" needs the developer's verdict |
 | Training mode works with the parry timing readout | ✅ |
 | LAN host/join between two instances (documented for two phones on a hotspot) | ✅ two instances on one PC (13/13); phones documented, not tried |
-| Android APK exports, runs at 30 FPS on a mid-range phone, comfortable touch controls | ⛔ blocked: SDK Build-Tools / platform missing; no phone tested |
+| Android APK exports, runs at 30 FPS on a mid-range phone, comfortable touch controls | 🟨 APK exports and is valid (signed, arm64-v8a, 4 LAN permissions); **not run on a phone yet** |
 | Arena matches the visual target on PC, lighter version on Android | ✅ PC (High) and Low path checked on PC; not seen on a phone |
 | Customisation (bodies, hair, robes, hat/mask, colours, crest) works and saves | ✅ |
 | All tuning in Resources and documented | ✅ (DESIGN_TUNING.md; network constants are in code on purpose) |
 | Docs complete and honest | ✅ MANUAL_STEPS, ASSETS_NEEDED, DESIGN_TUNING, TEST_REPORT, CHANGELOG |
+
+### Android export (2026-12-06, after installing Build-Tools 37.0.0 + platform android-36)
+| Check | Command / method | Result |
+|---|---|---|
+| Debug APK export | `--export-debug "Android" build/ash.apk` | ✅ 38 MB, signed with the debug key |
+| Signature | `apksigner verify build/ash.apk` | ✅ |
+| Package facts | `aapt2 dump badging` | ✅ `com.ashduel.ash` v1.0 (code 1), min SDK 24, target SDK 36, `arm64-v8a`, permissions INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE |
+| Runs on a phone | — | ⬜ no device connected (`adb devices` empty), no emulator |
+Note: a harmless build warning about a missing themed-icon XML (Godot's default monochrome icon); the normal icon is present.
+A release (Play Store) APK needs your own release keystore — not needed for installing on your own phones.
