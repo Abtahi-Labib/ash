@@ -4,6 +4,9 @@ A 1v1 samurai duel game about reading your opponent and landing the perfect parr
 **Godot 4.7** (GL Compatibility renderer, so it runs on integrated graphics and phones).
 Two warriors, a sakura courtyard at sunset, best of 3 rounds.
 
+> **Copyright (c) 2026 Abtahi Labib. All rights reserved.** Playing the game is free. Copying the code, models, music or
+> other parts, or publishing the game under another name, is not allowed. See [LICENSE.md](LICENSE.md).
+
 ## Download and play
 
 Scan with your phone camera:

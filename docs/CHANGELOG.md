@@ -291,3 +291,7 @@
   loading screen with the start-screen art, a turning ink ring and a random gameplay tip. A background-thread load
   was tried first but left 3 objects leaked at exit, so it draws first, then loads normally.
 - Tests: `test_branding.gd` (3) + main-scene test updated (232 total). Both builds re-exported and uploaded.
+
+## 2026-12-25 — Copyright notice
+- Added `LICENSE.md` (all rights reserved: playing is free, copying code or parts is not) and a notice at the top of the README.
+- No game file changed.
